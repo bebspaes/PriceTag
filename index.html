@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
     <title>Price Tag - Comparador de Preços</title>
     <!-- App instalável (PWA) -->
     <link rel="manifest" href="manifest.webmanifest">
@@ -194,8 +194,8 @@
             <!-- Linha Superior: Logo + Botão Modo Fácil + Utilidades -->
             <div class="flex items-center justify-between gap-2">
                 <div class="flex items-center gap-2 min-w-0">
-                    <div class="w-8 h-8 rounded-xl bg-white/15 flex items-center justify-center text-base shrink-0 shadow-inner">
-                        🏷️
+                    <div class="w-8 h-8 rounded-xl bg-black/25 flex items-center justify-center shrink-0">
+                        <svg viewBox="0 0 100 100" width="26" height="26" aria-hidden="true"><g transform="rotate(-28 50 50)"><path d="M22 34h48l14 16-14 16H22a4 4 0 0 1-4-4V38a4 4 0 0 1 4-4z" fill="#A3E635"/><circle cx="28" cy="50" r="3.4" fill="#141A12"/><text x="53" y="62.5" text-anchor="middle" font-family="DM Sans, sans-serif" font-weight="900" font-size="34" fill="#141A12">$</text></g></svg>
                     </div>
                     <div class="min-w-0">
                         <h1 class="text-sm sm:text-base font-black tracking-tight leading-tight whitespace-nowrap">Price Tag</h1>
@@ -212,17 +212,7 @@
 
                     <!-- Utilidades: lojas à mão, o resto no menu ⋯ -->
                     <button type="button" onclick="abrirListaLojas()" title="Minhas lojas" class="ocultar-modo-facil w-8 h-8 rounded-xl bg-white/12 hover:bg-white/22 flex items-center justify-center text-sm transition active:scale-95">🏪</button>
-                    <div class="relative">
-                        <button type="button" onclick="alternarMenuTopo(event)" title="Mais opções" class="w-8 h-8 rounded-xl bg-white/12 hover:bg-white/22 flex items-center justify-center text-lg font-black leading-none transition active:scale-95">⋯</button>
-                        <div id="menuTopo" onclick="event.stopPropagation()" class="hidden absolute right-0 top-10 z-50 w-56 bg-white rounded-2xl shadow-2xl border border-stone-200 p-1.5">
-                            <button type="button" id="menuItemIdioma" onclick="alternarIdioma()" class="hidden w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-left text-sm font-bold text-stone-800 hover:bg-stone-100"><span class="w-6 text-center">🌐</span><span id="rotuloIdioma">Idioma</span></button>
-                            <button type="button" id="menuItemPro" onclick="fecharMenuTopo(); abrirTelaPro()" class="hidden w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-left text-sm font-black text-stone-900 bg-[#EEF2E6] mb-1"><span class="w-6 text-center">⭐</span><span id="rotuloMenuPro">Price Tag Pro</span></button>
-                            <button type="button" onclick="alternarTema()" class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-left text-sm font-bold text-stone-800 hover:bg-stone-100"><span id="btnTema" class="w-6 text-center">🌗</span><span id="rotuloTema">Tema</span></button>
-                            <button type="button" onclick="fecharMenuTopo(); abrirModalGrupo()" class="ocultar-modo-facil w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-left text-sm font-bold text-stone-800 hover:bg-stone-100"><span class="w-6 text-center">👥</span><span data-i18n="menu.grupo">Grupo familiar</span></button>
-                            <button type="button" onclick="fecharMenuTopo(); abrirModalBackup()" class="ocultar-modo-facil w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-left text-sm font-bold text-stone-800 hover:bg-stone-100"><span class="w-6 text-center">💾</span><span data-i18n="menu.backup">Backup e Excel</span></button>
-                            <button type="button" onclick="fecharMenuTopo(); abrirModalInstalar()" class="ocultar-modo-facil w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-left text-sm font-bold text-stone-800 hover:bg-stone-100"><span class="w-6 text-center">📲</span><span data-i18n="menu.instalar">Instalar no celular</span></button>
-                        </div>
-                    </div>
+                    <button type="button" onclick="abrirConfig()" title="Configurações" aria-label="Configurações" class="w-8 h-8 rounded-xl bg-white/12 hover:bg-white/22 flex items-center justify-center transition active:scale-95"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
                 </div>
             </div>
 
@@ -424,7 +414,7 @@
                     <p class="text-[10px] font-black uppercase text-stone-500">Primeiro Preço (Opcional)</p>
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                         <input type="text" id="cadLocalInicial" autocomplete="off" placeholder="Loja / Estabelecimento..." class="w-full h-10 bg-white border border-stone-200 rounded-xl px-3 text-xs font-bold text-stone-800 focus:outline-none focus:border-[#556B2F]">
-                        <input type="number" step="0.01" min="0" inputmode="decimal" id="cadPrecoInicial" placeholder="Preço R$ (ex: 12,90)" class="w-full h-10 bg-white border border-stone-200 rounded-xl px-3 text-xs font-bold text-stone-800 focus:outline-none focus:border-[#556B2F]">
+                        <input type="number" step="0.01" min="0" inputmode="decimal" id="cadPrecoInicial" placeholder="Preço" class="w-full h-10 bg-white border border-stone-200 rounded-xl px-3 text-xs font-bold text-stone-800 focus:outline-none focus:border-[#556B2F]">
                     </div>
                 </div>
 
@@ -638,6 +628,19 @@
         <div aria-hidden="true" class="h-16"></div>
     </main>
 
+    <!-- ==================== CONFIGURAÇÕES ==================== -->
+    <div id="modalConfig" class="hidden fixed inset-0 z-[35] bg-[#F4F6F3] flex flex-col">
+        <div class="sup-escura bg-[#556B2F] text-white">
+            <div class="max-w-xl mx-auto px-3 pt-[max(0.7rem,env(safe-area-inset-top))] pb-3 flex items-center gap-2.5">
+                <button type="button" onclick="voltarConfig()" aria-label="Voltar" class="w-9 h-9 rounded-xl bg-white/12 font-black text-lg flex items-center justify-center active:scale-95">←</button>
+                <h2 id="tituloConfig" class="text-lg font-black">Configurações</h2>
+            </div>
+        </div>
+        <div id="rolagemConfig" class="flex-1 overflow-y-auto">
+            <div id="corpoConfig" class="max-w-xl mx-auto px-3.5 py-3 pb-10"></div>
+        </div>
+    </div>
+
     <!-- ==================== BOTÃO ＋ (CADASTRAR) ==================== -->
     <button type="button" id="fabCadastrar" onclick="abrirSheetCadastrar()" aria-label="Cadastrar item" class="fab-cadastrar hidden fixed right-4 z-30 w-[60px] h-[60px] rounded-[20px] bg-[#556B2F] text-white text-[34px] font-black leading-none flex items-center justify-center active:scale-90 transition">＋</button>
 
@@ -765,7 +768,7 @@
                 </div>
 
                 <div>
-                    <label class="block text-[10px] font-black uppercase text-stone-500 mb-1">Preço Pago (R$)</label>
+                    <label class="block text-[10px] font-black uppercase text-stone-500 mb-1">Preço Pago (<span class="simbolo-moeda">R$</span>)</label>
                     <input type="number" step="0.01" min="0" inputmode="decimal" id="rapidoInputPreco" oninput="atualizarUnitarioRapido()" placeholder="0,00" class="w-full h-11 bg-stone-50 border-2 border-amber-400/70 rounded-xl px-3 text-base font-black text-stone-900 focus:outline-none focus:border-[#556B2F]">
                 </div>
 
@@ -904,7 +907,7 @@
                     </div>
 
                     <div>
-                        <label class="block text-[10px] font-black uppercase text-stone-500 mb-1">Preço Pago (R$)</label>
+                        <label class="block text-[10px] font-black uppercase text-stone-500 mb-1">Preço Pago (<span class="simbolo-moeda">R$</span>)</label>
                         <input type="number" step="0.01" min="0" inputmode="decimal" id="inputNovoPreco" placeholder="0,00" class="w-full h-10 bg-stone-50 border border-stone-200 rounded-xl px-3 text-sm font-bold text-stone-800 focus:outline-none focus:border-[#556B2F]">
                     </div>
 
@@ -1079,6 +1082,16 @@
             </div>
             <div class="p-4 space-y-3 overflow-y-auto">
                 <div id="statsPerfilLoja" class="grid grid-cols-3 gap-2"></div>
+                <details id="boxRenomearLoja" class="bg-stone-50 border border-stone-200 rounded-xl px-3 py-2">
+                    <summary class="text-xs font-black text-stone-700 cursor-pointer">✏️ Renomear ou juntar com outra loja</summary>
+                    <div class="pt-2 space-y-2">
+                        <p class="text-[11px] font-bold text-stone-500 leading-snug">Digite o nome certo. Se já existir outra loja com esse nome, as duas viram uma só, com todos os preços.</p>
+                        <div class="flex gap-2">
+                            <input type="text" id="novoNomeLoja" autocomplete="off" class="flex-1 min-w-0 h-10 bg-white border border-stone-200 rounded-xl px-3 text-sm font-bold text-stone-800 focus:outline-none focus:border-[#556B2F]">
+                            <button type="button" onclick="aplicarRenomearLoja()" class="px-3.5 h-10 rounded-xl bg-[#556B2F] text-white text-xs font-black shrink-0">Aplicar</button>
+                        </div>
+                    </div>
+                </details>
                 <div id="itensMaisBaratosLoja"></div>
                 <label class="flex items-center gap-2 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2.5 cursor-pointer">
                     <input type="checkbox" id="lojaSeguindo" class="w-4 h-4 accent-[#556B2F]">
@@ -1211,7 +1224,7 @@
             </div>
             <div class="grid grid-cols-2 gap-2.5 pt-1">
                 <button type="button" onclick="fecharModalConfirmacao()" class="py-2.5 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-700 text-xs font-extrabold transition">Cancelar</button>
-                <button type="button" onclick="executarAcaoConfirmada()" class="py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-black shadow-sm transition">Sim, Apagar</button>
+                <button type="button" id="btnConfirmarAcao" onclick="executarAcaoConfirmada()" class="py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-black shadow-sm transition">Sim, Apagar</button>
             </div>
         </div>
     </div>
@@ -2034,7 +2047,6 @@
             const atual = idiomaAtual();
             const prox = lista[(lista.indexOf(atual) + 1) % lista.length];
             dadosApp.idioma = prox;
-            delete dadosApp.moeda; // moeda volta a seguir o idioma
             salvarDadosLocais();
             if (idiomaPedidoNoLink()) { const u = new URL(location.href); u.searchParams.set('idioma', prox); location.href = u.toString(); return; }
             location.reload();
@@ -2044,8 +2056,19 @@
             const num = Number(valor) || 0;
             const moeda = moedaAtual();
             if (moeda === 'BRL') return 'R$ ' + num.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-            try { return new Intl.NumberFormat(LOCALE(), { style: 'currency', currency: moeda }).format(num); }
+            try { return new Intl.NumberFormat(LOCALE(), { style: 'currency', currency: moeda, currencyDisplay: 'narrowSymbol' }).format(num); }
             catch (_) { return num.toFixed(2); }
+        }
+
+        function simboloMoeda() {
+            try {
+                if (moedaAtual() === 'BRL') return 'R$';
+                const parte = new Intl.NumberFormat(LOCALE(), { style: 'currency', currency: moedaAtual(), currencyDisplay: 'narrowSymbol' }).formatToParts(0).find(x => x.type === 'currency');
+                return parte ? parte.value : moedaAtual();
+            } catch (_) { return moedaAtual(); }
+        }
+        function aplicarSimboloMoeda() {
+            document.querySelectorAll('.simbolo-moeda').forEach(el => { el.textContent = simboloMoeda(); });
         }
 
         function escaparHtml(str) {
@@ -2563,6 +2586,7 @@
             if (estaEmVisualizador()) document.getElementById('avisoVisualizador')?.classList.remove('hidden');
             try {
                 carregarDadosLocais();
+                instalarAjusteTeclado();
                 atualizarRodapeBusca();
                 aplicarModoFacilUI();
                 aplicarBotoesLayoutUI();
@@ -2591,6 +2615,8 @@
                 aplicarModoFacilUI();
                 iniciarPro();
                 aplicarTema();
+                aplicarSimboloMoeda();
+                carregarContato();
                 setTimeout(() => {
                     if (dadosApp.dicaPorLojaVista || dadosApp.layoutAtual === 'por-loja' || dadosApp.modoFacil) return;
                     if (dadosApp.itens.filter(i => !i.somenteLista && obterRankingItem(i).length).length < 3) return;
@@ -2883,6 +2909,27 @@
                 ? Math.max(0, el.getBoundingClientRect().top + window.scrollY - (document.querySelector('header')?.offsetHeight || 0) - 12)
                 : 0;
             if (Math.abs(window.scrollY - alvoTopo) > 4) window.scrollTo({ top: alvoTopo, behavior: 'auto' });
+        }
+
+        // Teclado aberto: em celulares que não encolhem a página, a barra de busca do rodapé
+        // empurrava a tela inteira para cima e escondia o topo. Aqui a barra sobe junto com o teclado.
+        function instalarAjusteTeclado() {
+            const vv = window.visualViewport;
+            if (!vv) return;
+            const ajustar = () => {
+                const folga = Math.max(0, window.innerHeight - vv.height - vv.offsetTop);
+                ['barraBuscaRodape', 'fabCadastrar'].forEach(id => {
+                    const el = document.getElementById(id);
+                    if (el) el.style.transform = folga > 40 ? `translateY(-${folga}px)` : '';
+                });
+            };
+            vv.addEventListener('resize', ajustar);
+            vv.addEventListener('scroll', ajustar);
+            document.addEventListener('focusin', e => {
+                if (e.target && (e.target.id === 'inputBusca' || e.target.id === 'inputBuscaCatalogoPronto')) {
+                    setTimeout(() => { window.scrollTo(0, 0); ajustar(); }, 320);
+                }
+            });
         }
 
         function limparBusca() {
@@ -3691,7 +3738,7 @@
                             <span class="text-[10px] font-bold text-stone-400">Atual: ${formatarMoeda(entry.preco)} (${embalagemTexto})</span>
                         </div>
                         <div class="space-y-2">
-                            <input type="number" step="0.01" min="0" inputmode="decimal" id="inlineNovoPrecoInput" value="" placeholder="Digite o novo preço (R$)..." class="w-full h-11 bg-white border-2 border-amber-400 rounded-xl px-3.5 text-base font-black text-stone-900 focus:outline-none focus:border-[#556B2F]">
+                            <input type="number" step="0.01" min="0" inputmode="decimal" id="inlineNovoPrecoInput" value="" placeholder="Digite o novo preço..." class="w-full h-11 bg-white border-2 border-amber-400 rounded-xl px-3.5 text-base font-black text-stone-900 focus:outline-none focus:border-[#556B2F]">
 
                             ${!dadosApp.modoFacil ? `
                                 <div class="grid grid-cols-2 gap-2 items-end">
@@ -3797,7 +3844,7 @@
                                     <p class="text-[10px] font-black uppercase text-amber-800">✎ Corrigir registro de ${escaparHtml(h.data || '')}</p>
                                     <div class="grid grid-cols-3 gap-2">
                                         <div>
-                                            <label class="block text-[10px] font-black uppercase text-stone-500 mb-1">Preço (R$)</label>
+                                            <label class="block text-[10px] font-black uppercase text-stone-500 mb-1">Preço (${simboloMoeda()})</label>
                                             <input type="text" inputmode="decimal" id="histEditPreco" value="${String(Number(h.preco).toFixed(2)).replace('.', ',')}" class="w-full h-9 bg-white border-2 border-amber-400 rounded-lg px-2 text-sm font-black text-stone-900 focus:outline-none">
                                         </div>
                                         <div>
@@ -5033,7 +5080,7 @@
                             </select>
                         </div>
                         <div>
-                            <label class="block text-[9px] font-black uppercase text-stone-400 mb-0.5">Preço (R$)</label>
+                            <label class="block text-[9px] font-black uppercase text-stone-400 mb-0.5">Preço (${simboloMoeda()})</label>
                             <input type="number" step="0.01" min="0" inputmode="decimal" value="${escaparHtml(opt.preco)}" oninput="atualizarCampoCalculadora(${opt.id}, 'preco', this.value)" placeholder="0,00" class="w-full h-9 bg-stone-50 border border-stone-200 rounded-xl px-2.5 text-xs font-bold text-stone-800 focus:outline-none focus:border-amber-600">
                         </div>
                     </div>
@@ -5648,7 +5695,7 @@
                         <p class="text-xs font-black text-stone-900 truncate">${item.icone} ${escaparHtml(item.nome)} <span class="text-stone-400">• ${qtd}x • ${formatarMedida(item.quantidade, item.unidade)}</span></p>
                         <div class="grid grid-cols-5 gap-2">
                             <input type="text" autocomplete="off" value="${escaparHtml(x.local)}" oninput="itensFinalizarCompra[${idx}].local=this.value" placeholder="Loja" class="col-span-3 h-9 bg-white border border-stone-200 rounded-lg px-2 text-xs font-bold text-stone-800">
-                            <input type="text" inputmode="decimal" autocomplete="off" value="${escaparHtml(x.preco)}" oninput="itensFinalizarCompra[${idx}].preco=this.value" placeholder="R$ un." class="col-span-2 h-9 bg-white border border-stone-200 rounded-lg px-2 text-xs font-black text-stone-900">
+                            <input type="text" inputmode="decimal" autocomplete="off" value="${escaparHtml(x.preco)}" oninput="itensFinalizarCompra[${idx}].preco=this.value" placeholder="Preço un." class="col-span-2 h-9 bg-white border border-stone-200 rounded-lg px-2 text-xs font-black text-stone-900">
                         </div>
                     </div>`;
             }).join('');
@@ -5897,6 +5944,8 @@
             document.getElementById('lojaInstagram').value = p.instagram || '';
             document.getElementById('lojaObs').value = p.obs || '';
             document.getElementById('lojaSeguindo').checked = !!p.seguindo;
+            document.getElementById('novoNomeLoja').value = nome;
+            document.getElementById('boxRenomearLoja').open = false;
             document.getElementById('statsPerfilLoja').innerHTML = `
                 <div class="rounded-xl bg-[#EEF2E6] p-2 text-center"><p class="text-base font-black text-stone-900">${st.produtos}</p><p class="text-[9px] font-black uppercase text-[#556B2F]">produtos</p></div>
                 <div class="rounded-xl bg-amber-50 p-2 text-center"><p class="text-base font-black text-stone-900">${st.primeiro}</p><p class="text-[9px] font-black uppercase text-amber-800">mais barato</p></div>
@@ -6357,7 +6406,8 @@
                 ['modalDetalhesItem', () => fecharModalDetalhes()],
                 ['modalGrupo', () => fecharModalGrupo()],
                 ['modalBackup', () => fecharModalBackup()],
-                ['modalInstalar', () => fecharModalInstalar()]
+                ['modalInstalar', () => fecharModalInstalar()],
+                ['modalConfig', () => voltarConfig()]
             ];
             for (const [id, fechar] of ordem) {
                 if (modalVisivel(id)) { fechar(); return true; }
@@ -6396,7 +6446,7 @@
 
             // Janelas que, ao abrir, viram um passo do "voltar"
             const ids = ['modalPro', 'modalConfirmacao', 'modalCorteNota', 'modalCategorizarMassa', 'modalSalvarCalc', 'modalPerfilLoja',
-                'modalListaLojas', 'modalFinalizarCompra', 'modalPrecoRapido', 'modalCadastrar', 'modalDetalhesItem', 'modalGrupo', 'modalBackup', 'modalInstalar'];
+                'modalListaLojas', 'modalFinalizarCompra', 'modalPrecoRapido', 'modalCadastrar', 'modalDetalhesItem', 'modalGrupo', 'modalBackup', 'modalInstalar', 'modalConfig'];
             const obs = new MutationObserver(muts => {
                 muts.forEach(m => {
                     const el = m.target;
@@ -6672,6 +6722,343 @@
             document.getElementById('menuTopo')?.classList.add('hidden');
         }
 
+
+        // ================= CONFIGURAÇÕES =================
+        const APP_VERSAO = '23';
+        // E-mail de contato: vem do arquivo contato.json do site ({"email": "..."}), assim as atualizações não apagam.
+        let EMAIL_CONTATO = (() => { try { return localStorage.getItem('price_tag_contato') || ''; } catch (_) { return ''; } })();
+        async function carregarContato() {
+            try {
+                const r = await fetch('contato.json', { cache: 'no-cache' });
+                if (!r.ok) return;
+                const j = await r.json();
+                if (j && typeof j.email === 'string' && j.email.includes('@')) {
+                    EMAIL_CONTATO = j.email.trim();
+                    try { localStorage.setItem('price_tag_contato', EMAIL_CONTATO); } catch (_) {}
+                }
+            } catch (_) {}
+        }
+        const LINK_APP = 'https://bebspaes.github.io/PriceTag/';
+        const LINK_PLAY_STORE = ''; // quando o app estiver na Play Store, cole o link aqui e aparece "Avaliar o app"
+        const MOEDAS = [
+            ['BRL', 'Real brasileiro', 'Brasil'], ['USD', 'Dólar americano', 'Estados Unidos, Equador…'], ['EUR', 'Euro', 'Portugal, Espanha, Itália…'],
+            ['ARS', 'Peso argentino', 'Argentina'], ['MXN', 'Peso mexicano', 'México'], ['CLP', 'Peso chileno', 'Chile'], ['COP', 'Peso colombiano', 'Colômbia'],
+            ['PEN', 'Sol peruano', 'Peru'], ['UYU', 'Peso uruguaio', 'Uruguai'], ['PYG', 'Guarani', 'Paraguai'], ['BOB', 'Boliviano', 'Bolívia'],
+            ['GBP', 'Libra esterlina', 'Reino Unido'], ['CAD', 'Dólar canadense', 'Canadá'], ['AUD', 'Dólar australiano', 'Austrália'],
+            ['CHF', 'Franco suíço', 'Suíça'], ['JPY', 'Iene', 'Japão']
+        ];
+        const BANDEIRAS = { pt: '🇧🇷', es: '🇪🇸', en: '🇺🇸' };
+        let telaConfig = 'inicio';
+
+        function abrirConfig() {
+            telaConfig = 'inicio';
+            renderizarConfig();
+            document.getElementById('modalConfig').classList.remove('hidden');
+        }
+        function fecharConfig() { document.getElementById('modalConfig').classList.add('hidden'); }
+        function voltarConfig() {
+            if (telaConfig !== 'inicio') { telaConfig = 'inicio'; renderizarConfig(); return; }
+            fecharConfig();
+        }
+        function irConfig(tela) {
+            telaConfig = tela;
+            renderizarConfig();
+            if (typeof registrarNivelHistorico === 'function') registrarNivelHistorico();
+            document.getElementById('rolagemConfig')?.scrollTo(0, 0);
+        }
+
+        function formatarExemploMoeda(cod) {
+            if (cod === 'BRL') return 'R$ 1.234,56';
+            try { return new Intl.NumberFormat(LOCALE(), { style: 'currency', currency: cod, currencyDisplay: 'narrowSymbol' }).format(1234.56); } catch (_) { return cod; }
+        }
+        function simboloDaMoeda(cod) {
+            if (cod === 'BRL') return 'R$';
+            try { const p = new Intl.NumberFormat(LOCALE(), { style: 'currency', currency: cod, currencyDisplay: 'narrowSymbol' }).formatToParts(0).find(x => x.type === 'currency'); return p ? p.value : cod; } catch (_) { return cod; }
+        }
+
+        function nomeTema() {
+            return { auto: 'Automático', escuro: 'Noturno', claro: 'Claro' }[temPro() ? (dadosApp.tema || 'auto') : 'claro'];
+        }
+
+        const MARCA_OK = '<span class="w-6 h-6 rounded-full bg-[#84CC16] text-[#0B0F0A] text-xs font-black flex items-center justify-center shrink-0">✓</span>';
+        function linhaConfig(icone, titulo, sub, acao, direita, extraClasse) {
+            return `<button type="button" onclick="${acao}" class="${extraClasse || ''} w-full text-left flex items-center gap-3 px-3.5 py-3 border-t border-stone-100 first:border-t-0 active:bg-stone-50">
+                <span class="w-9 h-9 rounded-xl bg-[#F4F6F3] flex items-center justify-center text-lg shrink-0">${icone}</span>
+                <span class="min-w-0 flex-1"><span class="block text-sm font-black text-stone-900">${titulo}</span>${sub ? `<span class="block text-[11.5px] font-bold text-stone-500 leading-snug">${sub}</span>` : ''}</span>
+                ${direita !== undefined ? direita : '<span class="text-stone-300 font-black text-lg">›</span>'}
+            </button>`;
+        }
+        function chaveConfig(ligada) { return `<span class="chave-promo ${ligada ? 'ligada' : ''}" aria-hidden="true"></span>`; }
+        function valorConfig(txt) { return `<span class="text-xs font-extrabold text-[#4D7C0F] text-right shrink-0 max-w-[45%] leading-tight">${txt}</span><span class="text-stone-300 font-black text-lg">›</span>`; }
+        function secaoConfig(titulo, linhas) {
+            return `<p class="text-[10px] font-black uppercase text-stone-500 px-1 mt-4 mb-1.5">${titulo}</p><div class="bg-white border border-stone-200 rounded-2xl overflow-hidden">${linhas}</div>`;
+        }
+
+        function renderizarConfig() {
+            const box = document.getElementById('corpoConfig');
+            const tit = document.getElementById('tituloConfig');
+            if (!box) return;
+            const telas = { inicio: 'Configurações', moeda: 'Moeda', idioma: 'Idioma do app', tema: 'Tema', categorias: 'Minhas categorias', privacidade: 'Privacidade' };
+            tit.innerText = telas[telaConfig] || 'Configurações';
+
+            if (telaConfig === 'moeda') {
+                const atual = moedaAtual();
+                box.innerHTML = `<div class="bg-white border border-stone-200 rounded-2xl overflow-hidden">${MOEDAS.map(([cod, nome, pais]) => linhaConfig(
+                    `<span class="text-[12px] font-black text-stone-700">${escaparHtml(simboloDaMoeda(cod))}</span>`,
+                    nome, `${escaparHtml(formatarExemploMoeda(cod))} · ${pais}`, `escolherMoeda('${cod}')`,
+                    cod === atual ? MARCA_OK : '', cod === atual ? 'bg-[#F7FEE7]' : '')).join('')}</div>
+                    <p class="mt-3 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2.5 text-[11.5px] font-extrabold text-amber-800">⚠️ Trocar a moeda muda só o símbolo e o formato. Os preços já salvos não são convertidos.</p>`;
+                return;
+            }
+            if (telaConfig === 'idioma') {
+                const atual = idiomaAtual();
+                const liberado = id => IDIOMAS_LIBERADOS.includes(id) || !!idiomaPedidoNoLink();
+                box.innerHTML = `<div class="bg-white border border-stone-200 rounded-2xl overflow-hidden">${Object.keys(IDIOMAS).map(id => linhaConfig(
+                    `<span class="text-2xl">${BANDEIRAS[id] || '🌐'}</span>`, IDIOMAS[id].nome, liberado(id) ? '' : 'Em breve',
+                    liberado(id) ? `escolherIdioma('${id}')` : `mostrarToast('Tradução em andamento. Em breve!')`,
+                    id === atual ? MARCA_OK : '', (id === atual ? 'bg-[#F7FEE7] ' : '') + (liberado(id) ? '' : 'opacity-60'))).join('')}</div>
+                    <p class="mt-3 bg-[#ECFCCB] rounded-xl px-3 py-2.5 text-[11.5px] font-extrabold text-[#3F6212]">💡 Idioma e moeda são separados: dá para usar o app em português e ver os preços em euro, por exemplo.</p>`;
+                return;
+            }
+            if (telaConfig === 'tema') {
+                const atual = temPro() ? (dadosApp.tema || 'auto') : 'claro';
+                const ops = [['auto', '🌗', 'Automático', 'Segue o modo do celular'], ['claro', '☀️', 'Claro', ''], ['escuro', '🌙', 'Noturno', 'Fundo escuro, cansa menos a vista']];
+                box.innerHTML = `<div class="bg-white border border-stone-200 rounded-2xl overflow-hidden">${ops.map(([id, ic, nome, sub]) => linhaConfig(ic, nome, sub, `escolherTema('${id}')`,
+                    id === atual ? MARCA_OK : '', id === atual ? 'bg-[#F7FEE7]' : '')).join('')}</div>`;
+                return;
+            }
+            if (telaConfig === 'categorias') {
+                const cont = {};
+                dadosApp.itens.forEach(i => { if (!i.somenteLista) obterCategoriasDoItem(i).forEach(c => { cont[c] = (cont[c] || 0) + 1; }); });
+                box.innerHTML = `<div class="flex gap-2 mb-3">
+                        <input type="text" id="novaCategoriaConfig" autocomplete="off" placeholder="Nova categoria" class="flex-1 min-w-0 h-11 bg-white border border-stone-200 rounded-xl px-3 text-sm font-bold text-stone-800 focus:outline-none focus:border-[#556B2F]">
+                        <button type="button" onclick="criarCategoriaConfig()" class="px-4 h-11 rounded-xl bg-[#556B2F] text-white text-sm font-black shrink-0">＋ Criar</button>
+                    </div>
+                    <div id="boxRenomearCategoria"></div>
+                    <div class="bg-white border border-stone-200 rounded-2xl overflow-hidden">${obterCategoriasAtivas().map(c => `
+                    <div class="flex items-center gap-2 px-3.5 py-2.5 border-t border-stone-100 first:border-t-0">
+                        <span class="min-w-0 flex-1"><span class="block text-sm font-black text-stone-900 truncate">${escaparHtml(c)}</span><span class="block text-[11px] font-bold text-stone-400">${cont[c] || 0} ${(cont[c] || 0) === 1 ? 'item' : 'itens'}</span></span>
+                        <button type="button" onclick="pedirRenomearCategoria('${escaparAtributoJs(c)}')" class="w-9 h-9 rounded-xl bg-stone-100 text-stone-600 text-sm font-black">✎</button>
+                        <button type="button" onclick="solicitarExclusaoCategoria(event, '${escaparAtributoJs(c)}', 'novo')" class="w-9 h-9 rounded-xl bg-rose-50 text-rose-500 text-sm font-black">🗑</button>
+                    </div>`).join('')}</div>`;
+                return;
+            }
+            if (telaConfig === 'privacidade') {
+                box.innerHTML = `<div class="bg-white border border-stone-200 rounded-2xl p-4 space-y-3 text-[13px] font-semibold text-stone-700 leading-relaxed">${textoPrivacidade()}</div>`;
+                return;
+            }
+
+            const pro = cobrancaAtiva() ? secaoConfig('Price Tag Pro', linhaConfig('⭐', escaparHtml(document.getElementById('rotuloMenuPro')?.innerText || 'Price Tag Pro'), 'Recursos avançados e apoio ao app', 'abrirTelaPro()')) : '';
+            const nomeMoeda = (MOEDAS.find(m => m[0] === moedaAtual()) || [null, moedaAtual()])[1];
+            box.innerHTML = pro
+                + secaoConfig('Idioma e moeda',
+                    linhaConfig('🌐', 'Idioma do app', 'Textos, botões e catálogo', "irConfig('idioma')", valorConfig(`${BANDEIRAS[idiomaAtual()] || ''} ${IDIOMAS[idiomaAtual()].nome}`))
+                    + linhaConfig('💰', 'Moeda', 'Símbolo e formato dos preços', "irConfig('moeda')", valorConfig(`${escaparHtml(nomeMoeda)}<br><span class="text-stone-400 font-bold">${escaparHtml(formatarExemploMoeda(moedaAtual()))}</span>`)))
+                + secaoConfig('Aparência',
+                    linhaConfig('🌙', 'Tema', 'Automático, claro ou noturno', "irConfig('tema')", valorConfig(nomeTema()))
+                    + linhaConfig('✨', 'Modo Fácil', 'Botões grandes, menos opções', 'alternarModoFacil(); renderizarConfig()', chaveConfig(!!dadosApp.modoFacil)))
+                + secaoConfig('Organização',
+                    linhaConfig('🏪', 'Minhas lojas', 'Endereço, WhatsApp, renomear e juntar lojas repetidas', 'abrirListaLojas()')
+                    + linhaConfig('🏷️', 'Minhas categorias', 'Criar, renomear e apagar', "irConfig('categorias')")
+                    + linhaConfig('👆', 'Rever as dicas', 'Mostra de novo as dicas de gestos', 'reverDicas()'))
+                + secaoConfig('Dados',
+                    linhaConfig('👨‍👩‍👧', 'Grupo familiar', 'Compartilhar preços com a família', 'abrirModalGrupo()')
+                    + linhaConfig('💾', 'Backup e Excel', 'Salvar, restaurar e exportar', 'abrirModalBackup()')
+                    + linhaConfig('🗑️', '<span class="text-rose-600">Apagar todos os dados</span>', 'Itens, preços, listas e lojas deste celular', 'pedirApagarTudo()'))
+                + secaoConfig('Ajuda e contato',
+                    linhaConfig('💡', 'Enviar sugestão', 'Ideias para melhorar o app', "enviarEmailContato('sugestao')")
+                    + linhaConfig('🐞', 'Relatar um problema', 'Algo não funcionou? Conte para a gente', "enviarEmailContato('problema')")
+                    + linhaConfig('🏬', 'Tem uma loja?', 'Fale com a gente para colocar seus preços no app', "enviarEmailContato('loja')")
+                    + linhaConfig('🤝', 'Indicar para um amigo', 'Compartilhar o link do app', 'indicarApp()')
+                    + (LINK_PLAY_STORE ? linhaConfig('⭐', 'Avaliar o app', 'Sua nota ajuda o app a crescer', 'avaliarApp()') : ''))
+                + secaoConfig('App',
+                    linhaConfig('📲', 'Instalar no celular', '', 'abrirModalInstalar()')
+                    + linhaConfig('🔒', 'Privacidade', 'Seus dados ficam só no seu celular', "irConfig('privacidade')")
+                    + linhaConfig('ℹ️', 'Sobre o Price Tag', `Versão ${APP_VERSAO}`, `mostrarToast('Price Tag • versão ${APP_VERSAO}')`, ''));
+        }
+
+        function escolherMoeda(cod) {
+            dadosApp.moeda = cod;
+            salvarDadosLocais();
+            aplicarSimboloMoeda();
+            renderizarConfig();
+            renderizarProdutos();
+            mostrarToast(`Moeda: ${formatarExemploMoeda(cod)}`);
+        }
+
+        function escolherIdioma(id) {
+            if (id === idiomaAtual()) return;
+            dadosApp.idioma = id;
+            salvarDadosLocais();
+            if (idiomaPedidoNoLink()) { const u = new URL(location.href); u.searchParams.set('idioma', id); location.href = u.toString(); return; }
+            location.reload();
+        }
+
+        function escolherTema(id) {
+            if (id !== 'claro' && !exigirPro('Modo noturno')) return;
+            dadosApp.tema = id;
+            salvarDadosLocais();
+            aplicarTema();
+            renderizarConfig();
+        }
+
+        function reverDicas() {
+            dadosApp.dicaGestosOculta = false;
+            dadosApp.dicaPorLojaVista = false;
+            salvarDadosLocais();
+            fecharConfig();
+            selecionarAba('principal');
+            document.getElementById('dicaGestosBanner')?.classList.remove('hidden');
+            mostrarToast('Dicas de volta na tela Principal!');
+        }
+
+        function pedirApagarTudo() {
+            abrirModalConfirmacao('Apagar todos os dados?',
+                'Todos os itens, preços, listas e lojas deste celular serão apagados e não tem como desfazer. Se quiser guardar, faça antes um Backup.',
+                () => {
+                    try { localStorage.removeItem(CHAVE_STORAGE); } catch (_) {}
+                    location.reload();
+                });
+        }
+
+        function enviarEmailContato(tipo) {
+            if (!EMAIL_CONTATO) { mostrarToast('Contato disponível em breve.'); return; }
+            const assuntos = { sugestao: 'Price Tag - Sugestão', problema: 'Price Tag - Problema', loja: 'Price Tag - Quero minha loja no app' };
+            const corpos = {
+                sugestao: 'Minha sugestão:\n\n',
+                problema: `O que aconteceu:\n\n\nO que eu esperava:\n\n\n---\nVersão ${APP_VERSAO} • ${navigator.userAgent}`,
+                loja: 'Nome da loja:\nCidade / bairro:\nTipo (mercado, açougue, farmácia...):\nWhatsApp para contato:\n\n'
+            };
+            location.href = 'mailto:' + EMAIL_CONTATO + '?subject=' + encodeURIComponent(assuntos[tipo]) + '&body=' + encodeURIComponent(corpos[tipo]);
+        }
+
+        async function indicarApp() {
+            const texto = 'Uso o Price Tag para comparar preços entre lojas e ver onde cada coisa sai mais barato. Experimenta:';
+            if (navigator.share) {
+                try { await navigator.share({ title: 'Price Tag', text: texto, url: LINK_APP }); return; } catch (e) { if (e && e.name === 'AbortError') return; }
+            }
+            copiarParaAreaTransferencia(`${texto} ${LINK_APP}`, 'Link copiado! Cole no WhatsApp.');
+        }
+
+        function avaliarApp() { if (LINK_PLAY_STORE) window.open(LINK_PLAY_STORE, '_blank', 'noopener'); }
+
+        // ---- Categorias pelas Configurações ----
+        function criarCategoriaConfig() {
+            const inp = document.getElementById('novaCategoriaConfig');
+            const nome = (inp.value || '').trim();
+            if (!nome) { mostrarToast('Digite o nome da categoria.'); return; }
+            if (obterCategoriasAtivas().some(c => normalizarTextoBusca(c) === normalizarTextoBusca(nome))) { mostrarToast('Essa categoria já existe.'); return; }
+            dadosApp.categoriasRemovidas = (dadosApp.categoriasRemovidas || []).filter(c => normalizarTextoBusca(c) !== normalizarTextoBusca(nome));
+            if (!CATEGORIAS_DISPONIVEIS.includes(nome)) dadosApp.categoriasPersonalizadas = [...(dadosApp.categoriasPersonalizadas || []), nome];
+            salvarDadosLocais();
+            atualizarDropdownsFiltro();
+            renderizarConfig();
+            mostrarToast(`Categoria "${nome}" criada!`);
+        }
+
+        function pedirRenomearCategoria(cat) {
+            const box = document.getElementById('boxRenomearCategoria');
+            if (!box) return;
+            box.innerHTML = `<div class="mb-3 bg-white border-2 border-[#556B2F] rounded-2xl p-3 space-y-2">
+                <p class="text-xs font-black text-stone-700">Renomear "${escaparHtml(cat)}"</p>
+                <div class="flex gap-2"><input type="text" id="inputRenomearCategoria" value="${escaparHtml(cat)}" autocomplete="off" class="flex-1 min-w-0 h-10 bg-stone-50 border border-stone-200 rounded-xl px-3 text-sm font-bold text-stone-800 focus:outline-none">
+                <button type="button" onclick="renomearCategoria('${escaparAtributoJs(cat)}')" class="px-3.5 h-10 rounded-xl bg-[#556B2F] text-white text-xs font-black">Salvar</button></div></div>`;
+            document.getElementById('rolagemConfig')?.scrollTo({ top: 0, behavior: 'smooth' });
+            setTimeout(() => document.getElementById('inputRenomearCategoria')?.focus(), 250);
+        }
+
+        function renomearCategoria(antiga) {
+            const nova = (document.getElementById('inputRenomearCategoria')?.value || '').trim();
+            if (!nova || nova === antiga) { renderizarConfig(); return; }
+            const trocar = lista => Array.from(new Set((lista || []).map(c => c === antiga ? nova : c)));
+            dadosApp.itens.forEach(i => {
+                i.categorias = trocar(obterCategoriasDoItem(i));
+                i.categoria = i.categorias[0];
+            });
+            dadosApp.categoriasPersonalizadas = (dadosApp.categoriasPersonalizadas || []).filter(c => c !== antiga);
+            if (CATEGORIAS_DISPONIVEIS.includes(antiga) && !(dadosApp.categoriasRemovidas || []).includes(antiga)) dadosApp.categoriasRemovidas = [...(dadosApp.categoriasRemovidas || []), antiga];
+            dadosApp.categoriasRemovidas = (dadosApp.categoriasRemovidas || []).filter(c => c !== nova);
+            if (!CATEGORIAS_DISPONIVEIS.includes(nova) && !dadosApp.categoriasPersonalizadas.includes(nova)) dadosApp.categoriasPersonalizadas.push(nova);
+            filtrosCategoriasSelecionadas = trocar(filtrosCategoriasSelecionadas);
+            salvarDadosLocais();
+            atualizarDropdownsFiltro();
+            renderizarProdutos();
+            renderizarConfig();
+            mostrarToast(`Categoria renomeada para "${nova}".`);
+        }
+
+        // ---- Lojas: renomear ou juntar ----
+        function aplicarRenomearLoja() {
+            const antigo = lojaEmEdicao;
+            const novo = (document.getElementById('novoNomeLoja').value || '').trim();
+            if (!antigo || !novo) { mostrarToast('Digite o nome da loja.'); return; }
+            if (novo === antigo) return;
+            const mesma = (a, b) => normalizarTextoBusca(a).trim() === normalizarTextoBusca(b).trim();
+            const existente = listarTodasLojas().find(l => mesma(l.nome, novo) && !mesma(l.nome, antigo));
+            const nomeFinal = existente ? existente.nome : novo;
+            const juntar = () => {
+                renomearLojaEmTudo(antigo, nomeFinal);
+                abrirPerfilLoja(nomeFinal);
+                if (!document.getElementById('modalListaLojas').classList.contains('hidden')) renderizarListaLojas();
+                mostrarToast(existente ? `Lojas juntadas em "${nomeFinal}".` : `Loja renomeada para "${nomeFinal}".`);
+            };
+            if (existente) abrirModalConfirmacao(`Juntar com "${nomeFinal}"?`, `Os preços de "${antigo}" passam para "${nomeFinal}". Onde as duas tinham a mesma embalagem, fica o preço mais recente.`, juntar, 'Sim, juntar');
+            else juntar();
+        }
+
+        function renomearLojaEmTudo(antigo, novo) {
+            const mesma = (a, b) => normalizarTextoBusca(a).trim() === normalizarTextoBusca(b).trim();
+            dadosApp.itens.forEach(item => {
+                const ultimaData = chave => {
+                    const regs = (item.historico || []).filter(h => (h.chave || gerarChaveEntrada(h.local, h.quantidade, h.unidade)) === chave);
+                    return regs.length ? regs[regs.length - 1].data || '' : '';
+                };
+                const novosPrecos = {};
+                const datas = {};
+                Object.keys(item.precos || {}).forEach(k => {
+                    const p = item.precos[k];
+                    const local = mesma(p.local, antigo) ? novo : p.local;
+                    const chave = gerarChaveEntrada(local, p.quantidade, p.unidade);
+                    const data = ultimaData(k);
+                    if (novosPrecos[chave] && compararDatasBr(data, datas[chave] || '') <= 0) return;
+                    novosPrecos[chave] = Object.assign({}, p, { local });
+                    datas[chave] = data;
+                });
+                item.precos = novosPrecos;
+                (item.historico || []).forEach(h => {
+                    if (mesma(h.local, antigo)) h.local = novo;
+                    h.chave = gerarChaveEntrada(h.local, h.quantidade, h.unidade);
+                });
+            });
+            if (dadosApp.lojas) {
+                const kAnt = Object.keys(dadosApp.lojas).find(k => mesma(k, antigo));
+                const kNovo = Object.keys(dadosApp.lojas).find(k => mesma(k, novo));
+                if (kAnt) {
+                    const destino = kNovo || novo;
+                    dadosApp.lojas[destino] = Object.assign({}, dadosApp.lojas[kAnt], kNovo ? dadosApp.lojas[kNovo] : {});
+                    if (kAnt !== destino) delete dadosApp.lojas[kAnt];
+                }
+            }
+            if (dadosApp.lojaAtualCompra && mesma(dadosApp.lojaAtualCompra, antigo)) dadosApp.lojaAtualCompra = novo;
+            filtrosLojas1Selecionadas = filtrosLojas1Selecionadas.map(l => mesma(l, antigo) ? novo : l);
+            salvarDadosLocais();
+            atualizarDropdownsFiltro();
+            renderizarProdutos();
+            if (abaAtual === 'compras') renderizarAbaListaCompras();
+        }
+
+        function textoPrivacidade() {
+            return `
+            <p class="font-black text-stone-900 text-base">Política de privacidade do Price Tag</p>
+            <p><b>Seus dados ficam no seu celular.</b> Os itens, preços, lojas e listas que você cadastra são guardados só na memória deste aparelho. O Price Tag não tem servidor, não cria conta e não envia esses dados para ninguém.</p>
+            <p><b>Não coletamos dados pessoais.</b> O app não pede nome, documentos, e-mail, telefone ou localização, e não usa ferramentas de rastreamento ou de publicidade.</p>
+            <p><b>Câmera.</b> A câmera é usada apenas quando você escolhe ler uma nota fiscal. A leitura acontece no próprio celular e a foto não é guardada nem enviada.</p>
+            <p><b>Compartilhamento.</b> Os dados só saem do celular quando você decide: ao enviar uma lista pelo WhatsApp, exportar um backup ou planilha, ou usar o grupo familiar.</p>
+            <p><b>Contato.</b> Se você nos escrever, usamos seu e-mail apenas para responder.</p>
+            <p><b>Apagar seus dados.</b> Em Configurações › Apagar todos os dados, ou desinstalando o app.</p>
+            ${EMAIL_CONTATO ? `<p>Dúvidas: ${escaparHtml(EMAIL_CONTATO)}</p>` : ''}
+            <p class="text-[11px] text-stone-400">Atualizada em novembro de 2026.</p>`;
+        }
 
         // ================= PRICE TAG PRO =================
         // Chave geral: enquanto estiver false, TUDO fica liberado para todos (app 100% grátis).
@@ -7259,7 +7646,7 @@
                             </button>
                         </div>
                         <div class="grid grid-cols-3 gap-2 items-center pl-6">
-                            <input type="number" step="0.01" min="0" inputmode="decimal" value="${it.preco}" oninput="atualizarItemRevisaoNota(${idx}, 'preco', this.value)" placeholder="R$" class="h-8 bg-white border border-stone-200 rounded-lg px-2 text-xs font-black text-stone-900">
+                            <input type="number" step="0.01" min="0" inputmode="decimal" value="${it.preco}" oninput="atualizarItemRevisaoNota(${idx}, 'preco', this.value)" placeholder="${simboloMoeda()}" class="h-8 bg-white border border-stone-200 rounded-lg px-2 text-xs font-black text-stone-900">
                             <input type="number" step="any" min="0.01" inputmode="decimal" value="${it.qtd}" oninput="atualizarItemRevisaoNota(${idx}, 'qtd', this.value)" placeholder="Qtd" class="h-8 bg-white border border-stone-200 rounded-lg px-2 text-xs font-bold text-stone-700">
                             <select onchange="atualizarItemRevisaoNota(${idx}, 'unidade', this.value)" class="h-8 bg-white border border-stone-200 rounded-lg px-1.5 text-xs font-bold text-stone-700">
                                 <option value="un" ${it.unidade === 'un' ? 'selected' : ''}>un</option>
@@ -7352,7 +7739,14 @@
         }
 
         // ================= CONFIRMAÇÕES DE EXCLUSÃO =================
-        function abrirModalConfirmacao(titulo, texto, callback) {
+        function abrirModalConfirmacao(titulo, texto, callback, textoBotao) {
+            const btn = document.getElementById('btnConfirmarAcao');
+            if (btn) {
+                btn.innerText = textoBotao || 'Sim, Apagar';
+                btn.classList.toggle('bg-rose-600', !textoBotao);
+                btn.classList.toggle('hover:bg-rose-700', !textoBotao);
+                btn.classList.toggle('bg-[#556B2F]', !!textoBotao);
+            }
             document.getElementById('tituloModalConfirmacao').innerText = titulo;
             document.getElementById('textoModalConfirmacao').innerText = texto;
             acaoConfirmacaoPendente = callback;
