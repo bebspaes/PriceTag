@@ -485,12 +485,12 @@
 
         <!-- ==================== ABA 4: CALCULADORA DE CUSTO-BENEFÍCIO ==================== -->
         <section id="aba-calculadora" class="hidden space-y-3.5 anim-fade-up">
-            <div class="bg-amber-700 text-white rounded-3xl p-4 flex items-center justify-between gap-3 shadow-sm">
+            <div class="sup-escura bg-[#556B2F] text-white rounded-3xl p-4 flex items-center justify-between gap-3 shadow-sm">
                 <div>
                     <h2 class="text-base font-black flex items-center gap-2">
-                        <i class="fa-solid fa-calculator text-amber-200"></i> Calculadora Custo-Benefício
+                        <i class="fa-solid fa-calculator text-[#A3E635]"></i> Calculadora Custo-Benefício
                     </h2>
-                    <p class="text-[11px] text-amber-100 font-semibold mt-0.5">Compare embalagens menores e maiores na hora</p>
+                    <p class="text-[11px] text-white/70 font-semibold mt-0.5">Compare embalagens menores e maiores na hora</p>
                 </div>
                 <span class="text-2xl">⚖️</span>
             </div>
@@ -504,7 +504,7 @@
             <div id="listaOpcoesCalc" class="space-y-2.5"></div>
 
             <div class="flex items-center justify-between gap-2 pt-1">
-                <button type="button" onclick="adicionarOpcaoCalculadora()" class="px-4 py-2.5 rounded-xl bg-white border border-stone-200 text-xs font-extrabold text-stone-700 hover:border-amber-600 shadow-xs transition">
+                <button type="button" onclick="adicionarOpcaoCalculadora()" class="px-4 py-2.5 rounded-xl bg-white border border-stone-200 text-xs font-extrabold text-stone-700 hover:border-[#556B2F] shadow-xs transition">
                     + Adicionar Tamanho
                 </button>
                 <button type="button" onclick="limparCalculadora()" class="px-4 py-2.5 rounded-xl bg-stone-200/80 text-xs font-bold text-stone-700 hover:bg-stone-300/70 transition">
@@ -1063,7 +1063,7 @@
     <!-- Calculadora: salvar opção no app -->
     <div id="modalSalvarCalc" class="hidden fixed inset-0 z-50 bg-black/55 flex items-end sm:items-center justify-center" onclick="fecharSalvarCalculadora()">
         <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl shadow-2xl max-h-[90vh] flex flex-col" onclick="event.stopPropagation()">
-            <div class="bg-amber-700 text-white rounded-t-3xl px-4 py-3 flex items-center justify-between gap-2">
+            <div class="sup-escura bg-[#556B2F] text-white rounded-t-3xl px-4 py-3 flex items-center justify-between gap-2">
                 <div class="min-w-0"><p class="text-[10px] font-black uppercase text-amber-200">Salvar no app</p><p id="calcSalvarResumo" class="text-sm font-black truncate"></p></div>
                 <button type="button" onclick="fecharSalvarCalculadora()" class="w-9 h-9 rounded-full bg-white/20 text-white font-black text-lg shrink-0">✕</button>
             </div>
@@ -4740,26 +4740,26 @@
 
                 badge.classList.remove('hidden');
                 if (idx === 0) {
-                    card.className = 'swipe-card-inner bg-emerald-50 rounded-2xl border-2 border-emerald-500 p-3 space-y-2 transition shadow-xs';
-                    badge.className = 'text-[10px] font-black px-2.5 py-0.5 rounded-full bg-emerald-600 text-white shrink-0';
+                    card.className = 'swipe-card-inner bg-[#EEF2E6] rounded-2xl border-2 border-[#556B2F] p-3 space-y-2 transition shadow-xs';
+                    badge.className = 'text-[10px] font-black px-2.5 py-0.5 rounded-full bg-[#556B2F] text-white shrink-0';
                     badge.innerText = 'MELHOR 🏆';
                 } else {
                     const maisCaroPct = ((v.custoPorBase - melhor.custoPorBase) / melhor.custoPorBase) * 100;
-                    badge.className = 'text-[10px] font-black px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 shrink-0';
+                    badge.className = 'vermelho-alta text-[10px] font-black px-2 py-0.5 rounded-full shrink-0';
                     badge.innerText = `+${maisCaroPct.toFixed(1)}% mais caro`;
                 }
             });
 
-            resumoEl.className = 'bg-emerald-600 text-white rounded-2xl p-3.5 text-center shadow-sm';
+            resumoEl.className = 'sup-escura bg-[#556B2F] text-white rounded-2xl p-3.5 text-center shadow-sm';
             resumoEl.innerHTML = `
-                <p class="text-[10px] font-extrabold uppercase tracking-wider text-emerald-100">Melhor Custo-Benefício</p>
+                <p class="text-[10px] font-extrabold uppercase tracking-wider text-[#A3E635]">Melhor Custo-Benefício</p>
                 <p class="text-base font-black mt-0.5">🏆 ${escaparHtml(melhor.opt.nome)} (${formatarMedida(melhor.qtd, melhor.opt.unidade)})</p>
-                <p class="text-xs font-bold text-emerald-100 mt-0.5">
+                <p class="text-xs font-bold text-white/75 mt-0.5">
                     ${gerarTextoMediaUnitaria(melhor.preco, melhor.qtd, melhor.opt.unidade)}
                     ${economiaPct > 0.1 ? ` • Economia de ${economiaPct.toFixed(1)}%` : ''}
                 </p>
-                <button type="button" onclick="abrirSalvarCalculadora(${melhor.opt.id}, false)" class="mt-2.5 w-full py-2.5 rounded-xl bg-white text-emerald-800 text-xs font-black active:scale-[0.99]">＋ Salvar o melhor no app</button>
-                <p class="text-[10px] font-bold text-emerald-100 mt-1.5">⬅️ Deslize uma opção: salvar preço • ➡️ salvar e pôr na Lista</p>
+                <button type="button" onclick="abrirSalvarCalculadora(${melhor.opt.id}, false)" class="mt-2.5 w-full py-2.5 rounded-xl bg-[#A3E635] text-[#0B0F0A] text-xs font-black active:scale-[0.99]">＋ Salvar o melhor no app</button>
+                <p class="text-[10px] font-bold text-white/60 mt-1.5">⬅️ Deslize uma opção: salvar preço • ➡️ salvar e pôr na Lista</p>
             `;
         }
 
