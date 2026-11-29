@@ -81,6 +81,17 @@
 
         /* ----- Modo noturno: neutros ----- */
         html.tema-escuro body { background-color: var(--fundo); }
+        .fab-cadastrar { bottom: calc(1.1rem + env(safe-area-inset-bottom)); box-shadow: 0 10px 24px rgba(77,124,15,.45), 0 2px 6px rgba(0,0,0,.2); }
+        body.com-rodape .fab-cadastrar { bottom: calc(5.1rem + env(safe-area-inset-bottom)); }
+        .chave-promo { position: relative; width: 44px; height: 24px; border-radius: 999px; background: #d6d3d1; transition: background .15s; flex-shrink: 0; }
+        .chave-promo::after { content: ''; position: absolute; left: 2px; top: 2px; width: 20px; height: 20px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.25); transition: transform .15s; }
+        input:checked + .chave-promo, .chave-promo.ligada { background: #84CC16; }
+        input:checked + .chave-promo::after, .chave-promo.ligada::after { transform: translateX(20px); }
+        html.tema-escuro .caixa-promo { background: #2A2614 !important; border-color: #6B5A1E !important; }
+        html.tema-escuro .caixa-promo span { color: #FCD34D !important; }
+        html.tema-escuro .caixa-unitario { background: #232B20 !important; }
+        html.tema-escuro .caixa-unitario, html.tema-escuro .caixa-unitario * { color: #D9F99D !important; }
+        html.tema-escuro .caixa-unitario .text-stone-500 { color: #A8B3A2 !important; }
         html.tema-escuro .bg-white, html.tema-escuro [class~="bg-white/80"], html.tema-escuro [class~="bg-white/90"] { background-color: #1C201B !important; }
         html.tema-escuro .bg-stone-50, html.tema-escuro [class~="bg-stone-50/80"] { background-color: #171A16 !important; }
         html.tema-escuro .bg-stone-100, html.tema-escuro .bg-stone-200 { background-color: #2A3028 !important; }
@@ -204,10 +215,12 @@
                     <div class="relative">
                         <button type="button" onclick="alternarMenuTopo(event)" title="Mais opções" class="w-8 h-8 rounded-xl bg-white/12 hover:bg-white/22 flex items-center justify-center text-lg font-black leading-none transition active:scale-95">⋯</button>
                         <div id="menuTopo" onclick="event.stopPropagation()" class="hidden absolute right-0 top-10 z-50 w-56 bg-white rounded-2xl shadow-2xl border border-stone-200 p-1.5">
+                            <button type="button" id="menuItemIdioma" onclick="alternarIdioma()" class="hidden w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-left text-sm font-bold text-stone-800 hover:bg-stone-100"><span class="w-6 text-center">🌐</span><span id="rotuloIdioma">Idioma</span></button>
+                            <button type="button" id="menuItemPro" onclick="fecharMenuTopo(); abrirTelaPro()" class="hidden w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-left text-sm font-black text-stone-900 bg-[#EEF2E6] mb-1"><span class="w-6 text-center">⭐</span><span id="rotuloMenuPro">Price Tag Pro</span></button>
                             <button type="button" onclick="alternarTema()" class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-left text-sm font-bold text-stone-800 hover:bg-stone-100"><span id="btnTema" class="w-6 text-center">🌗</span><span id="rotuloTema">Tema</span></button>
-                            <button type="button" onclick="fecharMenuTopo(); abrirModalGrupo()" class="ocultar-modo-facil w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-left text-sm font-bold text-stone-800 hover:bg-stone-100"><span class="w-6 text-center">👥</span>Grupo familiar</button>
-                            <button type="button" onclick="fecharMenuTopo(); abrirModalBackup()" class="ocultar-modo-facil w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-left text-sm font-bold text-stone-800 hover:bg-stone-100"><span class="w-6 text-center">💾</span>Backup e Excel</button>
-                            <button type="button" onclick="fecharMenuTopo(); abrirModalInstalar()" class="ocultar-modo-facil w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-left text-sm font-bold text-stone-800 hover:bg-stone-100"><span class="w-6 text-center">📲</span>Instalar no celular</button>
+                            <button type="button" onclick="fecharMenuTopo(); abrirModalGrupo()" class="ocultar-modo-facil w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-left text-sm font-bold text-stone-800 hover:bg-stone-100"><span class="w-6 text-center">👥</span><span data-i18n="menu.grupo">Grupo familiar</span></button>
+                            <button type="button" onclick="fecharMenuTopo(); abrirModalBackup()" class="ocultar-modo-facil w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-left text-sm font-bold text-stone-800 hover:bg-stone-100"><span class="w-6 text-center">💾</span><span data-i18n="menu.backup">Backup e Excel</span></button>
+                            <button type="button" onclick="fecharMenuTopo(); abrirModalInstalar()" class="ocultar-modo-facil w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-left text-sm font-bold text-stone-800 hover:bg-stone-100"><span class="w-6 text-center">📲</span><span data-i18n="menu.instalar">Instalar no celular</span></button>
                         </div>
                     </div>
                 </div>
@@ -217,26 +230,22 @@
             <nav aria-label="Abas principais" class="flex items-stretch gap-1 bg-black/15 p-1 rounded-2xl overflow-x-auto no-scrollbar">
                 <button type="button" id="tabBtn-principal" onclick="selecionarAba('principal')" class="aba-nav-btn aba-ativa flex-1 min-w-0 px-1 py-2 rounded-xl text-[10px] font-extrabold flex flex-col sm:flex-row items-center justify-center gap-1 whitespace-nowrap">
                     <i class="fa-solid fa-tags text-lg"></i>
-                    <span>Principal</span>
+                    <span data-i18n="nav.principal">Principal</span>
                 </button>
-                <button type="button" id="tabBtn-cadastro" onclick="selecionarAba('cadastro')" class="aba-nav-btn text-white/90 hover:bg-white/10 flex-1 min-w-0 px-1 py-2 rounded-xl text-[10px] font-extrabold flex flex-col sm:flex-row items-center justify-center gap-1 whitespace-nowrap">
-                    <i class="fa-solid fa-circle-plus text-lg"></i>
-                    <span>Cadastro</span>
-                </button>
-                <button type="button" id="tabBtn-compras" onclick="selecionarAba('compras')" class="aba-nav-btn text-white/90 hover:bg-white/10 flex-1 min-w-0 px-1 py-2 rounded-xl text-[10px] font-extrabold flex flex-col sm:flex-row items-center justify-center gap-1 whitespace-nowrap relative">
+                                <button type="button" id="tabBtn-compras" onclick="selecionarAba('compras')" class="aba-nav-btn text-white/90 hover:bg-white/10 flex-1 min-w-0 px-1 py-2 rounded-xl text-[10px] font-extrabold flex flex-col sm:flex-row items-center justify-center gap-1 whitespace-nowrap relative">
                     <span class="relative inline-flex items-center">
                         <i class="fa-solid fa-basket-shopping text-lg"></i>
                         <span id="badgeQtdCompras" class="hidden -top-2 -right-3 absolute min-w-[16px] h-[16px] px-1 rounded-full bg-amber-400 text-stone-900 text-[9px] font-black flex items-center justify-center shadow-xs">0</span>
                     </span>
-                    <span class="text-center leading-[1.05] whitespace-normal">Lista de Compras</span>
+                    <span class="text-center leading-[1.05] whitespace-normal" data-i18n="nav.lista">Lista de Compras</span>
                 </button>
                 <button type="button" id="tabBtn-calculadora" onclick="selecionarAba('calculadora')" class="aba-nav-btn text-white/90 hover:bg-white/10 flex-1 min-w-0 px-1 py-2 rounded-xl text-[10px] font-extrabold flex flex-col sm:flex-row items-center justify-center gap-1 whitespace-nowrap">
                     <i class="fa-solid fa-calculator text-lg"></i>
-                    <span>Benefício</span>
+                    <span data-i18n="nav.beneficio">Benefício</span>
                 </button>
                 <button type="button" id="tabBtn-nota" onclick="selecionarAba('nota')" class="ocultar-modo-facil aba-nav-btn text-white/90 hover:bg-white/10 flex-1 min-w-0 px-1 py-2 rounded-xl text-[10px] font-extrabold flex flex-col sm:flex-row items-center justify-center gap-1 whitespace-nowrap">
                     <i class="fa-solid fa-receipt text-lg"></i>
-                    <span>Ler NF</span>
+                    <span data-i18n="nav.nota">Ler NF</span>
                 </button>
             </nav>
         </div>
@@ -305,15 +314,15 @@
                     <span class="flex items-center justify-center gap-1 rounded-lg bg-amber-50 border border-amber-200 px-1.5 py-1 text-amber-800">
                         <span aria-hidden="true">←</span>
                         <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.6 13.4l-7.2 7.2a2 2 0 01-2.8 0L3 13V3h10l7.6 7.6a2 2 0 010 2.8z"/><circle cx="7.5" cy="7.5" r="1.5"/></svg>
-                        <span class="truncate">Preço</span>
+                        <span class="truncate" data-i18n="gestos.preco">Preço</span>
                     </span>
                     <span class="flex items-center justify-center gap-1 rounded-lg bg-[#EEF2E6] border border-[#556B2F]/25 px-1.5 py-1 text-[#3F5122]">
                         <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/><path d="M2 3h3l2.6 12.4a2 2 0 002 1.6h8.8a2 2 0 002-1.5L22 8H6"/></svg>
-                        <span class="truncate">Lista</span>
+                        <span class="truncate" data-i18n="gestos.lista">Lista</span>
                         <span aria-hidden="true">→</span>
                     </span>
                     <span class="flex items-center justify-center gap-1 rounded-lg bg-stone-100 border border-stone-200 px-1.5 py-1 text-stone-600">
-                        <span aria-hidden="true">👆</span><span class="truncate">Segure: selecionar</span>
+                        <span aria-hidden="true">👆</span><span class="truncate" data-i18n="gestos.segure">Segure: selecionar</span>
                     </span>
                 </div>
                 <button type="button" onclick="ocultarDicaGestos()" class="text-stone-400 hover:text-stone-700 shrink-0 px-1"><i class="fa-solid fa-xmark"></i></button>
@@ -337,16 +346,17 @@
                 </div>
                 <div id="vazioInicio" class="hidden space-y-3">
                     <div class="text-5xl">🏷️</div>
-                    <h3 class="text-base font-black text-stone-800">Bem-vindo ao Price Tag!</h3>
-                    <p class="text-xs text-stone-500 leading-relaxed">Sua lista está vazia. Cadastre os produtos que você compra e anote os preços de cada loja: o app mostra onde sai mais barato.</p>
-                    <button type="button" onclick="selecionarAba('cadastro')" class="w-full max-w-xs mx-auto py-3 rounded-2xl bg-[#556B2F] text-white text-sm font-black shadow-sm active:scale-[0.99]">＋ Cadastrar meu primeiro item</button>
-                    <button type="button" onclick="carregarExemplosApp()" class="block mx-auto text-[11px] font-bold text-stone-400 underline">Ver como funciona com exemplos</button>
+                    <h3 class="text-base font-black text-stone-800" data-i18n="vazio.titulo">Bem-vindo ao Price Tag!</h3>
+                    <p class="text-xs text-stone-500 leading-relaxed" data-i18n="vazio.texto">Sua lista está vazia. Cadastre os produtos que você compra e anote os preços de cada loja: o app mostra onde sai mais barato.</p>
+                    <button type="button" onclick="abrirSheetCadastrar()" class="w-full max-w-xs mx-auto py-3 rounded-2xl bg-[#556B2F] text-white text-sm font-black shadow-sm active:scale-[0.99]" data-i18n="vazio.botao">＋ Cadastrar meu primeiro item</button>
+                    <button type="button" onclick="carregarExemplosApp()" class="block mx-auto text-[11px] font-bold text-stone-400 underline" data-i18n="vazio.exemplos">Ver como funciona com exemplos</button>
                 </div>
             </div>
         </section>
 
         <!-- ==================== ABA 2: CADASTRO DE ITEM ==================== -->
         <section id="aba-cadastro" class="hidden space-y-3.5 anim-fade-up">
+            <button type="button" onclick="voltarDentroDoApp()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white border border-stone-200 text-xs font-black text-stone-600 active:scale-95">← Voltar</button>
             <!-- Seletor de Sub-Abas: Lista Pronta (Rápida) vs Criar Personalizado -->
             <div class="bg-white rounded-2xl border border-stone-200 p-1.5 grid grid-cols-2 gap-1.5 shadow-xs">
                 <button type="button" id="btnSubAba-pronto" onclick="selecionarSubAbaCadastro('pronto')" class="cor-primaria-bg bg-[#556B2F] text-white py-2.5 px-3 rounded-xl text-xs font-black flex items-center justify-center gap-1.5 shadow-xs transition">
@@ -625,7 +635,35 @@
                 </div>
             </div>
         </section>
+        <div aria-hidden="true" class="h-16"></div>
     </main>
+
+    <!-- ==================== BOTÃO ＋ (CADASTRAR) ==================== -->
+    <button type="button" id="fabCadastrar" onclick="abrirSheetCadastrar()" aria-label="Cadastrar item" class="fab-cadastrar hidden fixed right-4 z-30 w-[60px] h-[60px] rounded-[20px] bg-[#556B2F] text-white text-[34px] font-black leading-none flex items-center justify-center active:scale-90 transition">＋</button>
+
+    <div id="modalCadastrar" class="hidden fixed inset-0 z-40 bg-black/55 backdrop-blur-[2px] flex items-end sm:items-center justify-center p-0 sm:p-4" onclick="fecharSheetCadastrar()">
+        <div class="bg-white w-full max-w-xl max-h-[88vh] rounded-t-3xl sm:rounded-3xl shadow-2xl flex flex-col overflow-hidden anim-fade-up" onclick="event.stopPropagation()">
+            <div class="px-4 pt-2.5 pb-3 border-b border-stone-100">
+                <div class="w-10 h-1 rounded-full bg-stone-300 mx-auto mb-2.5"></div>
+                <div class="flex items-center justify-between gap-2">
+                    <h2 class="text-lg font-black text-stone-900">Cadastrar</h2>
+                    <button type="button" onclick="fecharSheetCadastrar()" class="w-9 h-9 rounded-xl bg-stone-100 text-stone-600 font-black">✕</button>
+                </div>
+                <div class="relative mt-2.5">
+                    <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-stone-400 text-xs pointer-events-none"></i>
+                    <input type="text" id="inputBuscaCadastrar" oninput="renderizarSheetCadastrar()" autocomplete="off" placeholder="O que você quer cadastrar?" class="w-full h-12 bg-white border-2 border-[#556B2F] rounded-2xl pl-9 pr-3 text-sm font-bold text-stone-800 placeholder:text-stone-400 focus:outline-none">
+                </div>
+            </div>
+            <div id="resultadosCadastrar" class="flex-1 overflow-y-auto px-4 py-3 space-y-1.5"></div>
+            <div class="px-4 pt-2 pb-[max(0.9rem,env(safe-area-inset-bottom))] border-t border-stone-100 space-y-2">
+                <button type="button" id="btnCriarNovoCadastrar" onclick="criarNovoPeloSheet()" class="w-full h-11 rounded-2xl bg-[#EEF2E6] border border-[#556B2F]/25 text-[#3F5122] text-sm font-black active:scale-[0.98]">✏️ Criar item personalizado</button>
+                <div class="grid grid-cols-2 gap-2">
+                    <button type="button" onclick="irPeloSheet('nota')" class="ocultar-modo-facil h-11 rounded-2xl bg-[#EEF2E6] border border-[#556B2F]/25 text-[#3F5122] text-[13px] font-black active:scale-[0.98]">🧾 Ler nota fiscal</button>
+                    <button type="button" onclick="irPeloSheet('catalogo')" class="h-11 rounded-2xl bg-[#EEF2E6] border border-[#556B2F]/25 text-[#3F5122] text-[13px] font-black active:scale-[0.98]">📚 Ver catálogo todo</button>
+                </div>
+            </div>
+        </div>
+    </div>
 
     <!-- ==================== BARRA DE BUSCA FIXA NO RODAPÉ ==================== -->
     <div id="barraBuscaRodape" class="hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur border-t border-stone-200 px-3 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] shadow-[0_-6px_24px_rgba(0,0,0,0.10)]">
@@ -634,7 +672,7 @@
             <div id="rodapeBuscaPrincipal" class="hidden flex items-center gap-2 w-full">
                 <div class="relative flex-1 min-w-0">
                     <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-stone-400 text-xs pointer-events-none"></i>
-                    <input type="text" id="inputBusca" oninput="filtrarItens()" placeholder="Buscar item, marca ou loja..." class="w-full h-11 bg-stone-50 border border-stone-200 rounded-2xl pl-9 pr-8 text-sm font-medium text-stone-800 placeholder:text-stone-400 focus:outline-none focus:border-[#556B2F] transition">
+                    <input type="text" id="inputBusca" oninput="filtrarItens()" data-i18n-ph="busca.principal" placeholder="Buscar item, marca ou loja..." class="w-full h-11 bg-stone-50 border border-stone-200 rounded-2xl pl-9 pr-8 text-sm font-medium text-stone-800 placeholder:text-stone-400 focus:outline-none focus:border-[#556B2F] transition">
                     <button type="button" id="btnLimparBusca" onclick="limparBusca()" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 w-5 h-5 rounded-full bg-stone-200 text-stone-600 text-[10px] flex items-center justify-center">
                         <i class="fa-solid fa-xmark"></i>
                     </button>
@@ -728,17 +766,17 @@
 
                 <div>
                     <label class="block text-[10px] font-black uppercase text-stone-500 mb-1">Preço Pago (R$)</label>
-                    <input type="number" step="0.01" min="0" inputmode="decimal" id="rapidoInputPreco" placeholder="0,00" class="w-full h-11 bg-stone-50 border-2 border-amber-400/70 rounded-xl px-3 text-base font-black text-stone-900 focus:outline-none focus:border-[#556B2F]">
+                    <input type="number" step="0.01" min="0" inputmode="decimal" id="rapidoInputPreco" oninput="atualizarUnitarioRapido()" placeholder="0,00" class="w-full h-11 bg-stone-50 border-2 border-amber-400/70 rounded-xl px-3 text-base font-black text-stone-900 focus:outline-none focus:border-[#556B2F]">
                 </div>
 
                 <div class="ocultar-modo-facil grid grid-cols-2 gap-2.5 items-end">
                     <div>
                         <label class="block text-[10px] font-black uppercase text-stone-500 mb-1 whitespace-nowrap">Peso / Qtd.</label>
-                        <input type="number" step="any" min="0.01" inputmode="decimal" id="rapidoInputQtd" class="w-full h-10 bg-stone-50 border border-stone-200 rounded-xl px-3 text-sm font-bold text-stone-800 focus:outline-none focus:border-[#556B2F]">
+                        <input type="number" step="any" min="0.01" inputmode="decimal" id="rapidoInputQtd" oninput="atualizarUnitarioRapido()" class="w-full h-10 bg-stone-50 border border-stone-200 rounded-xl px-3 text-sm font-bold text-stone-800 focus:outline-none focus:border-[#556B2F]">
                     </div>
                     <div>
                         <label class="block text-[10px] font-black uppercase text-stone-500 mb-1 whitespace-nowrap">Unidade</label>
-                        <select id="rapidoInputUnidade" class="w-full h-10 bg-stone-50 border border-stone-200 rounded-xl px-2.5 text-xs font-bold text-stone-800 focus:outline-none focus:border-[#556B2F]">
+                        <select id="rapidoInputUnidade" onchange="atualizarUnitarioRapido()" class="w-full h-10 bg-stone-50 border border-stone-200 rounded-xl px-2.5 text-xs font-bold text-stone-800 focus:outline-none focus:border-[#556B2F]">
                             <option value="g">Gramas (g)</option>
                             <option value="kg">Quilogramas (kg)</option>
                             <option value="ml">Mililitros (ml)</option>
@@ -749,20 +787,22 @@
                     </div>
                 </div>
 
+                <p id="rapidoTextoUnitario" class="caixa-unitario ocultar-modo-facil hidden -mt-1 bg-[#ECFCCB] rounded-xl px-3 py-2 text-xs font-extrabold text-[#3F6212]"></p>
+
                 <div class="ocultar-modo-facil">
                     <label class="block text-[10px] font-black uppercase text-stone-500 mb-1">Marca / Anotação (opcional)</label>
                     <input type="text" id="rapidoInputMarca" placeholder="" class="w-full h-10 bg-stone-50 border border-stone-200 rounded-xl px-3 text-sm font-semibold text-stone-800 focus:outline-none focus:border-[#556B2F]">
                 </div>
 
-                <div class="flex items-center justify-between gap-2 pt-1">
-                    <label class="ocultar-modo-facil flex items-center gap-2 cursor-pointer select-none">
-                        <input type="checkbox" id="rapidoInputPromocao" class="w-4 h-4 accent-[#556B2F] rounded">
-                        <span class="text-xs font-bold text-stone-700">Promoção</span>
-                    </label>
-                    <div class="flex items-center gap-2 ml-auto">
-                        <button type="button" onclick="fecharModalPrecoRapido()" class="px-4 py-2.5 rounded-xl bg-stone-100 text-stone-600 text-xs font-bold">Cancelar</button>
-                        <button type="button" onclick="salvarPrecoRapido()" class="cor-primaria-bg bg-[#556B2F] text-white px-5 py-2.5 rounded-xl text-xs font-black shadow-sm transition active:scale-95">Salvar Preço</button>
-                    </div>
+                <label class="caixa-promo ocultar-modo-facil flex items-center justify-between gap-2 cursor-pointer select-none bg-amber-50 border-[1.5px] border-amber-300 rounded-2xl px-3 py-2.5">
+                    <span class="text-[13px] font-black text-amber-800">🏷️ Está em promoção?</span>
+                    <input type="checkbox" id="rapidoInputPromocao" class="sr-only">
+                    <span class="chave-promo" aria-hidden="true"></span>
+                </label>
+
+                <div class="grid gap-2 pt-1" style="grid-template-columns:1fr 2fr">
+                    <button type="button" onclick="fecharModalPrecoRapido()" class="h-11 rounded-2xl bg-stone-100 text-stone-600 text-sm font-bold">Cancelar</button>
+                    <button type="button" onclick="salvarPrecoRapido()" class="cor-primaria-bg bg-[#556B2F] text-white h-11 rounded-2xl text-sm font-black shadow-sm transition active:scale-95">Salvar preço</button>
                 </div>
             </div>
         </div>
@@ -1107,6 +1147,41 @@
             </div>
             <div class="p-4 pt-0">
                 <button type="button" onclick="aplicarCategorizarMassa()" class="w-full py-3 rounded-2xl bg-[#556B2F] text-white text-sm font-black">Aplicar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Price Tag Pro -->
+    <div id="modalPro" class="hidden fixed inset-0 z-[60] bg-black/60 flex items-end sm:items-center justify-center" onclick="fecharTelaPro()">
+        <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl shadow-2xl max-h-[92vh] flex flex-col overflow-hidden" onclick="event.stopPropagation()">
+            <div class="sup-escura bg-[#556B2F] text-white px-5 pt-5 pb-4 relative">
+                <button type="button" onclick="fecharTelaPro()" class="absolute right-4 top-4 w-9 h-9 rounded-full bg-white/15 font-black text-lg">✕</button>
+                <p class="text-[11px] font-black uppercase tracking-wider text-[#A3E635]">Price Tag Pro</p>
+                <h2 class="text-2xl font-black leading-tight mt-1" data-i18n="pro.titulo">Economize mais em cada compra</h2>
+                <p id="motivoPro" class="text-xs font-bold text-white/70 mt-1.5"></p>
+            </div>
+            <div class="p-4 space-y-3 overflow-y-auto">
+                <div class="space-y-2">
+                    <p class="flex items-start gap-2 text-[13px] font-bold text-stone-700"><span>🏪</span><span data-i18n="pro.b1">Onde comprar: todos os itens agrupados pela loja mais barata</span></p>
+                    <p class="flex items-start gap-2 text-[13px] font-bold text-stone-700"><span>🗺️</span><span data-i18n="pro.b2">Roteiro de compras e economia dividindo a compra</span></p>
+                    <p class="flex items-start gap-2 text-[13px] font-bold text-stone-700"><span>📈</span><span data-i18n="pro.b3">Gráficos e alertas quando o preço sobe ou cai</span></p>
+                    <p class="flex items-start gap-2 text-[13px] font-bold text-stone-700"><span>🛒</span><span data-i18n="pro.b4">Listas de compras ilimitadas</span></p>
+                    <p class="flex items-start gap-2 text-[13px] font-bold text-stone-700"><span>🧾</span><span data-i18n="pro.b5">Leitura de nota fiscal (QR Code e foto)</span></p>
+                    <p class="flex items-start gap-2 text-[13px] font-bold text-stone-700"><span>💾</span><span data-i18n="pro.b6">Backup e exportação para Excel</span></p>
+                    <p class="flex items-start gap-2 text-[13px] font-bold text-stone-700"><span>🌙</span><span data-i18n="pro.b7">Modo noturno</span></p>
+                </div>
+                <div class="space-y-2 pt-1">
+                    <button type="button" onclick="comprarPro('pro_anual')" class="w-full rounded-2xl border-2 px-3.5 py-3 flex items-center justify-between gap-2 text-left active:scale-[0.99] border-[#556B2F] bg-[#EEF2E6]">
+                        <span><span class="block text-sm font-black text-stone-900"><span data-i18n="pro.anual">Anual</span> <span class="ml-1 px-1.5 py-0.5 rounded bg-[#556B2F] text-white text-[10px] font-black align-middle" data-i18n="pro.vantajoso">MAIS VANTAJOSO</span></span><span id="precoInfo-pro_anual" class="block text-[11px] font-bold text-stone-500">sai por R$ 2,49 por mês</span></span>
+                        <span id="preco-pro_anual" class="text-base font-black text-stone-900 shrink-0">R$ 29,90</span>
+                    </button>
+                    <button type="button" onclick="comprarPro('pro_mensal')" class="w-full rounded-2xl border-2 px-3.5 py-3 flex items-center justify-between gap-2 text-left active:scale-[0.99] border-stone-200 bg-white">
+                        <span class="block text-sm font-black text-stone-900" data-i18n="pro.mensal">Mensal</span>
+                        <span id="preco-pro_mensal" class="text-base font-black text-stone-900 shrink-0">R$ 4,90</span>
+                    </button>
+                </div>
+                <p id="statusPro" class="text-[11px] font-bold text-stone-500 text-center"></p>
+                <button type="button" onclick="restaurarComprasPro()" class="block mx-auto text-[11px] font-bold text-stone-400 underline" data-i18n="pro.restaurar">Já comprei: restaurar compra</button>
             </div>
         </div>
     </div>
@@ -1839,9 +1914,138 @@
             return `${formatarNumeroLimpo(normalizarQtdNumero(qtd))}${limparUnidade(unidade)}`;
         }
 
+
+        // ================= IDIOMAS, MOEDA E REGIÃO =================
+        // Catálogo pronto por região: hoje só existe o do Brasil (CATALOGO_PREDEFINIDO).
+        // Para outro país, crie a lista e registre aqui, ex.: CATALOGOS.ES = [...]; e aponte em IDIOMAS.es.catalogo.
+        // Como traduzir um texto novo:
+        //  1) HTML fixo: coloque data-i18n="chave" (texto) ou data-i18n-ph="chave" (placeholder) no elemento.
+        //  2) Texto montado no JS: use t('chave') ou t('chave', { n: 3 }) com {n} no texto.
+        //  3) Acrescente a chave nos três dicionários abaixo. Faltando em es/en, aparece o português.
+        const IDIOMAS_LIBERADOS = ['pt']; // quando a tradução estiver completa: ['pt', 'es', 'en']
+        const IDIOMAS = {
+            pt: { nome: 'Português', locale: 'pt-BR', moeda: 'BRL', catalogo: 'BR' },
+            es: { nome: 'Español', locale: 'es', moeda: 'USD', catalogo: 'BR' },
+            en: { nome: 'English', locale: 'en-US', moeda: 'USD', catalogo: 'BR' }
+        };
+        const TEXTOS = {
+            pt: {
+                'topo.modoFacil': 'Modo Fácil', 'topo.modoCompleto': 'Modo Completo',
+                'menu.grupo': 'Grupo familiar', 'menu.backup': 'Backup e Excel', 'menu.instalar': 'Instalar no celular', 'menu.idioma': 'Idioma',
+                'tema.titulo': 'Tema', 'tema.auto': 'automático', 'tema.claro': 'claro', 'tema.escuro': 'noturno',
+                'nav.principal': 'Principal', 'nav.cadastro': 'Cadastro', 'nav.lista': 'Lista de Compras', 'nav.beneficio': 'Benefício', 'nav.nota': 'Ler NF',
+                'gestos.preco': 'Preço', 'gestos.lista': 'Lista', 'gestos.segure': 'Segure: selecionar',
+                'busca.principal': 'Buscar item, marca ou loja...',
+                'vazio.titulo': 'Bem-vindo ao Price Tag!',
+                'vazio.texto': 'Sua lista está vazia. Cadastre os produtos que você compra e anote os preços de cada loja: o app mostra onde sai mais barato.',
+                'vazio.botao': '＋ Cadastrar meu primeiro item', 'vazio.exemplos': 'Ver como funciona com exemplos',
+                'pro.titulo': 'Economize mais em cada compra', 'pro.desbloqueie': 'Desbloqueie todos os recursos.',
+                'pro.b1': 'Onde comprar: todos os itens agrupados pela loja mais barata', 'pro.b2': 'Roteiro de compras e economia dividindo a compra',
+                'pro.b3': 'Gráficos e alertas quando o preço sobe ou cai', 'pro.b4': 'Listas de compras ilimitadas',
+                'pro.b5': 'Leitura de nota fiscal (QR Code e foto)', 'pro.b6': 'Backup e exportação para Excel', 'pro.b7': 'Modo noturno',
+                'pro.anual': 'Anual', 'pro.mensal': 'Mensal', 'pro.vantajoso': 'MAIS VANTAJOSO', 'pro.anualInfo': 'sai por {v} por mês',
+                'pro.restaurar': 'Já comprei: restaurar compra', 'pro.bemvindo': '⭐ Bem-vindo ao Price Tag Pro! Todos os recursos liberados.',
+                'pro.ativo': '✅ Seu Pro está ativo. Obrigado!', 'pro.teste': 'Você está no teste grátis: faltam {n} dias.',
+                'pro.bloqueado': '🔒 "{r}" faz parte do Pro.', 'pro.testeAcabou': ' Seu teste grátis terminou.',
+                'pro.menuAtivo': 'Pro ativo ✓', 'pro.menuTeste': 'Pro: teste grátis ({n} dias)', 'pro.menuSeja': 'Seja Pro',
+                'pro.soNaPlay': 'A compra funciona no app baixado da Google Play.'
+            },
+            es: {
+                'topo.modoFacil': 'Modo Fácil', 'topo.modoCompleto': 'Modo Completo',
+                'menu.grupo': 'Grupo familiar', 'menu.backup': 'Copia y Excel', 'menu.instalar': 'Instalar en el celular', 'menu.idioma': 'Idioma',
+                'tema.titulo': 'Tema', 'tema.auto': 'automático', 'tema.claro': 'claro', 'tema.escuro': 'oscuro',
+                'nav.principal': 'Inicio', 'nav.cadastro': 'Agregar', 'nav.lista': 'Lista de Compras', 'nav.beneficio': 'Costo-beneficio', 'nav.nota': 'Leer ticket',
+                'gestos.preco': 'Precio', 'gestos.lista': 'Lista', 'gestos.segure': 'Mantén: seleccionar',
+                'busca.principal': 'Buscar producto, marca o tienda...',
+                'vazio.titulo': '¡Bienvenido a Price Tag!',
+                'vazio.texto': 'Tu lista está vacía. Agrega los productos que compras y anota los precios de cada tienda: la app te muestra dónde sale más barato.',
+                'vazio.botao': '＋ Agregar mi primer producto', 'vazio.exemplos': 'Ver cómo funciona con ejemplos',
+                'pro.titulo': 'Ahorra más en cada compra', 'pro.desbloqueie': 'Desbloquea todas las funciones.',
+                'pro.b1': 'Dónde comprar: todos los productos agrupados por la tienda más barata', 'pro.b2': 'Ruta de compras y ahorro al dividir la compra',
+                'pro.b3': 'Gráficos y alertas cuando el precio sube o baja', 'pro.b4': 'Listas de compras ilimitadas',
+                'pro.b5': 'Lectura de tickets (foto)', 'pro.b6': 'Copia de seguridad y exportación a Excel', 'pro.b7': 'Modo oscuro',
+                'pro.anual': 'Anual', 'pro.mensal': 'Mensual', 'pro.vantajoso': 'MÁS CONVENIENTE', 'pro.anualInfo': 'sale a {v} por mes',
+                'pro.restaurar': 'Ya compré: restaurar compra', 'pro.bemvindo': '⭐ ¡Bienvenido a Price Tag Pro! Todas las funciones desbloqueadas.',
+                'pro.ativo': '✅ Tu Pro está activo. ¡Gracias!', 'pro.teste': 'Estás en la prueba gratis: quedan {n} días.',
+                'pro.bloqueado': '🔒 "{r}" es parte del Pro.', 'pro.testeAcabou': ' Tu prueba gratis terminó.',
+                'pro.menuAtivo': 'Pro activo ✓', 'pro.menuTeste': 'Pro: prueba gratis ({n} días)', 'pro.menuSeja': 'Hazte Pro',
+                'pro.soNaPlay': 'La compra funciona en la app descargada de Google Play.'
+            },
+            en: {
+                'topo.modoFacil': 'Easy Mode', 'topo.modoCompleto': 'Full Mode',
+                'menu.grupo': 'Family group', 'menu.backup': 'Backup & Excel', 'menu.instalar': 'Install on phone', 'menu.idioma': 'Language',
+                'tema.titulo': 'Theme', 'tema.auto': 'automatic', 'tema.claro': 'light', 'tema.escuro': 'dark',
+                'nav.principal': 'Home', 'nav.cadastro': 'Add', 'nav.lista': 'Shopping List', 'nav.beneficio': 'Best value', 'nav.nota': 'Receipt',
+                'gestos.preco': 'Price', 'gestos.lista': 'List', 'gestos.segure': 'Hold: select',
+                'busca.principal': 'Search item, brand or store...',
+                'vazio.titulo': 'Welcome to Price Tag!',
+                'vazio.texto': 'Your list is empty. Add the products you buy and write down each store\'s prices: the app shows where it\'s cheapest.',
+                'vazio.botao': '＋ Add my first item', 'vazio.exemplos': 'See how it works with examples',
+                'pro.titulo': 'Save more on every purchase', 'pro.desbloqueie': 'Unlock every feature.',
+                'pro.b1': 'Where to buy: all items grouped by the cheapest store', 'pro.b2': 'Shopping route and savings by splitting your trip',
+                'pro.b3': 'Charts and alerts when prices go up or down', 'pro.b4': 'Unlimited shopping lists',
+                'pro.b5': 'Receipt reading (photo)', 'pro.b6': 'Backup and Excel export', 'pro.b7': 'Dark mode',
+                'pro.anual': 'Yearly', 'pro.mensal': 'Monthly', 'pro.vantajoso': 'BEST VALUE', 'pro.anualInfo': 'just {v} a month',
+                'pro.restaurar': 'Already bought: restore purchase', 'pro.bemvindo': '⭐ Welcome to Price Tag Pro! Every feature unlocked.',
+                'pro.ativo': '✅ Your Pro is active. Thank you!', 'pro.teste': 'You are on the free trial: {n} days left.',
+                'pro.bloqueado': '🔒 "{r}" is part of Pro.', 'pro.testeAcabou': ' Your free trial has ended.',
+                'pro.menuAtivo': 'Pro active ✓', 'pro.menuTeste': 'Pro: free trial ({n} days)', 'pro.menuSeja': 'Go Pro',
+                'pro.soNaPlay': 'Purchases work in the app downloaded from Google Play.'
+            }
+        };
+
+        function idiomaPedidoNoLink() {
+            try { const q = new URLSearchParams(location.search).get('idioma'); return q && IDIOMAS[q] ? q : null; } catch (_) { return null; }
+        }
+        // Idioma em uso: o escolhido pela pessoa, senão o do celular (só entre os liberados)
+        function idiomaAtual() {
+            const previa = idiomaPedidoNoLink(); // ?idioma=es para testar a tradução antes de liberar
+            if (previa) return previa;
+            const salvo = (typeof dadosApp !== 'undefined' && dadosApp && dadosApp.idioma) || '';
+            if (IDIOMAS_LIBERADOS.includes(salvo)) return salvo;
+            const doCelular = String((navigator.languages && navigator.languages[0]) || navigator.language || 'pt').slice(0, 2).toLowerCase();
+            return IDIOMAS_LIBERADOS.includes(doCelular) ? doCelular : 'pt';
+        }
+        function LOCALE() { return IDIOMAS[idiomaAtual()].locale; }
+        function moedaAtual() {
+            return (typeof dadosApp !== 'undefined' && dadosApp && dadosApp.moeda) || IDIOMAS[idiomaAtual()].moeda;
+        }
+
+        function t(chave, vars) {
+            const id = idiomaAtual();
+            let txt = (TEXTOS[id] && TEXTOS[id][chave]) ?? TEXTOS.pt[chave] ?? chave;
+            if (vars) Object.keys(vars).forEach(k => { txt = txt.split('{' + k + '}').join(vars[k]); });
+            return txt;
+        }
+
+        // Aplica as traduções em todo HTML marcado com data-i18n / data-i18n-ph
+        function aplicarIdioma() {
+            document.documentElement.lang = LOCALE();
+            document.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = t(el.getAttribute('data-i18n')); });
+            document.querySelectorAll('[data-i18n-ph]').forEach(el => { el.setAttribute('placeholder', t(el.getAttribute('data-i18n-ph'))); });
+            const seletor = document.getElementById('menuItemIdioma');
+            if (seletor) seletor.classList.toggle('hidden', IDIOMAS_LIBERADOS.length < 2 && !idiomaPedidoNoLink());
+            const rot = document.getElementById('rotuloIdioma');
+            if (rot) rot.textContent = t('menu.idioma') + ': ' + IDIOMAS[idiomaAtual()].nome;
+        }
+
+        function alternarIdioma() {
+            const lista = idiomaPedidoNoLink() ? Object.keys(IDIOMAS) : IDIOMAS_LIBERADOS;
+            const atual = idiomaAtual();
+            const prox = lista[(lista.indexOf(atual) + 1) % lista.length];
+            dadosApp.idioma = prox;
+            delete dadosApp.moeda; // moeda volta a seguir o idioma
+            salvarDadosLocais();
+            if (idiomaPedidoNoLink()) { const u = new URL(location.href); u.searchParams.set('idioma', prox); location.href = u.toString(); return; }
+            location.reload();
+        }
+
         function formatarMoeda(valor) {
             const num = Number(valor) || 0;
-            return 'R$ ' + num.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+            const moeda = moedaAtual();
+            if (moeda === 'BRL') return 'R$ ' + num.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+            try { return new Intl.NumberFormat(LOCALE(), { style: 'currency', currency: moeda }).format(num); }
+            catch (_) { return num.toFixed(2); }
         }
 
         function escaparHtml(str) {
@@ -1913,6 +2117,42 @@
                 return `Média: ${formatarMoeda(preco / b.valorBase)} / un`;
             }
             return `Média: ${formatarMoeda(preco)} / un`;
+        }
+
+        // Preço de 1 unidade da medida (1 cápsula, 1 kg, 1 L, 1 un). null quando não acrescenta nada.
+        function precoPorUnidade(preco, qtd, unidade) {
+            const b = converterParaBase(qtd, unidade);
+            const v = Number(preco) || 0;
+            if (!(b.valorBase > 0) || !(v > 0)) return null;
+            if (b.familia === 'massa') return { valor: v / b.valorBase * 1000, curto: 'kg', longo: 'por kg', base: 1000 };
+            if (b.familia === 'volume') return { valor: v / b.valorBase * 1000, curto: 'L', longo: 'por litro', base: 1000 };
+            if (b.familia === 'caps') return { valor: v / b.valorBase, curto: 'cáps', longo: 'por cápsula', base: 1 };
+            return { valor: v / b.valorBase, curto: 'un', longo: 'por unidade', base: 1 };
+        }
+
+        // A referência do item já é 1 kg / 1 L / 1 un / 1 cáps? Então o preço grande já é o unitário.
+        function referenciaEhUnitaria(item) {
+            const b = converterParaBase(item.quantidade, item.unidade);
+            return (b.familia === 'massa' || b.familia === 'volume') ? Math.abs(b.valorBase - 1000) < 0.001 : Math.abs(b.valorBase - 1) < 0.001;
+        }
+
+        function textoUnitarioCurto(preco, qtd, unidade) {
+            const pu = precoPorUnidade(preco, qtd, unidade);
+            return pu ? `${formatarMoeda(pu.valor)}/${pu.curto}` : '';
+        }
+
+        function atualizarUnitarioRapido() {
+            const el = document.getElementById('rapidoTextoUnitario');
+            if (!el) return;
+            const preco = parseFloat(String(document.getElementById('rapidoInputPreco').value || '').replace(',', '.'));
+            const qtd = normalizarQtdNumero(document.getElementById('rapidoInputQtd').value || 1);
+            const un = limparUnidade(document.getElementById('rapidoInputUnidade').value || 'un');
+            const b = converterParaBase(qtd, un);
+            const pu = precoPorUnidade(preco, qtd, un);
+            const trivial = (b.familia === 'massa' || b.familia === 'volume') ? Math.abs(b.valorBase - 1000) < 0.001 : Math.abs(b.valorBase - 1) < 0.001;
+            if (!pu || trivial || dadosApp.modoFacil) { el.classList.add('hidden'); return; }
+            el.innerText = `${b.familia === 'caps' ? '💊' : '⚖️'} Dá ${formatarMoeda(pu.valor)} ${pu.longo}`;
+            el.classList.remove('hidden');
         }
 
         function obterCategoriasAtivas() {
@@ -2164,6 +2404,7 @@
                 mostrarToast('Já existe uma lista com esse nome.');
                 return;
             }
+            if (modoFormLista !== 'renomear' && dadosApp.listasCompras.length >= PRO_LIMITE_LISTAS && !exigirPro('Listas ilimitadas')) return;
             if (modoFormLista === 'renomear') {
                 obterListaAtiva().nome = nome;
             } else {
@@ -2230,7 +2471,7 @@
                 });
                 const termo = normalizarTextoBusca(inp.value || '').trim();
                 const lista = Array.from(cont.keys())
-                    .sort((x, y) => ((obterPerfilLoja(y).seguindo ? 1 : 0) - (obterPerfilLoja(x).seguindo ? 1 : 0)) || (cont.get(y) - cont.get(x)) || x.localeCompare(y, 'pt-BR'))
+                    .sort((x, y) => ((obterPerfilLoja(y).seguindo ? 1 : 0) - (obterPerfilLoja(x).seguindo ? 1 : 0)) || (cont.get(y) - cont.get(x)) || x.localeCompare(y, LOCALE()))
                     .filter(l => !termo || (normalizarTextoBusca(l).includes(termo) && normalizarTextoBusca(l) !== termo))
                     .slice(0, 6);
                 box.innerHTML = lista.map(l => `<button type="button" data-loja="${escaparHtml(l)}" class="px-2.5 py-1 rounded-lg bg-stone-100 border border-stone-200 text-[11px] font-bold text-stone-700 active:scale-95">${escaparHtml(l)}</button>`).join('');
@@ -2346,6 +2587,9 @@
                 instalarFechamentoDropdownsSemClique();
                 instalarBotaoVoltar();
                 atualizarBotaoFiltroFavoritos();
+                aplicarIdioma();
+                aplicarModoFacilUI();
+                iniciarPro();
                 aplicarTema();
                 setTimeout(() => {
                     if (dadosApp.dicaPorLojaVista || dadosApp.layoutAtual === 'por-loja' || dadosApp.modoFacil) return;
@@ -2387,12 +2631,16 @@
             principal.classList.toggle('hidden', !mostraPrincipal);
             catalogo.classList.toggle('hidden', !mostraCatalogo);
             rodape.classList.toggle('hidden', !(mostraPrincipal || mostraCatalogo));
+            document.body.classList.toggle('com-rodape', mostraPrincipal || mostraCatalogo);
+            const fab = document.getElementById('fabCadastrar');
+            if (fab) fab.classList.toggle('hidden', abaAtual === 'cadastro' || modoSelecaoAtivo);
         }
 
         function selecionarAba(nomeAba) {
             if (dadosApp.modoFacil && nomeAba === 'nota') {
                 nomeAba = 'principal';
             }
+            if (nomeAba === 'nota' && !exigirPro('Leitura de nota fiscal')) return;
             if (!voltandoAba && typeof pilhaAbas !== 'undefined' && abaAtual && abaAtual !== nomeAba) {
                 pilhaAbas.push(abaAtual);
                 if (typeof registrarNivelHistorico === 'function') registrarNivelHistorico();
@@ -2467,8 +2715,8 @@
             const sub = document.getElementById('subtituloModo');
             const textoBtn = document.getElementById('textoBtnModoFacil');
             const banner = document.getElementById('bannerModoFacil');
-            if (sub) sub.innerText = ativo ? 'Modo Fácil' : 'Modo Completo';
-            if (textoBtn) textoBtn.innerText = ativo ? 'Modo Completo' : 'Modo Fácil';
+            if (sub) sub.innerText = ativo ? t('topo.modoFacil') : t('topo.modoCompleto');
+            if (textoBtn) textoBtn.innerText = ativo ? t('topo.modoCompleto') : t('topo.modoFacil');
             if (banner) banner.classList.toggle('hidden', !ativo);
         }
 
@@ -2476,6 +2724,7 @@
             if (!['lista-detalhada', 'lista-compacta', 'por-loja'].includes(novoLayout)) {
                 novoLayout = 'lista-detalhada';
             }
+            if (novoLayout === 'por-loja' && !exigirPro('Onde comprar (Por loja)')) return;
             dadosApp.layoutAtual = novoLayout;
             salvarDadosLocais();
             aplicarBotoesLayoutUI();
@@ -2569,7 +2818,7 @@
                 const ranking = obterRankingItem(item);
                 if (ranking.length > 0) lojasSet.add(ranking[0].local);
             });
-            const lojasOrdenadas = Array.from(lojasSet).sort((a, b) => a.localeCompare(b, 'pt-BR'));
+            const lojasOrdenadas = Array.from(lojasSet).sort((a, b) => a.localeCompare(b, LOCALE()));
             const boxLoja = document.getElementById('listaOpcoesFiltroLoja1');
             if (boxLoja) {
                 boxLoja.innerHTML = lojasOrdenadas.length === 0
@@ -2669,7 +2918,7 @@
             });
 
             // A–Z sempre; na busca, os favoritos vêm primeiro
-            filtrados.sort((a, b) => (termo ? ((b.favorito ? 1 : 0) - (a.favorito ? 1 : 0)) : 0) || a.nome.localeCompare(b.nome, 'pt-BR'));
+            filtrados.sort((a, b) => (termo ? ((b.favorito ? 1 : 0) - (a.favorito ? 1 : 0)) : 0) || a.nome.localeCompare(b.nome, LOCALE()));
 
             return filtrados;
         }
@@ -2703,7 +2952,7 @@
                 // Modo Fácil = Grade de Ícones Pequenos
                 container.className = 'grid grid-cols-2 sm:grid-cols-3 gap-2.5 w-full';
                 container.innerHTML = filtrados.map(item => renderCardModoFacilIconesPequenos(item)).join('');
-            } else if (dadosApp.layoutAtual === 'por-loja') {
+            } else if (dadosApp.layoutAtual === 'por-loja' && temPro()) {
                 container.className = 'flex flex-col gap-2.5 w-full';
                 container.innerHTML = renderizarPrincipalPorLoja(filtrados);
                 return;
@@ -2803,7 +3052,7 @@
                                 </p>
                                 <div class="flex items-center gap-1.5 mt-0.5 min-w-0">
                                     <span class="text-xs font-black text-stone-800 shrink-0">${formatarMoeda(melhor.precoRef)}</span>
-                                    <span class="text-[10px] font-semibold text-stone-400 truncate">• ${escaparHtml(catTexto)}</span>
+                                    <span class="text-[10px] font-semibold text-stone-400 truncate">• ${!referenciaEhUnitaria(item) && textoUnitarioCurto(melhor.preco, melhor.quantidade, melhor.unidade) ? textoUnitarioCurto(melhor.preco, melhor.quantidade, melhor.unidade) : escaparHtml(catTexto)}</span>
                                 </div>
                             ` : `
                                 <p class="text-[11px] font-semibold text-stone-400 truncate mt-0.5">${escaparHtml(catTexto)} • Sem preço cadastrado</p>
@@ -3148,6 +3397,7 @@
             document.getElementById('rapidoInputUnidade').value = item.unidade;
             document.getElementById('rapidoInputMarca').value = '';
             document.getElementById('rapidoInputPromocao').checked = false;
+            atualizarUnitarioRapido();
 
             // Mostrar chips de lojas já cadastradas nesse item para toque rápido
             const lojasItem = Array.from(new Set(Object.values(item.precos || {}).map(p => p.local).filter(Boolean)));
@@ -3178,6 +3428,7 @@
                     document.getElementById('rapidoInputMarca').value = entrada.marca || '';
                 }
                 document.getElementById('rapidoInputLocal').dispatchEvent(new Event('input'));
+                atualizarUnitarioRapido();
                 setTimeout(() => document.getElementById('rapidoInputPreco')?.focus(), 250);
             }
         }
@@ -3608,6 +3859,10 @@
 
                     blocoHistorico = `
                         <div id="painelHistoricoAberto" onclick="event.stopPropagation()" class="bg-stone-50 border-t border-stone-200 px-3.5 py-3 space-y-2.5 anim-fade-up">
+                            ${!dadosApp.modoFacil ? `<button type="button" onclick="alternarPromocaoEntrada('${chaveJs}')" class="caixa-promo w-full flex items-center justify-between gap-2 bg-white border border-stone-200 rounded-xl px-3 py-2">
+                                <span class="text-xs font-extrabold text-stone-700">🏷️ Este preço é promoção</span>
+                                <span class="chave-promo ${entry.promocao ? 'ligada' : ''}" aria-hidden="true"></span>
+                            </button>` : ''}
                             ${comparacaoRanking}
                             ${mediaTexto ? `<p class="text-[11px] font-extrabold text-amber-800 leading-snug">${mediaTexto}</p>` : ''}
                             ${blocoMarca}
@@ -3624,7 +3879,8 @@
                 }
 
                 const posClasse = ehPrimeiro ? 'bg-[#556B2F] text-white' : 'bg-stone-100 text-stone-700';
-                const subLinha = [embalagemTexto, entry.marca ? escaparHtml(entry.marca) : '', qtdRegistrosLoja ? `${qtdRegistrosLoja} ${qtdRegistrosLoja === 1 ? 'registro' : 'registros'}` : '']
+                const unitLinha = (!dadosApp.modoFacil && !referenciaEhUnitaria(item)) ? textoUnitarioCurto(entry.preco, entry.quantidade, entry.unidade) : '';
+                const subLinha = [embalagemTexto, unitLinha, entry.marca ? escaparHtml(entry.marca) : '', qtdRegistrosLoja ? `${qtdRegistrosLoja} ${qtdRegistrosLoja === 1 ? 'registro' : 'registros'}` : '']
                     .filter(Boolean).join(' • ');
                 return `
                     <div class="${index > 0 ? 'border-t border-stone-100' : ''}">
@@ -4161,6 +4417,109 @@
         }
 
         // Cria (se preciso) o item do catálogo apenas como "só na lista": não aparece no Principal até ganhar um preço
+        // Liga/desliga "promoção" no preço atual da loja (e no último registro dela)
+        function alternarPromocaoEntrada(chave) {
+            const item = dadosApp.itens.find(i => i.id === itemIdEmEdicao);
+            if (!item || !item.precos || !item.precos[chave]) return;
+            const novo = !item.precos[chave].promocao;
+            item.precos[chave].promocao = novo;
+            const regs = (item.historico || []).filter(h => (h.chave || gerarChaveEntrada(h.local, h.quantidade, h.unidade)) === chave);
+            if (regs.length) regs[regs.length - 1].promocao = novo;
+            salvarDadosLocais();
+            renderizarDetalhesItem();
+            renderizarProdutos();
+        }
+
+        // ================= BOTÃO ＋ : CADASTRAR =================
+        function abrirSheetCadastrar() {
+            if (modoSelecaoAtivo) encerrarModoSelecao();
+            const input = document.getElementById('inputBuscaCadastrar');
+            if (input) input.value = '';
+            renderizarSheetCadastrar();
+            document.getElementById('modalCadastrar').classList.remove('hidden');
+            setTimeout(() => input && input.focus(), 200);
+        }
+
+        function fecharSheetCadastrar() {
+            document.getElementById('modalCadastrar').classList.add('hidden');
+            if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+        }
+
+        function renderizarSheetCadastrar() {
+            const box = document.getElementById('resultadosCadastrar');
+            if (!box) return;
+            const bruto = (document.getElementById('inputBuscaCadastrar')?.value || '').trim();
+            const termo = normalizarTextoBusca(bruto);
+            const btnNovo = document.getElementById('btnCriarNovoCadastrar');
+            if (btnNovo) btnNovo.innerText = bruto ? `✏️ Criar "${bruto}" como item novo` : '✏️ Criar item personalizado';
+            const linha = (icone, nome, sub, acao, tag) => `
+                <div onclick="${acao}" class="flex items-center gap-2.5 bg-white border border-stone-200 rounded-2xl px-3 py-2.5 cursor-pointer active:scale-[0.99]">
+                    <span class="text-2xl leading-none shrink-0">${icone}</span>
+                    <div class="min-w-0 flex-1">
+                        <p class="text-sm font-black text-stone-900 truncate">${escaparHtml(nome)}</p>
+                        <p class="text-[11px] font-bold text-stone-400 truncate">${sub}</p>
+                    </div>
+                    ${tag}
+                </div>`;
+            const titulo = txt => `<p class="text-[10px] font-black uppercase text-stone-500 px-1 pt-1">${txt}</p>`;
+            const maisBtn = '<span class="cor-primaria-bg bg-[#556B2F] text-white w-9 h-9 rounded-xl text-xl font-black flex items-center justify-center shrink-0">＋</span>';
+            const precoBtn = '<span class="px-2.5 py-1.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-[11px] font-black shrink-0">＋ preço</span>';
+
+            if (!termo) {
+                const meus = new Set(dadosApp.itens.filter(i => !i.somenteLista).map(i => normalizarTextoBusca(i.nome)));
+                const sug = CATALOGO_PREDEFINIDO.map((c, idx) => ({ ...c, idx })).filter(c => !meus.has(normalizarTextoBusca(c.nome))).slice(0, 6);
+                box.innerHTML = `<p class="text-xs font-semibold text-stone-500 px-1">Digite o nome de um produto, combustível ou serviço.</p>`
+                    + (sug.length ? titulo('Sugestões do catálogo') + sug.map(c => linha(c.icone, c.nome, escaparHtml(c.categorias.join(' • ')), `cadastrarDoCatalogoPeloSheet(${c.idx})`, maisBtn)).join('') : '');
+                return;
+            }
+            const meus = dadosApp.itens.filter(i => !i.somenteLista && normalizarTextoBusca(`${i.nome} ${obterCategoriasDoItem(i).join(' ')}`).includes(termo)).slice(0, 5);
+            const nomesMeus = new Set(meus.map(i => normalizarTextoBusca(i.nome)));
+            const cat = CATALOGO_PREDEFINIDO.map((c, idx) => ({ ...c, idx }))
+                .filter(c => !nomesMeus.has(normalizarTextoBusca(c.nome)) && normalizarTextoBusca(`${c.nome} ${c.categorias.join(' ')} ${c.busca || ''}`).includes(termo))
+                .slice(0, 12);
+            let html = '';
+            if (meus.length) html += titulo('Já cadastrados') + meus.map(i => {
+                const m = obterRankingItem(i)[0];
+                return linha(i.icone, i.nome, m ? `1º ${escaparHtml(m.local)} • ${formatarMoeda(m.precoRef)}` : 'Sem preço ainda', `precoPeloSheet('${i.id}')`, precoBtn);
+            }).join('');
+            if (cat.length) html += titulo('Do catálogo pronto') + cat.map(c => linha(c.icone, c.nome, escaparHtml(c.categorias.join(' • ')), `cadastrarDoCatalogoPeloSheet(${c.idx})`, maisBtn)).join('');
+            if (!html) html = `<p class="text-xs font-semibold text-stone-500 px-1 py-2">Nada com "${escaparHtml(bruto)}" no catálogo. Crie como item novo abaixo.</p>`;
+            box.innerHTML = html;
+        }
+
+        function cadastrarDoCatalogoPeloSheet(idx) {
+            const item = obterOuCriarItemDoCatalogo(idx);
+            if (!item) return;
+            item.somenteLista = false;
+            salvarDadosLocais();
+            atualizarDropdownsFiltro();
+            atualizarBadgeCompras();
+            renderizarProdutos();
+            fecharSheetCadastrar();
+            mostrarToast(`${item.icone} "${item.nome}" cadastrado!`);
+            abrirModalPrecoRapido(null, item.id);
+        }
+
+        function precoPeloSheet(id) {
+            fecharSheetCadastrar();
+            abrirModalPrecoRapido(null, id);
+        }
+
+        function criarNovoPeloSheet() {
+            const nome = (document.getElementById('inputBuscaCadastrar')?.value || '').trim();
+            fecharSheetCadastrar();
+            selecionarAba('cadastro');
+            irParaCriarPersonalizadoComNome(nome);
+            setTimeout(() => document.getElementById('cadNome')?.focus(), 250);
+        }
+
+        function irPeloSheet(destino) {
+            fecharSheetCadastrar();
+            if (destino === 'nota') { selecionarAba('nota'); return; }
+            selecionarAba('cadastro');
+            selecionarSubAbaCadastro('pronto');
+        }
+
         function obterOuCriarItemDoCatalogo(idx) {
             const prod = CATALOGO_PREDEFINIDO[idx];
             if (!prod) return null;
@@ -4956,6 +5315,7 @@
         // ================= ALERTA DE PREÇO (subiu / caiu / mais barato) =================
         // Chamar ANTES de registrar o novo preço
         function analisarVariacaoPreco(item, local, preco, qtd, unidade) {
+            if (!temPro()) return null; // alertas de preço são do Pro
             const chave = Object.keys(item.precos || {}).find(k => {
                 const p = item.precos[k];
                 return p.local.toLowerCase() === local.toLowerCase() && mesmaMedidaEmbalagem(p.quantidade, p.unidade, qtd, unidade);
@@ -5066,7 +5426,7 @@
             });
             const series = Array.from(porLoja.values())
                 .filter(sr => sr.pts.length >= 2)
-                .sort((a, b) => b.pts.length - a.pts.length || a.nome.localeCompare(b.nome, 'pt-BR'))
+                .sort((a, b) => b.pts.length - a.pts.length || a.nome.localeCompare(b.nome, LOCALE()))
                 .slice(0, 4);
             series.forEach(sr => { sr.cor = corDe(sr.nome); sr.pts.sort((a, b) => a.t - b.t || a.idx - b.idx); });
 
@@ -5171,7 +5531,7 @@
                 else Object.values(it.precos || {}).forEach(pr => somar(pr.local));
             });
             return Array.from(cont.keys()).sort((x, y) =>
-                ((obterPerfilLoja(y).seguindo ? 1 : 0) - (obterPerfilLoja(x).seguindo ? 1 : 0)) || (cont.get(y) - cont.get(x)) || x.localeCompare(y, 'pt-BR'));
+                ((obterPerfilLoja(y).seguindo ? 1 : 0) - (obterPerfilLoja(x).seguindo ? 1 : 0)) || (cont.get(y) - cont.get(x)) || x.localeCompare(y, LOCALE()));
         }
 
         function definirLojaAtual(nome) {
@@ -5389,6 +5749,7 @@
         function renderizarRoteiroCompras(itens) {
             const rot = calcularRoteiroCompras(itens);
             if (!rot.grupos.length) return '';
+            if (!temPro()) return renderizarCadeadoPro('🗺️ Roteiro de compras', `Veja o que comprar em cada uma das ${rot.grupos.length} lojas e quanto você economiza.`, 'Roteiro de compras');
             const gruposHtml = rot.grupos.map(g => {
                 const perfil = obterPerfilLoja(g.local);
                 const det = [perfil.tipo, perfil.bairro].filter(Boolean).join(' • ');
@@ -5494,7 +5855,7 @@
             const termo = normalizarTextoBusca(document.getElementById('buscaLojas')?.value || '').trim();
             const lojas = listarTodasLojas()
                 .filter(l => !termo || normalizarTextoBusca(`${l.nome} ${l.perfil.bairro || ''} ${l.perfil.tipo || ''}`).includes(termo))
-                .sort((a, b) => (b.perfil.seguindo ? 1 : 0) - (a.perfil.seguindo ? 1 : 0) || b.registros - a.registros || a.nome.localeCompare(b.nome, 'pt-BR'));
+                .sort((a, b) => (b.perfil.seguindo ? 1 : 0) - (a.perfil.seguindo ? 1 : 0) || b.registros - a.registros || a.nome.localeCompare(b.nome, LOCALE()));
             const box = document.getElementById('conteudoListaLojas');
             if (!lojas.length) {
                 box.innerHTML = `<p class="text-xs font-bold text-stone-400 text-center py-6">Nenhuma loja encontrada.</p>`;
@@ -5983,6 +6344,7 @@
         // Fecha o que estiver aberto por cima, ou volta para a aba anterior. Retorna false se não havia nada.
         function voltarDentroDoApp() {
             const ordem = [
+                ['modalPro', () => fecharTelaPro()],
                 ['modalConfirmacao', () => fecharModalConfirmacao()],
                 ['modalCorteNota', () => fecharCorteNota()],
                 ['modalCategorizarMassa', () => fecharCategorizarMassa()],
@@ -5991,6 +6353,7 @@
                 ['modalListaLojas', () => fecharListaLojas()],
                 ['modalFinalizarCompra', () => fecharFinalizarCompra()],
                 ['modalPrecoRapido', () => fecharModalPrecoRapido()],
+                ['modalCadastrar', () => fecharSheetCadastrar()],
                 ['modalDetalhesItem', () => fecharModalDetalhes()],
                 ['modalGrupo', () => fecharModalGrupo()],
                 ['modalBackup', () => fecharModalBackup()],
@@ -6032,8 +6395,8 @@
             historicoAtivo = true;
 
             // Janelas que, ao abrir, viram um passo do "voltar"
-            const ids = ['modalConfirmacao', 'modalCorteNota', 'modalCategorizarMassa', 'modalSalvarCalc', 'modalPerfilLoja',
-                'modalListaLojas', 'modalFinalizarCompra', 'modalPrecoRapido', 'modalDetalhesItem', 'modalGrupo', 'modalBackup', 'modalInstalar'];
+            const ids = ['modalPro', 'modalConfirmacao', 'modalCorteNota', 'modalCategorizarMassa', 'modalSalvarCalc', 'modalPerfilLoja',
+                'modalListaLojas', 'modalFinalizarCompra', 'modalPrecoRapido', 'modalCadastrar', 'modalDetalhesItem', 'modalGrupo', 'modalBackup', 'modalInstalar'];
             const obs = new MutationObserver(muts => {
                 muts.forEach(m => {
                     const el = m.target;
@@ -6110,7 +6473,18 @@
             }
             const pago = !mesmaMedidaEmbalagem(melhor.quantidade, melhor.unidade, item.quantidade, item.unidade)
                 ? `Pago: ${formatarMedida(melhor.quantidade, melhor.unidade)} por ${formatarMoeda(melhor.preco)}` : '';
-            const sub2 = [pago, ultimo && ultimo.data ? String(ultimo.data).slice(0, 5) : '', melhor.promocao ? 'em promoção' : ''].filter(Boolean).join(' • ');
+            const sub2 = [pago, ultimo && ultimo.data ? String(ultimo.data).slice(0, 5) : ''].filter(Boolean).join(' • ');
+            if (melhor.promocao && !dadosApp.modoFacil) selos.push(`<span class="px-2 py-1 rounded-full text-[11px] font-black bg-amber-100 text-amber-800">🏷️ PROMOÇÃO</span>`);
+            const pu = (!dadosApp.modoFacil && !referenciaEhUnitaria(item)) ? precoPorUnidade(melhor.preco, melhor.quantidade, melhor.unidade) : null;
+            const bRef = converterParaBase(item.quantidade, item.unidade);
+            const blocoUnit = pu ? `
+                    <div class="caixa-unitario mt-2 flex items-center gap-2.5 bg-[#F4F6F3] rounded-xl px-3 py-2">
+                        <span class="text-lg leading-none">${pu.curto === 'cáps' ? '💊' : '⚖️'}</span>
+                        <div class="min-w-0">
+                            <p class="text-base font-black text-stone-900 leading-tight">${formatarMoeda(pu.valor)} <span class="text-xs font-bold text-stone-500">${pu.longo}</span></p>
+                            ${!mesmaMedidaEmbalagem(melhor.quantidade, melhor.unidade, item.quantidade, item.unidade) ? `<p class="text-[11px] font-bold text-stone-500">${formatarMoeda(melhor.precoRef)} a cada ${escaparHtml(ref)}</p>` : ''}
+                        </div>
+                    </div>` : '';
             box.innerHTML = `
                 <div class="bg-white rounded-3xl border border-stone-200 p-4 shadow-xs">
                     <p class="text-[10px] font-black uppercase text-stone-500">Melhor preço</p>
@@ -6119,6 +6493,7 @@
                         <span class="text-xs font-bold text-stone-500">${dadosApp.modoFacil ? '' : 'por ' + escaparHtml(ref) + ' • '}${escaparHtml(melhor.local)}</span>
                     </div>
                     ${sub2 ? `<p class="text-[11px] font-bold text-stone-400">${escaparHtml(sub2)}</p>` : ''}
+                    ${blocoUnit}
                     ${selos.length ? `<div class="flex flex-wrap gap-1.5 mt-2">${selos.join('')}</div>` : ''}
                     <div class="grid gap-2 mt-3" style="grid-template-columns:1.4fr 1fr">${btnPreco}${btnLista}</div>
                 </div>`;
@@ -6140,13 +6515,14 @@
         }
 
         function trocarAbaDetalhe(aba) {
+            if (aba === 'graficos' && !exigirPro('Gráficos de preço')) return;
             abaDetalhe = aba;
             renderizarDetalhesItem();
         }
 
         // ================= TEMA CLARO / ESCURO =================
         function aplicarTema() {
-            const pref = dadosApp.tema || 'auto';
+            const pref = temPro() ? (dadosApp.tema || 'auto') : 'claro';
             const escuroSistema = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
             const escuro = pref === 'escuro' || (pref === 'auto' && escuroSistema);
             document.documentElement.classList.toggle('tema-escuro', escuro);
@@ -6155,10 +6531,11 @@
             const b = document.getElementById('btnTema');
             if (b) b.innerText = pref === 'auto' ? '🌗' : (escuro ? '🌙' : '☀️');
             const rt = document.getElementById('rotuloTema');
-            if (rt) rt.innerText = 'Tema: ' + ({ auto: 'automático', claro: 'claro', escuro: 'noturno' })[pref];
+            if (rt) rt.innerText = t('tema.titulo') + ': ' + t('tema.' + pref);
         }
 
         function alternarTema() {
+            if (!exigirPro('Modo noturno')) return;
             const ordem = ['auto', 'escuro', 'claro'];
             const atual = dadosApp.tema || 'auto';
             dadosApp.tema = ordem[(ordem.indexOf(atual) + 1) % ordem.length];
@@ -6188,8 +6565,8 @@
                 g.itens.push({ item, melhor: m, segundo: ranking[1] || null });
                 g.total += m.preco;
             });
-            const lista = Array.from(grupos.values()).sort((a, b) => b.itens.length - a.itens.length || a.local.localeCompare(b.local, 'pt-BR'));
-            lista.forEach(g => g.itens.sort((a, b) => a.item.nome.localeCompare(b.item.nome, 'pt-BR')));
+            const lista = Array.from(grupos.values()).sort((a, b) => b.itens.length - a.itens.length || a.local.localeCompare(b.local, LOCALE()));
+            lista.forEach(g => g.itens.sort((a, b) => a.item.nome.localeCompare(b.item.nome, LOCALE())));
             return { lista, semPreco };
         }
 
@@ -6293,6 +6670,173 @@
         }
         function fecharMenuTopo() {
             document.getElementById('menuTopo')?.classList.add('hidden');
+        }
+
+
+        // ================= PRICE TAG PRO =================
+        // Chave geral: enquanto estiver false, TUDO fica liberado para todos (app 100% grátis).
+        // Para ativar a cobrança, troque para true (e crie os produtos no Play Console com os mesmos IDs).
+        const PRO_LIGADO = false;
+        const PRO_PRODUTOS = ['pro_mensal', 'pro_anual'];
+        const PRO_LIMITE_LISTAS = 2;
+        const PRO_DIAS_TESTE = 7;
+        const PRO_DIAS_TESTE_ANTIGOS = 30; // quem já usava o app antes do Pro ganha 1 mês
+        const DIA_MS = 24 * 60 * 60 * 1000;
+
+        // Pré-visualização para você testar: abra o link com ?pro=teste
+        function proEmPrevia() {
+            try { return new URLSearchParams(location.search).get('pro') === 'teste'; } catch (_) { return false; }
+        }
+        function cobrancaAtiva() { return PRO_LIGADO || proEmPrevia(); }
+
+        function iniciarTesteProSeNecessario() {
+            if (!cobrancaAtiva()) return;
+            if (!dadosApp.pro) dadosApp.pro = {};
+            if (!dadosApp.pro.testeInicio) {
+                const antigo = dadosApp.itens.some(i => !i.somenteLista);
+                dadosApp.pro.testeInicio = Date.now();
+                dadosApp.pro.testeDias = antigo && !proEmPrevia() ? PRO_DIAS_TESTE_ANTIGOS : PRO_DIAS_TESTE;
+                salvarDadosLocais();
+            }
+        }
+
+        function diasRestantesTeste() {
+            const p = dadosApp.pro || {};
+            if (!p.testeInicio) return 0;
+            const fim = p.testeInicio + (p.testeDias || PRO_DIAS_TESTE) * DIA_MS;
+            return Math.max(0, Math.ceil((fim - Date.now()) / DIA_MS));
+        }
+
+        function temPro() {
+            if (!cobrancaAtiva()) return true;
+            const p = dadosApp.pro || {};
+            if (p.comprado) return true;
+            return diasRestantesTeste() > 0;
+        }
+
+        function exigirPro(recurso) {
+            if (temPro()) return true;
+            abrirTelaPro(recurso);
+            return false;
+        }
+
+        function renderizarCadeadoPro(titulo, texto, recurso) {
+            return `
+                <button type="button" onclick="abrirTelaPro('${escaparAtributoJs(recurso)}')" class="w-full text-left bg-white rounded-3xl border border-dashed border-stone-300 p-3.5 flex items-center gap-3 active:scale-[0.99]">
+                    <span class="w-10 h-10 rounded-2xl bg-[#556B2F] text-white flex items-center justify-center text-lg shrink-0">🔒</span>
+                    <span class="min-w-0">
+                        <span class="block text-sm font-black text-stone-900">${titulo} <span class="text-[10px] font-black px-1.5 py-0.5 rounded bg-[#EEF2E6] text-[#3F5122] align-middle">PRO</span></span>
+                        <span class="block text-[11px] font-bold text-stone-500 leading-snug">${texto}</span>
+                    </span>
+                </button>`;
+        }
+
+        function atualizarMenuPro() {
+            const item = document.getElementById('menuItemPro');
+            if (!item) return;
+            item.classList.toggle('hidden', !cobrancaAtiva());
+            const rot = document.getElementById('rotuloMenuPro');
+            if (!rot) return;
+            const p = dadosApp.pro || {};
+            const dias = diasRestantesTeste();
+            rot.innerText = p.comprado ? t('pro.menuAtivo') : (dias > 0 ? t('pro.menuTeste', { n: dias }) : t('pro.menuSeja'));
+        }
+
+        async function abrirTelaPro(recurso) {
+            const p = dadosApp.pro || {};
+            const dias = diasRestantesTeste();
+            document.getElementById('motivoPro').innerText = recurso
+                ? t('pro.bloqueado', { r: recurso }) + (dias === 0 && p.testeInicio ? t('pro.testeAcabou') : '')
+                : (p.comprado ? t('pro.ativo') : (dias > 0 ? t('pro.teste', { n: dias }) : t('pro.desbloqueie')));
+            const anual = document.getElementById('precoInfo-pro_anual');
+            if (anual) anual.textContent = t('pro.anualInfo', { v: formatarMoeda(29.9 / 12) });
+            ['mensal', 'anual'].forEach(pl => { const el = document.getElementById('preco-pro_' + pl); if (el && !el.dataset.daPlay) el.textContent = formatarMoeda(pl === 'mensal' ? 4.9 : 29.9); });
+            document.getElementById('statusPro').innerText = '';
+            document.getElementById('modalPro').classList.remove('hidden');
+            carregarPrecosPro();
+        }
+
+        function fecharTelaPro() {
+            document.getElementById('modalPro')?.classList.add('hidden');
+        }
+
+        // ---- Cobrança pela Google Play (Digital Goods API, disponível no app empacotado para a Play Store) ----
+        async function obterServicoPlay() {
+            if (!('getDigitalGoodsService' in window)) return null;
+            try { return await window.getDigitalGoodsService('https://play.google.com/billing'); } catch (_) { return null; }
+        }
+
+        async function carregarPrecosPro() {
+            const svc = await obterServicoPlay();
+            if (!svc) return;
+            try {
+                const detalhes = await svc.getDetails(PRO_PRODUTOS);
+                detalhes.forEach(d => {
+                    const el = document.getElementById('preco-' + d.itemId);
+                    if (el && d.price) {
+                        el.innerText = new Intl.NumberFormat(LOCALE(), { style: 'currency', currency: d.price.currency }).format(Number(d.price.value));
+                        el.dataset.daPlay = '1';
+                    }
+                });
+            } catch (e) { console.warn('preços Pro', e); }
+        }
+
+        function ativarProComprado(produto) {
+            if (!dadosApp.pro) dadosApp.pro = {};
+            dadosApp.pro.comprado = true;
+            dadosApp.pro.produto = produto;
+            dadosApp.pro.verificadoEm = Date.now();
+            salvarDadosLocais();
+            atualizarMenuPro();
+            aplicarTema();
+            renderizarProdutos();
+            if (abaAtual === 'compras') renderizarAbaListaCompras();
+        }
+
+        async function comprarPro(produto) {
+            const status = document.getElementById('statusPro');
+            const svc = await obterServicoPlay();
+            if (!svc || !window.PaymentRequest) {
+                status.innerText = t('pro.soNaPlay');
+                return;
+            }
+            try {
+                const req = new PaymentRequest(
+                    [{ supportedMethods: 'https://play.google.com/billing', data: { sku: produto } }],
+                    { total: { label: 'Total', amount: { currency: 'BRL', value: '0' } } }
+                );
+                const resp = await req.show();
+                await resp.complete('success');
+                ativarProComprado(produto);
+                fecharTelaPro();
+                mostrarToast(t('pro.bemvindo'));
+            } catch (e) {
+                status.innerText = 'Compra não concluída. Tente novamente.';
+                console.warn('compra Pro', e);
+            }
+        }
+
+        async function restaurarComprasPro(silencioso) {
+            const svc = await obterServicoPlay();
+            if (!svc) { if (!silencioso) document.getElementById('statusPro').innerText = 'Abra o app baixado da Google Play para restaurar.'; return; }
+            try {
+                const compras = await svc.listPurchases();
+                const ativa = (compras || []).find(c => PRO_PRODUTOS.includes(c.itemId));
+                if (ativa) {
+                    ativarProComprado(ativa.itemId);
+                    if (!silencioso) { fecharTelaPro(); mostrarToast('✅ Compra restaurada. Pro ativo!'); }
+                } else {
+                    // assinatura cancelada/vencida: volta ao grátis
+                    if (dadosApp.pro && dadosApp.pro.comprado) { dadosApp.pro.comprado = false; salvarDadosLocais(); atualizarMenuPro(); aplicarTema(); }
+                    if (!silencioso) document.getElementById('statusPro').innerText = 'Nenhuma compra encontrada nesta conta Google.';
+                }
+            } catch (e) { console.warn('restaurar Pro', e); }
+        }
+
+        function iniciarPro() {
+            iniciarTesteProSeNecessario();
+            atualizarMenuPro();
+            if (cobrancaAtiva()) restaurarComprasPro(true); // confere na Play se a assinatura segue ativa
         }
 
         // ================= FAVORITOS =================
@@ -6945,7 +7489,7 @@
             mostrarToast('Código do grupo atualizado!');
         }
 
-        function abrirModalBackup() { document.getElementById('modalBackup').classList.remove('hidden'); }
+        function abrirModalBackup() { if (!exigirPro('Backup e Excel')) return; document.getElementById('modalBackup').classList.remove('hidden'); }
         function fecharModalBackup() { document.getElementById('modalBackup').classList.add('hidden'); }
 
         function exportarCSV() {
