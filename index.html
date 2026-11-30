@@ -177,6 +177,8 @@
         }
 
         /* Animação suave */
+        @keyframes pulsoVoz { 0%,100% { box-shadow: 0 0 0 0 rgba(132,204,22,.45); } 50% { box-shadow: 0 0 0 18px rgba(132,204,22,0); } }
+        .anim-pulso-voz { animation: pulsoVoz 1.4s ease-in-out infinite; }
         @keyframes fadeUp {
             from { opacity: 0; transform: translateY(8px); }
             to { opacity: 1; transform: translateY(0); }
@@ -212,6 +214,7 @@
 
                     <!-- Utilidades: lojas à mão, o resto no menu ⋯ -->
                     <button type="button" onclick="abrirListaLojas()" title="Minhas lojas" class="ocultar-modo-facil w-8 h-8 rounded-xl bg-white/12 hover:bg-white/22 flex items-center justify-center text-sm transition active:scale-95">🏪</button>
+                    <button type="button" onclick="abrirEconomia()" title="Minha economia e moedas" aria-label="Minha economia e moedas" class="h-8 px-2 rounded-xl bg-white/12 hover:bg-white/22 flex items-center gap-1 text-[12px] font-black transition active:scale-95"><span>🪙</span><span id="valorMoedasTopo">0</span></button>
                     <button type="button" onclick="abrirConfig()" title="Configurações" aria-label="Configurações" class="w-8 h-8 rounded-xl bg-white/12 hover:bg-white/22 flex items-center justify-center transition active:scale-95"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
                 </div>
             </div>
@@ -641,6 +644,32 @@
         </div>
     </div>
 
+    <!-- ==================== MINHA ECONOMIA ==================== -->
+    <div id="modalEconomia" class="hidden fixed inset-0 z-[36] bg-[#F4F6F3] flex flex-col">
+        <div class="sup-escura bg-[#556B2F] text-white">
+            <div class="max-w-xl mx-auto px-3 pt-[max(0.7rem,env(safe-area-inset-top))] pb-3 flex items-center gap-2.5">
+                <button type="button" onclick="fecharEconomia()" aria-label="Voltar" class="w-9 h-9 rounded-xl bg-white/12 font-black text-lg flex items-center justify-center active:scale-95">←</button>
+                <h2 class="text-lg font-black">Minha economia</h2>
+                <span class="ml-auto px-3 py-1.5 rounded-xl bg-[#A3E635] text-[#0B0F0A] text-sm font-black">🪙 <span id="saldoMoedasEconomia">0</span></span>
+            </div>
+        </div>
+        <div class="flex-1 overflow-y-auto">
+            <div id="corpoEconomia" class="max-w-xl mx-auto px-3.5 py-3 pb-10"></div>
+        </div>
+    </div>
+
+    <!-- ==================== VOZ ==================== -->
+    <div id="modalVoz" class="hidden fixed inset-0 z-[55] bg-black/55 backdrop-blur-[2px] flex items-end sm:items-center justify-center" onclick="fecharVoz()">
+        <div class="bg-white w-full max-w-xl rounded-t-3xl sm:rounded-3xl shadow-2xl px-4 pt-2.5 pb-[max(1.1rem,env(safe-area-inset-bottom))] text-center anim-fade-up" onclick="event.stopPropagation()">
+            <div class="flex items-center justify-between mb-1">
+                <span class="w-9"></span>
+                <div class="w-10 h-1 rounded-full bg-stone-300"></div>
+                <button type="button" onclick="fecharVoz()" class="w-9 h-9 rounded-xl bg-stone-100 text-stone-600 font-black">✕</button>
+            </div>
+            <div id="corpoVoz"></div>
+        </div>
+    </div>
+
     <!-- ==================== BOTÃO ＋ (CADASTRAR) ==================== -->
     <button type="button" id="fabCadastrar" onclick="abrirSheetCadastrar()" aria-label="Cadastrar item" class="fab-cadastrar hidden fixed right-4 z-30 w-[60px] h-[60px] rounded-[20px] bg-[#556B2F] text-white text-[34px] font-black leading-none flex items-center justify-center active:scale-90 transition">＋</button>
 
@@ -675,8 +704,9 @@
             <div id="rodapeBuscaPrincipal" class="hidden flex items-center gap-2 w-full">
                 <div class="relative flex-1 min-w-0">
                     <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-stone-400 text-xs pointer-events-none"></i>
-                    <input type="text" id="inputBusca" oninput="filtrarItens()" data-i18n-ph="busca.principal" placeholder="Buscar item, marca ou loja..." class="w-full h-11 bg-stone-50 border border-stone-200 rounded-2xl pl-9 pr-8 text-sm font-medium text-stone-800 placeholder:text-stone-400 focus:outline-none focus:border-[#556B2F] transition">
-                    <button type="button" id="btnLimparBusca" onclick="limparBusca()" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 w-5 h-5 rounded-full bg-stone-200 text-stone-600 text-[10px] flex items-center justify-center">
+                    <input type="text" id="inputBusca" oninput="filtrarItens()" data-i18n-ph="busca.principal" placeholder="Buscar item, marca ou loja..." class="w-full h-11 bg-stone-50 border border-stone-200 rounded-2xl pl-9 pr-[4.6rem] text-sm font-medium text-stone-800 placeholder:text-stone-400 focus:outline-none focus:border-[#556B2F] transition">
+                    <button type="button" id="btnVozBusca" onclick="abrirVoz()" aria-label="Falar" title="Falar o preço ou buscar por voz" class="hidden absolute right-1 top-1/2 -translate-y-1/2 w-9 h-9 rounded-xl bg-[#141A12] text-[#A3E635] flex items-center justify-center active:scale-90"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v4"/></svg></button>
+                    <button type="button" id="btnLimparBusca" onclick="limparBusca()" class="hidden absolute right-11 top-1/2 -translate-y-1/2 w-5 h-5 rounded-full bg-stone-200 text-stone-600 text-[10px] flex items-center justify-center">
                         <i class="fa-solid fa-xmark"></i>
                     </button>
                 </div>
@@ -2617,6 +2647,8 @@
                 aplicarTema();
                 aplicarSimboloMoeda();
                 carregarContato();
+                instalarVoz();
+                atualizarChipMoedas();
                 setTimeout(() => {
                     if (dadosApp.dicaPorLojaVista || dadosApp.layoutAtual === 'por-loja' || dadosApp.modoFacil) return;
                     if (dadosApp.itens.filter(i => !i.somenteLista && obterRankingItem(i).length).length < 3) return;
@@ -3522,6 +3554,7 @@
 
             const alerta = analisarVariacaoPreco(item, local, preco, qtd, unidade);
             const chaveExistente = registrarPrecoNoItem(item, local, preco, qtd, unidade, marca, promocao);
+            const moedasGanhas = recompensarPreco(1);
 
             salvarDadosLocais();
             atualizarSugestoesLojas();
@@ -3530,7 +3563,7 @@
             fecharModalPrecoRapido();
             if (itemIdEmEdicao === item.id && !document.getElementById('modalDetalhesItem').classList.contains('hidden')) renderizarDetalhesItem();
             const idItemSalvo = item.id;
-            mostrarToast(alerta ? alerta.texto : (chaveExistente ? 'Preço atualizado e salvo no histórico!' : 'Novo preço adicionado ao ranking!'),
+            mostrarToast((alerta ? alerta.texto : (chaveExistente ? 'Preço atualizado e salvo no histórico!' : 'Novo preço adicionado ao ranking!')) + textoMoedasGanhas(moedasGanhas),
                 () => abrirGraficoItem(idItemSalvo), '👆 Toque para ver o gráfico de comparação');
         }
 
@@ -4090,6 +4123,7 @@
                 : !!document.getElementById('inputNovaPromocao').checked;
 
             const jaExistia = registrarPrecoNoItem(item, local, preco, qtd, unidade, marca, promocao);
+            recompensarPreco(1);
 
             document.getElementById('inputNovoLocal').value = '';
             document.getElementById('inputNovoPreco').value = '';
@@ -5718,7 +5752,7 @@
         }
 
         function confirmarFinalizarCompra() {
-            let registrados = 0, subiram = 0, cairam = 0;
+            let registrados = 0, subiram = 0, cairam = 0, economia = 0;
             const lid = dadosApp.listaAtivaId;
             itensFinalizarCompra.forEach(x => {
                 const item = dadosApp.itens.find(i => i.id === x.id);
@@ -5731,6 +5765,7 @@
                     const alerta = analisarVariacaoPreco(item, local, preco, entrada ? entrada.quantidade : item.quantidade, entrada ? entrada.unidade : item.unidade);
                     if (alerta && alerta.tipo === 'subiu') subiram++;
                     if (alerta && alerta.tipo === 'caiu') cairam++;
+                    economia += calcularEconomiaCompra(item, local, preco, entrada ? entrada.quantidade : item.quantidade, entrada ? entrada.unidade : item.unidade, item.qtdCompra);
                     registrarPrecoNoItem(item, local, preco,
                         entrada ? entrada.quantidade : item.quantidade,
                         entrada ? entrada.unidade : item.unidade,
@@ -5742,6 +5777,12 @@
             });
             if (dadosApp.compradosPorLista) dadosApp.compradosPorLista[lid] = [];
             limparItensSomenteLista();
+            let moedasCompra = 0;
+            if (registrados) {
+                somarEconomia(economia);
+                jogo().compras = (jogo().compras || 0) + 1;
+                moedasCompra = recompensarPreco(registrados) + ganharMoedas(20);
+            }
             salvarDadosLocais();
             fecharFinalizarCompra();
             atualizarBadgeCompras();
@@ -5749,7 +5790,8 @@
             renderizarProdutos();
             renderizarAbaListaCompras();
             const resumoVar = [subiram ? `📈 ${subiram} ${subiram === 1 ? 'subiu' : 'subiram'}` : '', cairam ? `📉 ${cairam} ${cairam === 1 ? 'caiu' : 'caíram'}` : ''].filter(Boolean).join(' • ');
-            mostrarToast(`Compra finalizada! ${registrados} ${registrados === 1 ? 'preço confirmado' : 'preços confirmados'} no histórico.${resumoVar ? ' ' + resumoVar + '.' : ''}`);
+            mostrarToast(`Compra finalizada! ${economia > 0.009 ? `Você economizou ${formatarMoeda(economia)} 🎉` : `${registrados} ${registrados === 1 ? 'preço confirmado' : 'preços confirmados'} no histórico.`}${resumoVar ? ' ' + resumoVar + '.' : ''}${textoMoedasGanhas(moedasCompra)}`,
+                registrados ? () => abrirEconomia() : null, registrados ? '👆 Toque para ver sua economia' : undefined);
         }
 
         // ================= ROTEIRO DE COMPRAS =================
@@ -6235,6 +6277,7 @@
             }
             const alerta = novo ? null : analisarVariacaoPreco(item, loja, preco, qtd, unidade);
             registrarPrecoNoItem(item, loja, preco, qtd, unidade, '', false);
+            recompensarPreco(1);
             const naLista = document.getElementById('calcSalvarLista').checked;
             if (naLista) setItemNaLista(item, true);
             salvarDadosLocais();
@@ -6407,6 +6450,8 @@
                 ['modalGrupo', () => fecharModalGrupo()],
                 ['modalBackup', () => fecharModalBackup()],
                 ['modalInstalar', () => fecharModalInstalar()],
+                ['modalVoz', () => fecharVoz()],
+                ['modalEconomia', () => fecharEconomia()],
                 ['modalConfig', () => voltarConfig()]
             ];
             for (const [id, fechar] of ordem) {
@@ -6446,7 +6491,7 @@
 
             // Janelas que, ao abrir, viram um passo do "voltar"
             const ids = ['modalPro', 'modalConfirmacao', 'modalCorteNota', 'modalCategorizarMassa', 'modalSalvarCalc', 'modalPerfilLoja',
-                'modalListaLojas', 'modalFinalizarCompra', 'modalPrecoRapido', 'modalCadastrar', 'modalDetalhesItem', 'modalGrupo', 'modalBackup', 'modalInstalar', 'modalConfig'];
+                'modalListaLojas', 'modalFinalizarCompra', 'modalPrecoRapido', 'modalCadastrar', 'modalDetalhesItem', 'modalGrupo', 'modalBackup', 'modalInstalar', 'modalConfig', 'modalEconomia', 'modalVoz'];
             const obs = new MutationObserver(muts => {
                 muts.forEach(m => {
                     const el = m.target;
@@ -6724,7 +6769,7 @@
 
 
         // ================= CONFIGURAÇÕES =================
-        const APP_VERSAO = '23';
+        const APP_VERSAO = '24';
         // E-mail de contato: vem do arquivo contato.json do site ({"email": "..."}), assim as atualizações não apagam.
         let EMAIL_CONTATO = (() => { try { return localStorage.getItem('price_tag_contato') || ''; } catch (_) { return ''; } })();
         async function carregarContato() {
@@ -6851,6 +6896,7 @@
             const pro = cobrancaAtiva() ? secaoConfig('Price Tag Pro', linhaConfig('⭐', escaparHtml(document.getElementById('rotuloMenuPro')?.innerText || 'Price Tag Pro'), 'Recursos avançados e apoio ao app', 'abrirTelaPro()')) : '';
             const nomeMoeda = (MOEDAS.find(m => m[0] === moedaAtual()) || [null, moedaAtual()])[1];
             box.innerHTML = pro
+                + secaoConfig('Recompensas', linhaConfig('🪙', 'Minha economia e moedas', `${jogo().moedas} moedas • medalhas e quanto você economizou`, 'abrirEconomia()'))
                 + secaoConfig('Idioma e moeda',
                     linhaConfig('🌐', 'Idioma do app', 'Textos, botões e catálogo', "irConfig('idioma')", valorConfig(`${BANDEIRAS[idiomaAtual()] || ''} ${IDIOMAS[idiomaAtual()].nome}`))
                     + linhaConfig('💰', 'Moeda', 'Símbolo e formato dos preços', "irConfig('moeda')", valorConfig(`${escaparHtml(nomeMoeda)}<br><span class="text-stone-400 font-bold">${escaparHtml(formatarExemploMoeda(moedaAtual()))}</span>`)))
@@ -6935,9 +6981,19 @@
         async function indicarApp() {
             const texto = 'Uso o Price Tag para comparar preços entre lojas e ver onde cada coisa sai mais barato. Experimenta:';
             if (navigator.share) {
-                try { await navigator.share({ title: 'Price Tag', text: texto, url: LINK_APP }); return; } catch (e) { if (e && e.name === 'AbortError') return; }
+                try { await navigator.share({ title: 'Price Tag', text: texto, url: LINK_APP }); recompensarIndicacao(); return; } catch (e) { if (e && e.name === 'AbortError') return; }
             }
             copiarParaAreaTransferencia(`${texto} ${LINK_APP}`, 'Link copiado! Cole no WhatsApp.');
+            recompensarIndicacao();
+        }
+        function recompensarIndicacao() {
+            const j = jogo();
+            if (j.compartilhou) return;
+            j.compartilhou = true;
+            ganharMoedas(50);
+            salvarDadosLocais();
+            setTimeout(() => mostrarToast('Obrigado por indicar! +50 🪙'), 1800);
+            if (!document.getElementById('modalEconomia').classList.contains('hidden')) renderizarEconomia();
         }
 
         function avaliarApp() { if (LINK_PLAY_STORE) window.open(LINK_PLAY_STORE, '_blank', 'noopener'); }
@@ -7060,6 +7116,443 @@
             <p class="text-[11px] text-stone-400">Atualizada em novembro de 2026.</p>`;
         }
 
+        // ================= MOEDAS 🪙 E "MINHA ECONOMIA" =================
+        const LIMITE_PRECOS_DIA = 20; // só os 20 primeiros preços do dia rendem moedas (evita "farm")
+        const RESGATES = [
+            { id: 'pro7', titulo: '✨ 7 dias de Premium', custo: 600, dias: 7 }
+        ];
+        const MEDALHAS = [
+            { id: 'p1', icone: '🏷️', nome: 'Primeiro preço', ok: j => j.precosAnotados >= 1 },
+            { id: 'p50', icone: '🥉', nome: 'Caçador de ofertas', dica: '50 preços', ok: j => j.precosAnotados >= 50 },
+            { id: 'p200', icone: '🥇', nome: 'Mestre dos preços', dica: '200 preços', ok: j => j.precosAnotados >= 200 },
+            { id: 'nf1', icone: '🧾', nome: 'Primeira nota', dica: 'ler uma nota fiscal', ok: j => j.notas >= 1 },
+            { id: 'c1', icone: '🛒', nome: 'Primeira compra', dica: 'finalizar uma compra', ok: j => j.compras >= 1 },
+            { id: 's7', icone: '🔥', nome: 'Uma semana seguida', dica: '7 dias anotando', ok: j => j.melhorSequencia >= 7 },
+            { id: 'l5', icone: '🏪', nome: 'Comparador', dica: '5 lojas', ok: () => listarTodasLojas().length >= 5 },
+            { id: 'e100', icone: '💰', nome: 'Economizou 100', dica: 'economizar 100', ok: j => j.economiaTotal >= 100 }
+        ];
+
+        function diaLocal(d) {
+            const x = d || new Date();
+            return `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`;
+        }
+
+        function jogo() {
+            if (!dadosApp.jogo) {
+                // Quem já usa o app começa com o que já anotou (sem moedas retroativas)
+                const anotados = dadosApp.itens.reduce((s, i) => s + ((i.historico || []).length), 0);
+                dadosApp.jogo = { moedas: 0, ganhoTotal: 0, precosAnotados: anotados, notas: 0, compras: 0, sequencia: 0, melhorSequencia: 0, ultimoDia: '', precosHoje: { dia: '', n: 0 }, economia: {}, economiaTotal: 0, medalhas: [], compartilhou: false };
+            }
+            const j = dadosApp.jogo;
+            j.economia = j.economia || {};
+            j.medalhas = j.medalhas || [];
+            j.precosHoje = j.precosHoje || { dia: '', n: 0 };
+            return j;
+        }
+
+        function ganharMoedas(qtd) {
+            const j = jogo();
+            j.moedas += qtd;
+            j.ganhoTotal = (j.ganhoTotal || 0) + qtd;
+            atualizarChipMoedas();
+            return qtd;
+        }
+
+        // Marca o dia como ativo e cuida da sequência 🔥. Devolve moedas de bônus.
+        function registrarDiaAtivo() {
+            const j = jogo();
+            const hoje = diaLocal();
+            if (j.ultimoDia === hoje) return 0;
+            const ontem = diaLocal(new Date(Date.now() - 86400000));
+            j.sequencia = j.ultimoDia === ontem ? (j.sequencia || 0) + 1 : 1;
+            j.melhorSequencia = Math.max(j.melhorSequencia || 0, j.sequencia);
+            j.ultimoDia = hoje;
+            return j.sequencia > 0 && j.sequencia % 7 === 0 ? ganharMoedas(50) : 0;
+        }
+
+        // Chamado a cada preço anotado. Devolve as moedas ganhas.
+        function recompensarPreco(qtdPrecos) {
+            const j = jogo();
+            const n = qtdPrecos || 1;
+            const hoje = diaLocal();
+            if (j.precosHoje.dia !== hoje) j.precosHoje = { dia: hoje, n: 0 };
+            const pagos = Math.max(0, Math.min(n, LIMITE_PRECOS_DIA - j.precosHoje.n));
+            j.precosHoje.n += n;
+            j.precosAnotados = (j.precosAnotados || 0) + n;
+            let ganho = pagos ? ganharMoedas(pagos * 5) : 0;
+            ganho += registrarDiaAtivo();
+            verificarMedalhas();
+            return ganho;
+        }
+
+        function verificarMedalhas() {
+            const j = jogo();
+            MEDALHAS.forEach(m => {
+                if (!j.medalhas.includes(m.id) && m.ok(j)) {
+                    j.medalhas.push(m.id);
+                    setTimeout(() => mostrarToast(`${m.icone} Medalha nova: ${m.nome}! +20 🪙`, () => abrirEconomia(), '👆 Toque para ver suas medalhas'), 2600);
+                    ganharMoedas(20);
+                }
+            });
+        }
+
+        // Quanto se economizou nesta compra, comparado à média das outras lojas que você já anotou
+        function calcularEconomiaCompra(item, local, preco, qtd, unidade, qtdCompra) {
+            const outras = obterRankingItem(item).filter(e => normalizarTextoBusca(e.local) !== normalizarTextoBusca(local));
+            if (!outras.length || !(preco > 0)) return 0;
+            const pagoRef = calcularPrecoNaReferencia(preco, qtd, unidade, item.quantidade, item.unidade);
+            if (!(pagoRef > 0)) return 0;
+            const media = outras.reduce((s, e) => s + e.precoRef, 0) / outras.length;
+            const dif = media - pagoRef;
+            if (dif <= 0) return 0;
+            return dif * (preco / pagoRef) * (Number(qtdCompra) || 1);
+        }
+
+        function somarEconomia(valor) {
+            if (!(valor > 0)) return;
+            const j = jogo();
+            const mes = diaLocal().slice(0, 7);
+            j.economia[mes] = (j.economia[mes] || 0) + valor;
+            j.economiaTotal = (j.economiaTotal || 0) + valor;
+        }
+
+        function textoMoedasGanhas(g) { return g > 0 ? ` +${g} 🪙` : ''; }
+
+        function atualizarChipMoedas() {
+            const el = document.getElementById('valorMoedasTopo');
+            if (el) el.textContent = jogo().moedas;
+        }
+
+        // Quanto as lojas variam nos seus itens (mostrado quando ainda não há compra finalizada)
+        function diferencaDescoberta() {
+            return dadosApp.itens.reduce((s, i) => {
+                if (i.somenteLista) return s;
+                const r = obterRankingItem(i);
+                return r.length > 1 ? s + (r[r.length - 1].precoRef - r[0].precoRef) : s;
+            }, 0);
+        }
+
+        function abrirEconomia() {
+            renderizarEconomia();
+            document.getElementById('modalEconomia').classList.remove('hidden');
+        }
+        function fecharEconomia() { document.getElementById('modalEconomia').classList.add('hidden'); }
+
+        function renderizarEconomia() {
+            const j = jogo();
+            const box = document.getElementById('corpoEconomia');
+            if (!box) return;
+            document.getElementById('saldoMoedasEconomia').textContent = j.moedas;
+            const mesAtual = diaLocal().slice(0, 7);
+            const nomeMes = new Date().toLocaleDateString(LOCALE(), { month: 'long' });
+            const doMes = j.economia[mesAtual] || 0;
+            const descoberta = diferencaDescoberta();
+            const destaque = (j.economiaTotal || 0) > 0
+                ? `<p class="text-[10px] font-black uppercase text-[#A3E635]">Você economizou em ${escaparHtml(nomeMes)}</p>
+                   <p class="text-[34px] leading-tight font-black">${formatarMoeda(doMes)}</p>
+                   <p class="text-xs font-bold text-white/70">comprando abaixo da média das outras lojas</p>
+                   <p class="mt-2 text-[11px] font-extrabold text-white/80">Desde o início: <span class="text-[#A3E635]">${formatarMoeda(j.economiaTotal)}</span></p>`
+                : `<p class="text-[10px] font-black uppercase text-[#A3E635]">Diferença que você já descobriu</p>
+                   <p class="text-[34px] leading-tight font-black">${formatarMoeda(descoberta)}</p>
+                   <p class="text-xs font-bold text-white/70 leading-snug">é quanto os seus itens variam entre a loja mais cara e a mais barata. Finalize uma compra na Lista ou leia uma nota fiscal para começar a contar sua economia.</p>`;
+
+            const linhaGanho = (txt, val) => `<div class="flex items-center justify-between px-3.5 py-2.5 border-t border-stone-100 first:border-t-0 text-[13px] font-extrabold text-stone-800"><span>${txt}</span><span class="text-[#4D7C0F] font-black">${val}</span></div>`;
+            const resgates = cobrancaAtiva()
+                ? `<div class="bg-white border border-stone-200 rounded-2xl overflow-hidden">${RESGATES.map(r => `
+                    <div class="flex items-center gap-2 px-3.5 py-2.5 border-t border-stone-100 first:border-t-0">
+                        <span class="flex-1 text-[13px] font-extrabold text-stone-800">${r.titulo}</span>
+                        <button type="button" onclick="resgatarMoedas('${r.id}')" class="px-3 py-1.5 rounded-xl text-xs font-black ${j.moedas >= r.custo ? 'bg-[#84CC16] text-[#0B0F0A]' : 'bg-stone-100 text-stone-400'}">${r.custo} 🪙</button>
+                    </div>`).join('')}</div>`
+                : `<div class="bg-white border border-stone-200 rounded-2xl px-3.5 py-3 text-[12.5px] font-bold text-stone-600 leading-snug">🎁 Em breve você vai poder trocar moedas por dias de Premium. Vá juntando!</div>`;
+
+            const medalhas = MEDALHAS.map(m => {
+                const tem = j.medalhas.includes(m.id);
+                return `<span class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-[11.5px] font-black ${tem ? 'bg-[#ECFCCB] text-[#3F6212]' : 'bg-stone-100 text-stone-400'}" title="${escaparHtml(m.dica || '')}">${tem ? m.icone : '🔒'} ${escaparHtml(m.nome)}</span>`;
+            }).join('');
+
+            box.innerHTML = `
+                <div class="sup-escura bg-[#556B2F] text-white rounded-3xl p-4">${destaque}</div>
+                <div class="grid grid-cols-2 gap-2 mt-2.5">
+                    <div class="bg-white border border-stone-200 rounded-2xl p-3 text-center"><div class="text-2xl">🔥</div><div class="font-black text-stone-900">${j.sequencia || 0} ${(j.sequencia || 0) === 1 ? 'dia' : 'dias'}</div><div class="text-[11px] font-bold text-stone-500">seguidos anotando</div></div>
+                    <div class="bg-white border border-stone-200 rounded-2xl p-3 text-center"><div class="text-2xl">🏷️</div><div class="font-black text-stone-900">${j.precosAnotados || 0} ${(j.precosAnotados || 0) === 1 ? 'preço' : 'preços'}</div><div class="text-[11px] font-bold text-stone-500">anotados</div></div>
+                </div>
+                <p class="text-[10px] font-black uppercase text-stone-500 px-1 mt-4 mb-1.5">Ganhe moedas</p>
+                <div class="bg-white border border-stone-200 rounded-2xl overflow-hidden">
+                    ${linhaGanho('Anotar um preço', '+5 🪙')}
+                    ${linhaGanho('Finalizar uma compra', '+20 🪙')}
+                    ${linhaGanho('Ler uma nota fiscal', '+30 🪙')}
+                    ${linhaGanho('7 dias seguidos', '+50 🪙')}
+                    ${linhaGanho('Ganhar uma medalha', '+20 🪙')}
+                    ${!j.compartilhou ? `<button type="button" onclick="indicarApp()" class="w-full text-left">${linhaGanho('Indicar o app (1ª vez)', '+50 🪙')}</button>` : ''}
+                </div>
+                <p class="text-[10.5px] font-bold text-stone-400 px-1 mt-1">Até ${LIMITE_PRECOS_DIA} preços por dia rendem moedas.</p>
+                <p class="text-[10px] font-black uppercase text-stone-500 px-1 mt-4 mb-1.5">Trocar moedas</p>
+                ${resgates}
+                <p class="text-[10px] font-black uppercase text-stone-500 px-1 mt-4 mb-1.5">Medalhas</p>
+                <div class="flex flex-wrap gap-1.5">${medalhas}</div>`;
+        }
+
+        function resgatarMoedas(id) {
+            const r = RESGATES.find(x => x.id === id);
+            const j = jogo();
+            if (!r) return;
+            if (j.moedas < r.custo) { mostrarToast(`Faltam ${r.custo - j.moedas} 🪙 para essa troca.`); return; }
+            abrirModalConfirmacao(`Trocar ${r.custo} moedas?`, `Você ganha ${r.titulo.replace(/^\S+\s/, '')}.`, () => {
+                j.moedas -= r.custo;
+                dadosApp.pro = dadosApp.pro || {};
+                const base = Math.max(Date.now(), Number(dadosApp.pro.bonusAte) || 0);
+                dadosApp.pro.bonusAte = base + r.dias * 86400000;
+                salvarDadosLocais();
+                atualizarChipMoedas();
+                renderizarEconomia();
+                if (typeof renderizarCadeadoProGeral === 'function') renderizarCadeadoProGeral();
+                mostrarToast(`🎉 ${r.titulo} liberados!`);
+            }, 'Sim, trocar');
+        }
+
+        // ================= FALAR O PREÇO (VOZ) =================
+        const ReconhecimentoVoz = window.SpeechRecognition || window.webkitSpeechRecognition;
+        let vozAtual = null;
+        let resultadoVoz = null;
+
+        function vozDisponivel() { return !!ReconhecimentoVoz; }
+
+        function abrirVoz() {
+            if (!vozDisponivel()) { mostrarToast('Seu navegador não tem reconhecimento de voz. Use o microfone do teclado.'); return; }
+            resultadoVoz = null;
+            renderizarVoz('ouvindo', '');
+            document.getElementById('modalVoz').classList.remove('hidden');
+            iniciarEscuta();
+        }
+
+        function fecharVoz() {
+            try { vozAtual && vozAtual.abort(); } catch (_) {}
+            vozAtual = null;
+            document.getElementById('modalVoz').classList.add('hidden');
+        }
+
+        function iniciarEscuta() {
+            try { vozAtual && vozAtual.abort(); } catch (_) {}
+            const rec = new ReconhecimentoVoz();
+            vozAtual = rec;
+            rec.lang = LOCALE();
+            rec.interimResults = true;
+            rec.continuous = false;
+            rec.maxAlternatives = 1;
+            let finalTxt = '', erro = '';
+            rec.onresult = ev => {
+                let parcial = '';
+                for (let i = ev.resultIndex; i < ev.results.length; i++) {
+                    if (ev.results[i].isFinal) finalTxt += ev.results[i][0].transcript;
+                    else parcial += ev.results[i][0].transcript;
+                }
+                const el = document.getElementById('textoOuvidoVoz');
+                if (el) el.textContent = `“${(finalTxt + parcial).trim()}”`;
+            };
+            rec.onerror = ev => { erro = ev.error || 'erro'; };
+            rec.onend = () => {
+                if (vozAtual !== rec) return;
+                vozAtual = null;
+                if (document.getElementById('modalVoz').classList.contains('hidden')) return;
+                const txt = finalTxt.trim();
+                if (txt) { processarFala(txt); return; }
+                const msgs = {
+                    'not-allowed': 'O microfone está bloqueado. Permita o microfone para o Price Tag nas configurações do navegador.',
+                    'service-not-allowed': 'O microfone está bloqueado. Permita o microfone para o Price Tag nas configurações do navegador.',
+                    'network': 'O reconhecimento de voz precisa de internet.',
+                    'audio-capture': 'Não encontrei o microfone do celular.'
+                };
+                renderizarVoz('erro', msgs[erro] || 'Não ouvi nada. Toque para tentar de novo.');
+            };
+            try { rec.start(); } catch (_) { renderizarVoz('erro', 'Não consegui ligar o microfone. Tente de novo.'); }
+        }
+
+        const NUM_PALAVRAS = { um: 1, uma: 1, dois: 2, duas: 2, 'três': 3, tres: 3, quatro: 4, cinco: 5, seis: 6, sete: 7, oito: 8, nove: 9, dez: 10, doze: 12, quinze: 15, vinte: 20, trinta: 30, meio: 0.5, meia: 0.5 };
+        const UNID_FALA = [
+            [/^(quilos?|kilos?|kg|quilogramas?)$/, 'kg'], [/^(gramas?|g|gr)$/, 'g'], [/^(litros?|l|lt)$/, 'L'],
+            [/^(ml|mililitros?)$/, 'ml'], [/^(unidades?|un|und)$/, 'un'], [/^(c[aá]psulas?|caps|c[aá]ps)$/, 'cáps']
+        ];
+
+        function numeroFalado(s) {
+            const t = String(s).toLowerCase();
+            if (NUM_PALAVRAS[t] !== undefined) return NUM_PALAVRAS[t];
+            const n = parseFloat(t.replace(/\./g, '').replace(',', '.'));
+            return isNaN(n) ? null : n;
+        }
+
+        // "arroz 24,90 no atacarejo pacote de 5 quilos" → { nome, preco, local, qtd, unidade }
+        function interpretarFala(textoOriginal) {
+            let t = ' ' + String(textoOriginal).toLowerCase().replace(/\s+/g, ' ') + ' ';
+            const r = { nome: '', preco: null, local: '', qtd: null, unidade: null };
+
+            // quantidade + unidade (pode vir "meio quilo", "pacote de 5 quilos", "1,5 l")
+            const reQtd = /\s(?:(?:pacote|garrafa|caixa|saco|lata|pote|frasco)\s+(?:de|com)\s+|com\s+|de\s+)?(\d+(?:[.,]\d+)?|um|uma|dois|duas|tr[eê]s|quatro|cinco|seis|sete|oito|nove|dez|doze|quinze|vinte|trinta|meio|meia)\s*(quilos?|kilos?|kg|quilogramas?|gramas?|gr|g|litros?|lt|l|ml|mililitros?|unidades?|und|un|c[aá]psulas?|caps|c[aá]ps)(?=[\s,.!?])/;
+            const mq = t.match(reQtd);
+            if (mq) {
+                const un = (UNID_FALA.find(([re]) => re.test(mq[2])) || [null, null])[1];
+                const q = numeroFalado(mq[1]);
+                if (un && q) { r.qtd = q; r.unidade = un; t = t.replace(mq[0], ' '); }
+            }
+
+            // preço
+            const tentativas = [
+                [/r\$\s*(\d+(?:[.,]\d{1,2})?)/, m => numeroFalado(m[1])],
+                [/(\d+)\s*rea(?:l|is)\s*(?:e\s*(\d{1,2})\s*(?:centavos?)?)?/, m => Number(m[1]) + (m[2] ? Number(m[2].padEnd(2, '0')) / 100 : 0)],
+                [/(\d+[.,]\d{1,2})(?!\d)/, m => numeroFalado(m[1])],
+                [/(\d+)\s+e\s+(\d{2})(?!\d)/, m => Number(m[1]) + Number(m[2]) / 100],
+                [/(?:^|\s)(\d+)(?=\s|$)/, m => Number(m[1])]
+            ];
+            for (const [re, conv] of tentativas) {
+                const m = t.match(re);
+                if (m) { const v = conv(m); if (v > 0) { r.preco = Math.round(v * 100) / 100; t = t.replace(m[0], ' '); break; } }
+            }
+            t = t.replace(/\b(centavos?|reais|real)\b/g, ' ');
+
+            // loja: primeiro as que você já usa
+            const tn = normalizarTextoBusca(t);
+            const conhecida = listarTodasLojas().map(l => l.nome)
+                .filter(n => n && tn.includes(normalizarTextoBusca(n)))
+                .sort((a, b) => b.length - a.length)[0];
+            if (conhecida) {
+                r.local = conhecida;
+                const idx = tn.indexOf(normalizarTextoBusca(conhecida));
+                t = (t.slice(0, idx) + ' ' + t.slice(idx + conhecida.length)).replace(/\s(no|na|em|do|da)\s*$/, ' ');
+                t = t.replace(/\s(no|na|em)\s+(?=\s|$)/g, ' ');
+            } else {
+                const ml = t.match(/\s(?:no|na|nas|nos|em)\s+([^,.!?]+?)\s*(?:[,.!?]|$)/);
+                if (ml) {
+                    r.local = ml[1].trim().replace(/\b\w/g, c => c.toUpperCase());
+                    t = t.replace(ml[0], ' ');
+                }
+            }
+
+            // o que sobrou é o item
+            r.nome = t.replace(/[,.!?;:]/g, ' ')
+                .replace(/\b(por|custa|custando|custou|ta|tá|está|esta|pre[cç]o|o|a|os|as|de|do|da|pacote|garrafa|caixa|lata|saco|paguei|comprei)\b/g, ' ')
+                .replace(/\s+/g, ' ').trim();
+            return r;
+        }
+
+        // Acha o item mais parecido com o que foi falado (seus itens primeiro, depois o catálogo)
+        function acharItemFalado(nome) {
+            const alvo = normalizarTextoBusca(nome).trim();
+            if (!alvo) return null;
+            const tok = s => normalizarTextoBusca(s).split(/\s+/).filter(x => x.length >= 3);
+            const tAlvo = tok(alvo);
+            const casa = (a, b) => a === b || (a.length >= 4 && b.length >= 4 && a.slice(0, 5) === b.slice(0, 5));
+            const pontuar = n => {
+                const nn = normalizarTextoBusca(n).trim();
+                if (nn === alvo) return 100;
+                if (nn.startsWith(alvo) || alvo.startsWith(nn)) return 85;
+                const tn = tok(nn);
+                if (!tAlvo.length || !tn.length) return 0;
+                const comuns = tAlvo.filter(a => tn.some(b => casa(a, b))).length;
+                if (!comuns) return 0;
+                return Math.round(70 * comuns / Math.max(tAlvo.length, tn.length)) + (casa(tAlvo[0], tn[0]) ? 10 : 0);
+            };
+            let melhor = null;
+            dadosApp.itens.filter(i => !i.somenteLista).forEach(i => {
+                const p = pontuar(i.nome) + 8;
+                if (!melhor || p > melhor.p) melhor = { p, tipo: 'meu', item: i, nome: i.nome, icone: i.icone };
+            });
+            CATALOGO_PREDEFINIDO.forEach((c, idx) => {
+                const p = pontuar(c.nome);
+                if (!melhor || p > melhor.p) melhor = { p, tipo: 'catalogo', idx, nome: c.nome, icone: c.icone };
+            });
+            return melhor && melhor.p >= 38 ? melhor : null;
+        }
+
+        function processarFala(texto) {
+            const r = interpretarFala(texto);
+            if (!r.preco) {
+                // Sem preço = é uma busca
+                fecharVoz();
+                selecionarAba('principal');
+                const inp = document.getElementById('inputBusca');
+                inp.value = texto.trim();
+                filtrarItens();
+                return;
+            }
+            const achado = acharItemFalado(r.nome);
+            resultadoVoz = { texto, ...r, achado };
+            renderizarVoz('resultado');
+        }
+
+        function renderizarVoz(estado, msg) {
+            const box = document.getElementById('corpoVoz');
+            if (!box) return;
+            const mic = (ativo) => `<button type="button" onclick="${ativo ? '' : "renderizarVoz('ouvindo',''); iniciarEscuta()"}" class="mx-auto w-24 h-24 rounded-full ${ativo ? 'bg-[#ECFCCB] anim-pulso-voz' : 'bg-stone-100'} flex items-center justify-center" aria-label="Falar">
+                    <span class="w-16 h-16 rounded-full bg-[#141A12] text-[#A3E635] flex items-center justify-center">${svgMicrofone(28)}</span></button>`;
+            if (estado === 'ouvindo') {
+                box.innerHTML = `<p class="text-[10px] font-black uppercase text-stone-500">Ouvindo…</p>
+                    <div class="my-4">${mic(true)}</div>
+                    <p id="textoOuvidoVoz" class="text-[17px] font-black text-stone-900 min-h-[48px] px-2">Fale o item, o preço e a loja</p>
+                    <p class="text-[11.5px] font-bold text-stone-500 mt-2">Ex.: “Arroz 24,90 no Atacarejo, pacote de 5 quilos”<br>ou só o nome para buscar: “azeite”</p>`;
+                return;
+            }
+            if (estado === 'erro') {
+                box.innerHTML = `<div class="my-3">${mic(false)}</div><p class="text-sm font-bold text-stone-600 px-3">${escaparHtml(msg || '')}</p>`;
+                return;
+            }
+            const r = resultadoVoz;
+            const linha = (rot, val, faltou) => `<div class="flex items-center justify-between gap-3 py-1 text-[13px] font-extrabold"><span class="text-stone-500">${rot}</span><span class="${faltou ? 'text-amber-600' : 'text-stone-900'} text-right">${val}</span></div>`;
+            const item = r.achado ? (r.achado.tipo === 'meu' ? dadosApp.itens.find(i => i.id === r.achado.item.id) : null) : null;
+            const qtdTxt = r.qtd ? `${formatarMedida(r.qtd, r.unidade)}${textoUnitarioCurto(r.preco, r.qtd, r.unidade) && !['un'].includes(r.unidade) ? ' • ' + textoUnitarioCurto(r.preco, r.qtd, r.unidade) : ''}` : (item ? `${formatarMedida(item.quantidade, item.unidade)} (padrão)` : 'padrão do item');
+            box.innerHTML = `<p class="text-[15px] font-black text-stone-900 px-2">“${escaparHtml(r.texto)}”</p>
+                <div class="text-left mt-3 bg-white border border-stone-200 rounded-2xl px-3.5 py-2.5">
+                    <p class="text-[10px] font-black uppercase text-stone-500 mb-1">Entendi assim</p>
+                    ${linha('Item', r.achado ? `${r.achado.icone} ${escaparHtml(r.achado.nome)}${r.achado.tipo === 'catalogo' ? ' <span class="text-[10px] text-[#4D7C0F]">(novo)</span>' : ''}` : `não achei “${escaparHtml(r.nome || '?')}”`, !r.achado)}
+                    ${linha('Loja', r.local ? escaparHtml(r.local) : 'faltou dizer', !r.local)}
+                    ${linha('Preço', formatarMoeda(r.preco))}
+                    ${linha('Quantidade', escaparHtml(qtdTxt))}
+                </div>
+                ${r.achado
+                    ? `<div class="grid gap-2 mt-3" style="grid-template-columns:1fr 2fr">
+                        <button type="button" onclick="aplicarResultadoVoz(false)" class="h-11 rounded-2xl bg-stone-100 text-stone-700 text-sm font-black">✎ Ajustar</button>
+                        <button type="button" onclick="aplicarResultadoVoz(true)" class="cor-primaria-bg bg-[#556B2F] text-white h-11 rounded-2xl text-sm font-black">${r.local ? 'Salvar preço' : 'Escolher a loja'}</button>
+                      </div>`
+                    : `<div class="grid grid-cols-2 gap-2 mt-3">
+                        <button type="button" onclick="renderizarVoz('ouvindo',''); iniciarEscuta()" class="h-11 rounded-2xl bg-stone-100 text-stone-700 text-sm font-black">🎤 Falar de novo</button>
+                        <button type="button" onclick="cadastrarItemFalado()" class="cor-primaria-bg bg-[#556B2F] text-white h-11 rounded-2xl text-sm font-black">＋ Cadastrar item</button>
+                      </div>`}
+                <button type="button" onclick="renderizarVoz('ouvindo',''); iniciarEscuta()" class="mt-2 text-xs font-black text-stone-500 py-1">🎤 Falar de novo</button>`;
+        }
+
+        function aplicarResultadoVoz(salvar) {
+            const r = resultadoVoz;
+            if (!r || !r.achado) return;
+            let item = r.achado.tipo === 'meu' ? dadosApp.itens.find(i => i.id === r.achado.item.id) : obterOuCriarItemDoCatalogo(r.achado.idx);
+            if (!item) return;
+            if (item.somenteLista) { item.somenteLista = false; salvarDadosLocais(); renderizarProdutos(); }
+            fecharVoz();
+            abrirModalPrecoRapido(null, item.id);
+            document.getElementById('rapidoInputLocal').value = r.local || '';
+            document.getElementById('rapidoInputPreco').value = r.preco;
+            if (r.qtd && r.unidade) {
+                document.getElementById('rapidoInputQtd').value = r.qtd;
+                document.getElementById('rapidoInputUnidade').value = r.unidade;
+            }
+            atualizarUnitarioRapido();
+            if (salvar && r.local) { salvarPrecoRapido(); return; }
+            setTimeout(() => document.getElementById(r.local ? 'rapidoInputPreco' : 'rapidoInputLocal')?.focus(), 300);
+        }
+
+        function cadastrarItemFalado() {
+            const nome = (resultadoVoz && resultadoVoz.nome) || '';
+            fecharVoz();
+            selecionarAba('cadastro');
+            irParaCriarPersonalizadoComNome(nome.replace(/\b\w/, c => c.toUpperCase()));
+        }
+
+        function svgMicrofone(t) {
+            return `<svg viewBox="0 0 24 24" width="${t}" height="${t}" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v4"/></svg>`;
+        }
+
+        function instalarVoz() {
+            const b = document.getElementById('btnVozBusca');
+            if (b) b.classList.toggle('hidden', !vozDisponivel());
+        }
+
         // ================= PRICE TAG PRO =================
         // Chave geral: enquanto estiver false, TUDO fica liberado para todos (app 100% grátis).
         // Para ativar a cobrança, troque para true (e crie os produtos no Play Console com os mesmos IDs).
@@ -7098,6 +7591,7 @@
             if (!cobrancaAtiva()) return true;
             const p = dadosApp.pro || {};
             if (p.comprado) return true;
+            if (Number(p.bonusAte) > Date.now()) return true;
             return diasRestantesTeste() > 0;
         }
 
@@ -7707,6 +8201,7 @@
                 return;
             }
 
+            let economiaNota = 0;
             validos.forEach(linha => {
                 const nomeLimpo = String(linha.nome).trim();
                 let item = dadosApp.itens.find(i => i.nome.toLowerCase() === nomeLimpo.toLowerCase());
@@ -7727,15 +8222,19 @@
                     };
                     dadosApp.itens.unshift(item);
                 }
+                economiaNota += calcularEconomiaCompra(item, local, Number(linha.preco), linha.qtd, linha.unidade, 1);
                 registrarPrecoNoItem(item, local, Number(linha.preco), linha.qtd, linha.unidade, 'Nota fiscal', false);
             });
+            somarEconomia(economiaNota);
+            jogo().notas = (jogo().notas || 0) + 1;
+            const moedasNota = recompensarPreco(validos.length) + ganharMoedas(30);
 
             salvarDadosLocais();
             atualizarSugestoesLojas();
             atualizarDropdownsFiltro();
             limparLeituraNota();
             selecionarAba('principal');
-            mostrarToast(`${validos.length} ${validos.length === 1 ? 'preço importado' : 'preços importados'} de ${local}!`);
+            mostrarToast(`${validos.length} ${validos.length === 1 ? 'preço importado' : 'preços importados'} de ${local}!${economiaNota > 0.009 ? ` Economia: ${formatarMoeda(economiaNota)}.` : ''}${textoMoedasGanhas(moedasNota)}`);
         }
 
         // ================= CONFIRMAÇÕES DE EXCLUSÃO =================
