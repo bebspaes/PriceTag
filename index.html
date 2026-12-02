@@ -2649,6 +2649,8 @@
                 carregarContato();
                 instalarVoz();
                 atualizarChipMoedas();
+                setTimeout(verificarLinkDeLista, 400);
+                window.addEventListener('hashchange', verificarLinkDeLista);
                 setTimeout(() => {
                     if (dadosApp.dicaPorLojaVista || dadosApp.layoutAtual === 'por-loja' || dadosApp.modoFacil) return;
                     if (dadosApp.itens.filter(i => !i.somenteLista && obterRankingItem(i).length).length < 3) return;
@@ -3454,7 +3456,9 @@
                 }
                 linhas.push('');
             });
-            copiarParaAreaTransferencia(linhas.join('\n'), 'Resumo copiado! Cole no WhatsApp.');
+            const selecionados = dadosApp.itens.filter(i => idsSelecionados.has(i.id));
+            linhas.push(`📲 Abrir no Price Tag e pôr na minha lista: ${codificarLista('', selecionados)}`);
+            compartilharTexto(linhas.join('\n'), 'Resumo copiado! Cole no WhatsApp.');
             encerrarModoSelecao();
         }
 
@@ -5055,7 +5059,8 @@
             }
             linhas.push('', `💰 *Previsão Total:* ${formatarMoeda(r.total)}`);
             if (r.total > 0) linhas.push(`📊 *Tudo no ${rotuloRankComparacao(rankComparacaoLista)}:* ${formatarMoeda(r.totalComp)}`);
-            copiarParaAreaTransferencia(linhas.join('\n'), 'Lista de compras copiada!');
+            linhas.push('', `📲 Abrir no Price Tag e pôr na minha lista: ${codificarLista(obterListaAtiva().nome, r.itensCompra)}`);
+            compartilharTexto(linhas.join('\n'), 'Lista de compras copiada!');
         }
 
         // ================= CALCULADORA DE CUSTO-BENEFÍCIO (ABA DEDICADA) =================
@@ -6786,7 +6791,7 @@
 
 
         // ================= CONFIGURAÇÕES =================
-        const APP_VERSAO = '26';
+        const APP_VERSAO = '27';
         // E-mail de contato: vem do arquivo contato.json do site ({"email": "..."}), assim as atualizações não apagam.
         let EMAIL_CONTATO = (() => { try { return localStorage.getItem('price_tag_contato') || ''; } catch (_) { return ''; } })();
         async function carregarContato() {
@@ -6925,8 +6930,7 @@
                     + linhaConfig('🏷️', 'Minhas categorias', 'Criar, renomear e apagar', "irConfig('categorias')")
                     + linhaConfig('👆', 'Rever as dicas', 'Mostra de novo as dicas de gestos', 'reverDicas()'))
                 + secaoConfig('Dados',
-                    linhaConfig('👨‍👩‍👧', 'Grupo familiar', 'Compartilhar preços com a família', 'abrirModalGrupo()')
-                    + linhaConfig('💾', 'Backup e Excel', 'Salvar, restaurar e exportar', 'abrirModalBackup()')
+                    linhaConfig('💾', 'Backup e Excel', 'Salvar, restaurar e exportar', 'abrirModalBackup()')
                     + linhaConfig('🗑️', '<span class="text-rose-600">Apagar todos os dados</span>', 'Itens, preços, listas e lojas deste celular', 'pedirApagarTudo()'))
                 + secaoConfig('Ajuda e contato',
                     linhaConfig('💡', 'Enviar sugestão', 'Ideias para melhorar o app', "enviarEmailContato('sugestao')")
@@ -7126,7 +7130,7 @@
             <p><b>Seus dados ficam no seu celular.</b> Os itens, preços, lojas e listas que você cadastra são guardados só na memória deste aparelho. O Price Tag não tem servidor, não cria conta e não envia esses dados para ninguém.</p>
             <p><b>Não coletamos dados pessoais.</b> O app não pede nome, documentos, e-mail, telefone ou localização, e não usa ferramentas de rastreamento ou de publicidade.</p>
             <p><b>Câmera.</b> A câmera é usada apenas quando você escolhe ler uma nota fiscal. A leitura acontece no próprio celular e a foto não é guardada nem enviada.</p>
-            <p><b>Compartilhamento.</b> Os dados só saem do celular quando você decide: ao enviar uma lista pelo WhatsApp, exportar um backup ou planilha, ou usar o grupo familiar.</p>
+            <p><b>Compartilhamento.</b> Os dados só saem do celular quando você decide: ao enviar uma lista ou um link de lista pelo WhatsApp, ou exportar um backup ou planilha. O link de lista leva só os nomes e as quantidades dos itens.</p>
             <p><b>Contato.</b> Se você nos escrever, usamos seu e-mail apenas para responder.</p>
             <p><b>Apagar seus dados.</b> Em Configurações › Apagar todos os dados, ou desinstalando o app.</p>
             ${EMAIL_CONTATO ? `<p>Dúvidas: ${escaparHtml(EMAIL_CONTATO)}</p>` : ''}
@@ -7568,6 +7572,86 @@
         function instalarVoz() {
             const b = document.getElementById('btnVozBusca');
             if (b) b.classList.toggle('hidden', !vozDisponivel());
+        }
+
+        // ================= LINK DE LISTA (compartilhar sem servidor) =================
+        // O link leva a lista dentro dele: .../PriceTag/#lista=<dados>. Quem abre escolhe se adiciona.
+        function codificarLista(nome, itens) {
+            const dados = { v: 1, n: nome || '', i: itens.map(it => [it.nome, it.icone || '🛒', Number(it.qtdCompra) || 1, normalizarQtdNumero(it.quantidade), limparUnidade(it.unidade), (obterCategoriasDoItem(it)[0] || '')]) };
+            const json = JSON.stringify(dados);
+            const b64 = btoa(unescape(encodeURIComponent(json))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+            return `${LINK_APP}#lista=${b64}`;
+        }
+
+        function decodificarLista(codigo) {
+            try {
+                let b = String(codigo).replace(/-/g, '+').replace(/_/g, '/');
+                while (b.length % 4) b += '=';
+                const d = JSON.parse(decodeURIComponent(escape(atob(b))));
+                if (!d || !Array.isArray(d.i) || !d.i.length) return null;
+                return {
+                    nome: String(d.n || '').slice(0, 60),
+                    itens: d.i.slice(0, 200).map(x => ({
+                        nome: String(x[0] || '').trim().slice(0, 80), icone: String(x[1] || '🛒').slice(0, 8),
+                        qtdCompra: Math.max(1, Math.min(999, Number(x[2]) || 1)),
+                        quantidade: normalizarQtdNumero(x[3] || 1), unidade: limparUnidade(x[4] || 'un'), categoria: String(x[5] || '').slice(0, 40)
+                    })).filter(x => x.nome)
+                };
+            } catch (_) { return null; }
+        }
+
+        let listaRecebida = null;
+
+        function verificarLinkDeLista() {
+            const h = location.hash || '';
+            if (!h.startsWith('#lista=')) return;
+            const lista = decodificarLista(h.slice(7));
+            try { history.replaceState(history.state, '', location.pathname + location.search); } catch (_) {}
+            if (!lista || !lista.itens.length) { mostrarToast('Não consegui abrir essa lista. Peça para enviarem de novo.'); return; }
+            listaRecebida = lista;
+            const nomes = lista.itens.slice(0, 6).map(x => `${x.icone} ${x.nome}`).join(', ') + (lista.itens.length > 6 ? ` e mais ${lista.itens.length - 6}` : '');
+            abrirModalConfirmacao(
+                `Adicionar ${lista.itens.length} ${lista.itens.length === 1 ? 'item' : 'itens'} à sua lista?`,
+                `${lista.nome ? `Lista "${lista.nome}". ` : ''}${nomes}. Eles entram na lista "${obterListaAtiva().nome}". Itens que você já tem não são duplicados.`,
+                importarListaRecebida, 'Sim, adicionar');
+        }
+
+        function importarListaRecebida() {
+            const lista = listaRecebida;
+            listaRecebida = null;
+            if (!lista) return;
+            let novos = 0;
+            lista.itens.forEach(x => {
+                let item = encontrarItemNaHomePorNome(x.nome);
+                if (!item) {
+                    const idx = CATALOGO_PREDEFINIDO.findIndex(c => normalizarTextoBusca(c.nome) === normalizarTextoBusca(x.nome));
+                    if (idx >= 0) item = obterOuCriarItemDoCatalogo(idx);
+                }
+                if (!item) {
+                    const cat = x.categoria || 'Supermercado';
+                    item = { id: String(Date.now() + Math.floor(Math.random() * 1000000)), nome: x.nome, categoria: cat, categorias: [cat], unidade: x.unidade, quantidade: x.quantidade, icone: x.icone, precos: {}, historico: [], listasIds: [], qtdCompra: 1, criadoEm: Date.now(), somenteLista: true };
+                    dadosApp.itens.unshift(item);
+                    if (!obterCategoriasAtivas().includes(cat) && !CATEGORIAS_DISPONIVEIS.includes(cat)) dadosApp.categoriasPersonalizadas = [...(dadosApp.categoriasPersonalizadas || []), cat];
+                    novos++;
+                }
+                setItemNaLista(item, true);
+                item.qtdCompra = x.qtdCompra;
+            });
+            salvarDadosLocais();
+            atualizarDropdownsFiltro();
+            atualizarBadgeCompras();
+            renderizarProdutos();
+            selecionarAba('compras');
+            renderizarAbaListaCompras();
+            mostrarToast(`🛒 ${lista.itens.length} ${lista.itens.length === 1 ? 'item adicionado' : 'itens adicionados'} à lista!${novos ? ` (${novos} ${novos === 1 ? 'novo' : 'novos'})` : ''}`);
+        }
+
+        // Abre o "compartilhar" do celular (WhatsApp etc.); se não houver, copia o texto
+        async function compartilharTexto(texto, msgCopia) {
+            if (navigator.share) {
+                try { await navigator.share({ text: texto }); return; } catch (e) { if (e && e.name === 'AbortError') return; }
+            }
+            copiarParaAreaTransferencia(texto, msgCopia);
         }
 
         // ================= PRICE TAG PRO =================
