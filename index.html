@@ -3570,6 +3570,16 @@
         // Função centralizada com a regra: mesma quantidade atualiza preço + histórico; quantidade diferente cria novo item no ranking
         function registrarPrecoNoItem(item, local, preco, qtd, unidade, marca, promocao) {
             item.somenteLista = false;
+            // 1º preço de um item contado por unidade (ref = 1 un / 1 cáps) vindo em pacote (ex.: rolo com 100 sacos):
+            // a referência passa a ser o pacote; o preço de cada unidade aparece embaixo.
+            if (!Object.keys(item.precos || {}).length && referenciaEhUnitaria(item)) {
+                const bItem = converterParaBase(item.quantidade, item.unidade);
+                const bNovo = converterParaBase(qtd, unidade);
+                if ((bItem.familia === 'unidade' || bItem.familia === 'caps') && bNovo.familia === bItem.familia && bNovo.valorBase > 1) {
+                    item.quantidade = normalizarQtdNumero(qtd);
+                    item.unidade = limparUnidade(unidade);
+                }
+            }
             const chaveExistente = Object.keys(item.precos).find(k => {
                 const p = item.precos[k];
                 return p.local.toLowerCase() === local.toLowerCase() &&
@@ -4854,6 +4864,12 @@
             return rank === 'max' ? 'mais caro' : `${rank}º colocado`;
         }
 
+        // Preço de "entry" para a MESMA quantidade da embalagem de "base" (compara embalagens diferentes de forma justa)
+        function precoEquivalente(entry, base) {
+            if (!entry || !base || !(base.precoRef > 0)) return entry ? entry.preco : 0;
+            return entry.precoRef * (base.preco / base.precoRef);
+        }
+
         function obterEntradaPorRank(ranking, rank) {
             if (!ranking.length) return null;
             if (rank === 'max') return ranking[ranking.length - 1];
@@ -4870,7 +4886,7 @@
                 if (!ranking.length) { semPreco++; return; }
                 const alt = obterEntradaPorRank(ranking, rankComparacaoLista);
                 total += ranking[0].preco * qtd;
-                totalComp += alt.preco * qtd;
+                totalComp += precoEquivalente(alt, ranking[0]) * qtd;
                 if (rankComparacaoLista !== 'max' && ranking.length < Number(rankComparacaoLista)) semAlternativa++;
             });
             return { itensCompra, total, totalComp, unidades, semPreco, semAlternativa };
@@ -5813,7 +5829,8 @@
                 ranking.forEach(e => {
                     if (!precoNaLoja[e.local]) precoNaLoja[e.local] = {};
                     const atual = precoNaLoja[e.local][item.id];
-                    if (atual === undefined || e.preco < atual) precoNaLoja[e.local][item.id] = e.preco;
+                    const eq = precoEquivalente(e, melhor);
+                    if (atual === undefined || eq < atual) precoNaLoja[e.local][item.id] = eq;
                 });
             });
             // Melhor loja única: cobre mais itens; empate → menor total
@@ -6769,7 +6786,7 @@
 
 
         // ================= CONFIGURAÇÕES =================
-        const APP_VERSAO = '24';
+        const APP_VERSAO = '26';
         // E-mail de contato: vem do arquivo contato.json do site ({"email": "..."}), assim as atualizações não apagam.
         let EMAIL_CONTATO = (() => { try { return localStorage.getItem('price_tag_contato') || ''; } catch (_) { return ''; } })();
         async function carregarContato() {
