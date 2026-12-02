@@ -179,6 +179,9 @@
         /* Animação suave */
         @keyframes pulsoVoz { 0%,100% { box-shadow: 0 0 0 0 rgba(132,204,22,.45); } 50% { box-shadow: 0 0 0 18px rgba(132,204,22,0); } }
         .anim-pulso-voz { animation: pulsoVoz 1.4s ease-in-out infinite; }
+        .moldura-scanner { position: relative; width: min(80vw, 340px); height: 160px; border: 3px solid #A3E635; border-radius: 22px; box-shadow: 0 0 0 9999px rgba(0,0,0,.45); overflow: hidden; }
+        .laser-scanner { position: absolute; left: 8%; right: 8%; height: 2px; background: #A3E635; box-shadow: 0 0 10px #A3E635; animation: laserScanner 1.8s ease-in-out infinite; }
+        @keyframes laserScanner { 0%, 100% { top: 18%; } 50% { top: 80%; } }
         @keyframes fadeUp {
             from { opacity: 0; transform: translateY(8px); }
             to { opacity: 1; transform: translateY(0); }
@@ -670,6 +673,44 @@
         </div>
     </div>
 
+
+    <!-- ==================== LEITOR DE CÓDIGO DE BARRAS ==================== -->
+    <div id="modalScanner" class="hidden fixed inset-0 z-[56] flex flex-col" style="background:#000">
+        <div class="relative flex-1 overflow-hidden">
+            <video id="videoScanner" playsinline muted autoplay class="absolute inset-0 w-full h-full object-cover"></video>
+            <div class="absolute inset-0 pointer-events-none flex items-center justify-center">
+                <div class="moldura-scanner"><span class="laser-scanner"></span></div>
+            </div>
+            <div class="absolute top-0 inset-x-0 px-3 pt-[max(0.75rem,env(safe-area-inset-top))] flex items-center justify-between gap-2">
+                <button type="button" onclick="fecharScanner()" aria-label="Fechar" class="w-11 h-11 rounded-2xl flex items-center justify-center text-lg font-black" style="background:rgba(0,0,0,.55);color:#fff">✕</button>
+                <p class="text-[13px] font-black text-center flex-1" style="color:#fff;text-shadow:0 1px 4px rgba(0,0,0,.7)">Aponte para o código de barras</p>
+                <button type="button" id="btnLanternaScanner" onclick="alternarLanternaScanner()" aria-label="Lanterna" class="hidden w-11 h-11 rounded-2xl flex items-center justify-center" style="background:rgba(0,0,0,.55);color:#fff">
+                    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2h8l-1 6H9L8 2z"/><path d="M9 8h6v4l-1.5 2v8h-3v-8L9 12V8z"/></svg>
+                </button>
+                <span id="espacoLanternaScanner" class="w-11"></span>
+            </div>
+            <p id="statusScanner" class="absolute inset-x-0 bottom-4 px-6 text-center text-[12.5px] font-bold" style="color:#fff;text-shadow:0 1px 4px rgba(0,0,0,.8)"></p>
+        </div>
+        <div class="px-4 pt-3 pb-[max(0.9rem,env(safe-area-inset-bottom))]" style="background:#141A12">
+            <p class="text-[10px] font-black uppercase mb-1.5" style="color:#A3E635">Ou digite os números do código</p>
+            <div class="flex items-center gap-2">
+                <input type="text" id="inputCodigoManual" inputmode="numeric" autocomplete="off" maxlength="14" onkeydown="if(event.key==='Enter') usarCodigoDigitado()" class="flex-1 min-w-0 h-11 rounded-2xl px-3.5 text-base font-black tracking-wider focus:outline-none" style="background:#fff;color:#141A12;border:0">
+                <button type="button" onclick="usarCodigoDigitado()" class="h-11 px-4 rounded-2xl text-sm font-black" style="background:#A3E635;color:#141A12">OK</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="modalResultadoScan" class="hidden fixed inset-0 z-[55] bg-black/55 backdrop-blur-[2px] flex items-end sm:items-center justify-center" onclick="fecharResultadoScan()">
+        <div class="bg-white w-full max-w-xl max-h-[90vh] overflow-y-auto rounded-t-3xl sm:rounded-3xl shadow-2xl px-4 pt-2.5 pb-[max(1.1rem,env(safe-area-inset-bottom))] anim-fade-up" onclick="event.stopPropagation()">
+            <div class="flex items-center justify-between mb-1">
+                <button type="button" onclick="fecharResultadoScan(); abrirScanner()" aria-label="Ler outro código" class="h-9 px-2.5 rounded-xl bg-stone-100 text-stone-700 text-[11px] font-black flex items-center gap-1"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/><path d="M7 8v8M10.5 8v8M14 8v8M17 8v8"/></svg> Outro</button>
+                <div class="w-10 h-1 rounded-full bg-stone-300"></div>
+                <button type="button" onclick="fecharResultadoScan()" class="w-9 h-9 rounded-xl bg-stone-100 text-stone-600 font-black">✕</button>
+            </div>
+            <div id="corpoResultadoScan"></div>
+        </div>
+    </div>
+
     <!-- ==================== BOTÃO ＋ (CADASTRAR) ==================== -->
     <button type="button" id="fabCadastrar" onclick="abrirSheetCadastrar()" aria-label="Cadastrar item" class="fab-cadastrar hidden fixed right-4 z-30 w-[60px] h-[60px] rounded-[20px] bg-[#556B2F] text-white text-[34px] font-black leading-none flex items-center justify-center active:scale-90 transition">＋</button>
 
@@ -704,11 +745,14 @@
             <div id="rodapeBuscaPrincipal" class="hidden flex items-center gap-2 w-full">
                 <div class="relative flex-1 min-w-0">
                     <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-stone-400 text-xs pointer-events-none"></i>
-                    <input type="text" id="inputBusca" oninput="filtrarItens()" data-i18n-ph="busca.principal" placeholder="Buscar item, marca ou loja..." class="w-full h-11 bg-stone-50 border border-stone-200 rounded-2xl pl-9 pr-[4.6rem] text-sm font-medium text-stone-800 placeholder:text-stone-400 focus:outline-none focus:border-[#556B2F] transition">
-                    <button type="button" id="btnVozBusca" onclick="abrirVoz()" aria-label="Falar" title="Falar o preço ou buscar por voz" class="hidden absolute right-1 top-1/2 -translate-y-1/2 w-9 h-9 rounded-xl bg-[#141A12] text-[#A3E635] flex items-center justify-center active:scale-90"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v4"/></svg></button>
-                    <button type="button" id="btnLimparBusca" onclick="limparBusca()" class="hidden absolute right-11 top-1/2 -translate-y-1/2 w-5 h-5 rounded-full bg-stone-200 text-stone-600 text-[10px] flex items-center justify-center">
+                    <input type="text" id="inputBusca" oninput="filtrarItens()" data-i18n-ph="busca.principal" placeholder="Buscar item, marca ou loja..." class="w-full h-11 bg-stone-50 border border-stone-200 rounded-2xl pl-9 pr-[6.6rem] text-sm font-medium text-stone-800 placeholder:text-stone-400 focus:outline-none focus:border-[#556B2F] transition">
+                    <div class="absolute right-1 top-1/2 -translate-y-1/2 flex items-center gap-1">
+                        <button type="button" id="btnLimparBusca" onclick="limparBusca()" class="hidden w-5 mr-0.5 h-5 rounded-full bg-stone-200 text-stone-600 text-[10px] flex items-center justify-center">
                         <i class="fa-solid fa-xmark"></i>
                     </button>
+                        <button type="button" id="btnVozBusca" onclick="abrirVoz()" aria-label="Falar" title="Falar o preço ou buscar por voz" class="hidden w-9 h-9 rounded-xl bg-[#141A12] text-[#A3E635] flex items-center justify-center active:scale-90"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v4"/></svg></button>
+                        <button type="button" id="btnScanBusca" onclick="abrirScanner()" aria-label="Ler código de barras" title="Ler o código de barras do produto" class="w-9 h-9 rounded-xl bg-[#A3E635] text-[#141A12] flex items-center justify-center active:scale-90"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" aria-hidden="true"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/><path d="M7 8v8M10.5 8v8M14 8v8M17 8v8"/></svg></button>
+                    </div>
                 </div>
                 <div class="ocultar-modo-facil flex items-center bg-stone-50 border border-stone-200 rounded-2xl p-1 gap-1 shrink-0">
                     <button type="button" id="btnLayout-lista-detalhada" onclick="definirLayout('lista-detalhada')" title="Lista Detalhada" class="w-8 h-8 rounded-xl flex items-center justify-center text-xs transition text-stone-500 hover:bg-stone-100">
@@ -1210,6 +1254,7 @@
                     <p class="flex items-start gap-2 text-[13px] font-bold text-stone-700"><span>📈</span><span data-i18n="pro.b3">Gráficos e alertas quando o preço sobe ou cai</span></p>
                     <p class="flex items-start gap-2 text-[13px] font-bold text-stone-700"><span>🛒</span><span data-i18n="pro.b4">Listas de compras ilimitadas</span></p>
                     <p class="flex items-start gap-2 text-[13px] font-bold text-stone-700"><span>🧾</span><span data-i18n="pro.b5">Leitura de nota fiscal (QR Code e foto)</span></p>
+                    <p class="flex items-start gap-2 text-[13px] font-bold text-stone-700"><span>📷</span><span data-i18n="pro.b8">Leitor de código de barras: compare o preço da gôndola na hora</span></p>
                     <p class="flex items-start gap-2 text-[13px] font-bold text-stone-700"><span>💾</span><span data-i18n="pro.b6">Backup e exportação para Excel</span></p>
                     <p class="flex items-start gap-2 text-[13px] font-bold text-stone-700"><span>🌙</span><span data-i18n="pro.b7">Modo noturno</span></p>
                 </div>
@@ -1985,7 +2030,7 @@
                 'pro.titulo': 'Economize mais em cada compra', 'pro.desbloqueie': 'Desbloqueie todos os recursos.',
                 'pro.b1': 'Onde comprar: todos os itens agrupados pela loja mais barata', 'pro.b2': 'Roteiro de compras e economia dividindo a compra',
                 'pro.b3': 'Gráficos e alertas quando o preço sobe ou cai', 'pro.b4': 'Listas de compras ilimitadas',
-                'pro.b5': 'Leitura de nota fiscal (QR Code e foto)', 'pro.b6': 'Backup e exportação para Excel', 'pro.b7': 'Modo noturno',
+                'pro.b5': 'Leitura de nota fiscal (QR Code e foto)', 'pro.b6': 'Backup e exportação para Excel', 'pro.b7': 'Modo noturno', 'pro.b8': 'Leitor de código de barras: compare o preço da gôndola na hora',
                 'pro.anual': 'Anual', 'pro.mensal': 'Mensal', 'pro.vantajoso': 'MAIS VANTAJOSO', 'pro.anualInfo': 'sai por {v} por mês',
                 'pro.restaurar': 'Já comprei: restaurar compra', 'pro.bemvindo': '⭐ Bem-vindo ao Price Tag Pro! Todos os recursos liberados.',
                 'pro.ativo': '✅ Seu Pro está ativo. Obrigado!', 'pro.teste': 'Você está no teste grátis: faltam {n} dias.',
@@ -2006,7 +2051,7 @@
                 'pro.titulo': 'Ahorra más en cada compra', 'pro.desbloqueie': 'Desbloquea todas las funciones.',
                 'pro.b1': 'Dónde comprar: todos los productos agrupados por la tienda más barata', 'pro.b2': 'Ruta de compras y ahorro al dividir la compra',
                 'pro.b3': 'Gráficos y alertas cuando el precio sube o baja', 'pro.b4': 'Listas de compras ilimitadas',
-                'pro.b5': 'Lectura de tickets (foto)', 'pro.b6': 'Copia de seguridad y exportación a Excel', 'pro.b7': 'Modo oscuro',
+                'pro.b5': 'Lectura de tickets (foto)', 'pro.b6': 'Copia de seguridad y exportación a Excel', 'pro.b7': 'Modo oscuro', 'pro.b8': 'Lector de código de barras: compara el precio en la tienda al instante',
                 'pro.anual': 'Anual', 'pro.mensal': 'Mensual', 'pro.vantajoso': 'MÁS CONVENIENTE', 'pro.anualInfo': 'sale a {v} por mes',
                 'pro.restaurar': 'Ya compré: restaurar compra', 'pro.bemvindo': '⭐ ¡Bienvenido a Price Tag Pro! Todas las funciones desbloqueadas.',
                 'pro.ativo': '✅ Tu Pro está activo. ¡Gracias!', 'pro.teste': 'Estás en la prueba gratis: quedan {n} días.',
@@ -2027,7 +2072,7 @@
                 'pro.titulo': 'Save more on every purchase', 'pro.desbloqueie': 'Unlock every feature.',
                 'pro.b1': 'Where to buy: all items grouped by the cheapest store', 'pro.b2': 'Shopping route and savings by splitting your trip',
                 'pro.b3': 'Charts and alerts when prices go up or down', 'pro.b4': 'Unlimited shopping lists',
-                'pro.b5': 'Receipt reading (photo)', 'pro.b6': 'Backup and Excel export', 'pro.b7': 'Dark mode',
+                'pro.b5': 'Receipt reading (photo)', 'pro.b6': 'Backup and Excel export', 'pro.b7': 'Dark mode', 'pro.b8': 'Barcode scanner: compare shelf prices on the spot',
                 'pro.anual': 'Yearly', 'pro.mensal': 'Monthly', 'pro.vantajoso': 'BEST VALUE', 'pro.anualInfo': 'just {v} a month',
                 'pro.restaurar': 'Already bought: restore purchase', 'pro.bemvindo': '⭐ Welcome to Price Tag Pro! Every feature unlocked.',
                 'pro.ativo': '✅ Your Pro is active. Thank you!', 'pro.teste': 'You are on the free trial: {n} days left.',
@@ -5656,9 +5701,12 @@
                     <div class="bg-amber-50 border-2 border-amber-300 rounded-2xl px-3 py-2.5 flex items-center justify-between gap-2">
                         <div class="min-w-0">
                             <p class="text-xs font-black text-amber-900 truncate">📍 Estou em: ${escaparHtml(loja)}</p>
-                            <p class="text-[10px] font-bold text-amber-800/80">⬅️ Deslize: + Preço daqui • ➡️ Deslize: Comprado</p>
+                            <p class="text-[10px] font-bold text-amber-800/80">⬅️ + Preço daqui • ➡️ Comprado • 📷 Leia o código para comparar</p>
                         </div>
-                        <button type="button" onclick="definirLojaAtual('')" class="shrink-0 px-3 py-1.5 rounded-xl bg-white border border-amber-300 text-[11px] font-black text-amber-900">Sair</button>
+                        <div class="flex items-center gap-1.5 shrink-0">
+                            <button type="button" onclick="abrirScanner()" aria-label="Ler código de barras" class="h-8 px-2.5 rounded-xl bg-[#141A12] text-[#A3E635] text-[11px] font-black flex items-center gap-1">${svgCodigoBarras(15)} Ler</button>
+                            <button type="button" onclick="definirLojaAtual('')" class="px-3 py-1.5 rounded-xl bg-white border border-amber-300 text-[11px] font-black text-amber-900">Sair</button>
+                        </div>
                     </div>`;
             }
             const chips = obterLojasPorRecorrencia().slice(0, 6).map(l =>
@@ -6077,6 +6125,8 @@
         function extrairItensFormatoSefaz(texto) {
             if (!/\(\s*C[óo]d(?:igo)?\.?\s*:?/i.test(texto)) return [];
             const blocos = texto.split(/\(\s*C[óo]d(?:igo)?\.?\s*:?\s*[\w\s-]*\)/i);
+            // O "Código" da nota às vezes é o código de barras (EAN) e às vezes é um código interno da loja: só guarda se for EAN válido
+            const codigos = [...texto.matchAll(/\(\s*C[óo]d(?:igo)?\.?\s*:?\s*([\w\s-]*)\)/gi)].map(m => m[1]);
             const itens = [];
             for (let k = 0; k < blocos.length - 1; k++) {
                 const antes = blocos[k];
@@ -6094,7 +6144,9 @@
                 if (med) { qtdDet = normalizarQtdNumero(med[1]); uniDet = limparUnidade(med[2]); }
                 else if (/UN\.?\s*:?\s*KG\b/i.test(depois)) { qtdDet = 1; uniDet = 'kg'; }
                 const nomeFmt = nome === nome.toUpperCase() ? nome.toLowerCase().replace(/(^|\s)\S/g, l => l.toUpperCase()) : nome;
-                itens.push({ incluir: true, duvidoso: false, nome: nomeFmt, preco: Math.round(preco * 100) / 100, qtd: qtdDet, unidade: uniDet });
+                const codNota = normalizarEan(codigos[k]);
+                const ean = (eanValido(codNota) && !ehCodigoDeBalanca(codNota)) ? codNota : '';
+                itens.push({ incluir: true, duvidoso: false, nome: nomeFmt, preco: Math.round(preco * 100) / 100, qtd: qtdDet, unidade: uniDet, ean });
             }
             return itens;
         }
@@ -6458,6 +6510,8 @@
         // Fecha o que estiver aberto por cima, ou volta para a aba anterior. Retorna false se não havia nada.
         function voltarDentroDoApp() {
             const ordem = [
+                ['modalScanner', () => fecharScanner()],
+                ['modalResultadoScan', () => fecharResultadoScan()],
                 ['modalPro', () => fecharTelaPro()],
                 ['modalConfirmacao', () => fecharModalConfirmacao()],
                 ['modalCorteNota', () => fecharCorteNota()],
@@ -6513,7 +6567,7 @@
 
             // Janelas que, ao abrir, viram um passo do "voltar"
             const ids = ['modalPro', 'modalConfirmacao', 'modalCorteNota', 'modalCategorizarMassa', 'modalSalvarCalc', 'modalPerfilLoja',
-                'modalListaLojas', 'modalFinalizarCompra', 'modalPrecoRapido', 'modalCadastrar', 'modalDetalhesItem', 'modalGrupo', 'modalBackup', 'modalInstalar', 'modalConfig', 'modalEconomia', 'modalVoz'];
+                'modalListaLojas', 'modalFinalizarCompra', 'modalPrecoRapido', 'modalCadastrar', 'modalDetalhesItem', 'modalGrupo', 'modalBackup', 'modalInstalar', 'modalConfig', 'modalEconomia', 'modalVoz', 'modalScanner', 'modalResultadoScan'];
             const obs = new MutationObserver(muts => {
                 muts.forEach(m => {
                     const el = m.target;
@@ -7574,6 +7628,556 @@
             if (b) b.classList.toggle('hidden', !vozDisponivel());
         }
 
+
+        // ================= CÓDIGO DE BARRAS (EAN) =================
+        // O código não traz preço: ele só identifica o produto. Cada item guarda os códigos ligados a ele
+        // (item.eans = [{ codigo, marca, quantidade, unidade }]) e a busca de preço usa o histórico do próprio usuário.
+        let scannerStream = null;
+        let scannerLeitorZx = null;
+        let scannerAtivo = false;
+        let scannerLanternaLigada = false;
+        let detectorEanNativo = null;
+        let scanAtual = null;
+        let lojaUltimoScan = '';
+
+        function svgCodigoBarras(t) {
+            return `<svg viewBox="0 0 24 24" width="${t}" height="${t}" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/><path d="M7 8v8M10.5 8v8M14 8v8M17 8v8"/></svg>`;
+        }
+
+        function normalizarEan(v) {
+            let d = String(v || '').replace(/\D/g, '');
+            if (d.length === 14 && d[0] === '0') d = d.slice(1);
+            if (d.length === 12) d = '0' + d; // UPC-A vira EAN-13
+            return d;
+        }
+
+        function eanValido(v) {
+            const d = normalizarEan(v);
+            if (![8, 13, 14].includes(d.length) || /^0+$/.test(d)) return false;
+            const n = d.split('').map(Number);
+            const dv = n.pop();
+            let soma = 0;
+            n.reverse().forEach((x, i) => { soma += x * (i % 2 === 0 ? 3 : 1); });
+            return (10 - (soma % 10)) % 10 === dv;
+        }
+
+        // Etiqueta impressa pela balança da loja (começa com 2): muda a cada pacote, não dá para guardar
+        function ehCodigoDeBalanca(codigo) {
+            const d = normalizarEan(codigo);
+            return d.length === 13 && d[0] === '2';
+        }
+
+        function acharVinculoEan(codigo) {
+            const c = normalizarEan(codigo);
+            if (!c) return null;
+            for (const item of dadosApp.itens) {
+                const v = (item.eans || []).find(e => e.codigo === c);
+                if (v) return { item, vinculo: v };
+            }
+            return null;
+        }
+
+        function vincularEan(item, codigo, dados) {
+            const c = normalizarEan(codigo);
+            if (!item || !eanValido(c) || ehCodigoDeBalanca(c)) return;
+            dadosApp.itens.forEach(i => { if (i.eans) i.eans = i.eans.filter(e => e.codigo !== c); });
+            item.eans = item.eans || [];
+            item.eans.push({
+                codigo: c,
+                marca: (dados && dados.marca) || '',
+                quantidade: normalizarQtdNumero((dados && dados.quantidade) || item.quantidade),
+                unidade: limparUnidade((dados && dados.unidade) || item.unidade)
+            });
+        }
+
+        function desvincularEan(codigo) {
+            const c = normalizarEan(codigo);
+            dadosApp.itens.forEach(i => { if (i.eans) i.eans = i.eans.filter(e => e.codigo !== c); });
+            salvarDadosLocais();
+        }
+
+        // ---------- Câmera ----------
+        function statusScanner(txt) {
+            const el = document.getElementById('statusScanner');
+            if (el) el.innerText = txt || '';
+        }
+
+        async function abrirScanner() {
+            if (!exigirPro('Leitor de código de barras')) return;
+            const modal = document.getElementById('modalScanner');
+            document.getElementById('inputCodigoManual').value = '';
+            document.getElementById('btnLanternaScanner').classList.add('hidden');
+            document.getElementById('espacoLanternaScanner').classList.remove('hidden');
+            scannerLanternaLigada = false;
+            modal.classList.remove('hidden');
+            if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+
+            if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+                statusScanner('Este navegador não deixa usar a câmera aqui. Digite os números do código abaixo.');
+                return;
+            }
+            statusScanner('Abrindo a câmera…');
+            let stream;
+            try {
+                stream = await navigator.mediaDevices.getUserMedia({
+                    video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 } },
+                    audio: false
+                });
+            } catch (e) {
+                const negado = e && (e.name === 'NotAllowedError' || e.name === 'SecurityError');
+                statusScanner(negado
+                    ? 'A câmera foi bloqueada. Libere o acesso à câmera para este site nas configurações do navegador, ou digite os números abaixo.'
+                    : 'Não consegui abrir a câmera. Digite os números do código abaixo.');
+                return;
+            }
+            if (modal.classList.contains('hidden')) { stream.getTracks().forEach(t => t.stop()); return; }
+            scannerStream = stream;
+            const video = document.getElementById('videoScanner');
+            video.srcObject = stream;
+            try { await video.play(); } catch (_) {}
+            configurarLanternaScanner();
+            scannerAtivo = true;
+
+            if (await prepararDetectorNativo()) { statusScanner('Centralize o código na moldura'); lerComDetectorNativo(); }
+            else lerComZxing();
+        }
+
+        async function prepararDetectorNativo() {
+            if (detectorEanNativo) return true;
+            if (!('BarcodeDetector' in window)) return false;
+            try {
+                const suportados = await BarcodeDetector.getSupportedFormats();
+                const formatos = ['ean_13', 'ean_8', 'upc_a', 'upc_e'].filter(f => suportados.includes(f));
+                if (!formatos.length) return false;
+                detectorEanNativo = new BarcodeDetector({ formats: formatos });
+                return true;
+            } catch (_) { return false; }
+        }
+
+        function lerComDetectorNativo() {
+            const video = document.getElementById('videoScanner');
+            const passo = async () => {
+                if (!scannerAtivo) return;
+                try {
+                    if (video.readyState >= 2) {
+                        const r = await detectorEanNativo.detect(video);
+                        const cod = (r || []).map(x => x.rawValue).find(eanValido);
+                        if (cod && scannerAtivo) { aoLerCodigo(cod); return; }
+                    }
+                } catch (_) { /* quadro ruim: tenta o próximo */ }
+                setTimeout(passo, 120);
+            };
+            passo();
+        }
+
+        // iPhone e navegadores sem leitor nativo: usa a biblioteca ZXing (baixa uma vez e fica guardada)
+        async function lerComZxing() {
+            statusScanner('Preparando o leitor…');
+            if (typeof ZXing === 'undefined') {
+                for (const url of ['https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js', 'https://unpkg.com/@zxing/library@0.21.3/umd/index.min.js']) {
+                    try { await carregarScriptExterno(url); if (typeof ZXing !== 'undefined') break; } catch (_) {}
+                }
+            }
+            if (!scannerAtivo) return;
+            if (typeof ZXing === 'undefined') {
+                statusScanner('Preciso de internet na primeira vez para carregar o leitor. Por enquanto, digite os números abaixo.');
+                return;
+            }
+            const dicas = new Map();
+            dicas.set(ZXing.DecodeHintType.POSSIBLE_FORMATS, [ZXing.BarcodeFormat.EAN_13, ZXing.BarcodeFormat.EAN_8, ZXing.BarcodeFormat.UPC_A, ZXing.BarcodeFormat.UPC_E]);
+            dicas.set(ZXing.DecodeHintType.TRY_HARDER, true);
+            scannerLeitorZx = new ZXing.MultiFormatReader();
+            scannerLeitorZx.setHints(dicas);
+            statusScanner('Centralize o código na moldura');
+            // Copia um quadro do vídeo para um canvas e tenta ler; repete até achar (ou fechar)
+            const video = document.getElementById('videoScanner');
+            const canvas = document.createElement('canvas');
+            const ctx = canvas.getContext('2d', { willReadFrequently: true });
+            const passo = () => {
+                if (!scannerAtivo || !scannerLeitorZx) return;
+                if (video.readyState >= 2 && video.videoWidth) {
+                    const escala = Math.min(1, 1000 / video.videoWidth);
+                    canvas.width = Math.round(video.videoWidth * escala);
+                    canvas.height = Math.round(video.videoHeight * escala);
+                    ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+                    try {
+                        const bitmap = new ZXing.BinaryBitmap(new ZXing.HybridBinarizer(new ZXing.HTMLCanvasElementLuminanceSource(canvas)));
+                        const cod = scannerLeitorZx.decodeWithState(bitmap).getText();
+                        if (eanValido(cod)) { aoLerCodigo(cod); return; }
+                    } catch (_) { /* nada neste quadro */ }
+                }
+                setTimeout(passo, 150);
+            };
+            passo();
+        }
+
+        function configurarLanternaScanner() {
+            try {
+                const track = scannerStream && scannerStream.getVideoTracks()[0];
+                const cap = track && track.getCapabilities ? track.getCapabilities() : {};
+                if (cap && cap.torch) {
+                    document.getElementById('btnLanternaScanner').classList.remove('hidden');
+                    document.getElementById('espacoLanternaScanner').classList.add('hidden');
+                }
+            } catch (_) {}
+        }
+
+        async function alternarLanternaScanner() {
+            const track = scannerStream && scannerStream.getVideoTracks()[0];
+            if (!track) return;
+            scannerLanternaLigada = !scannerLanternaLigada;
+            try { await track.applyConstraints({ advanced: [{ torch: scannerLanternaLigada }] }); } catch (_) { scannerLanternaLigada = false; }
+            const b = document.getElementById('btnLanternaScanner');
+            if (b) { b.style.background = scannerLanternaLigada ? '#A3E635' : 'rgba(0,0,0,.55)'; b.style.color = scannerLanternaLigada ? '#141A12' : '#fff'; }
+        }
+
+        function pararCameraScanner() {
+            scannerAtivo = false;
+            scannerLeitorZx = null;
+            if (scannerStream) { try { scannerStream.getTracks().forEach(t => t.stop()); } catch (_) {} }
+            scannerStream = null;
+            const video = document.getElementById('videoScanner');
+            if (video) { try { video.pause(); } catch (_) {} video.srcObject = null; }
+        }
+
+        function fecharScanner() {
+            pararCameraScanner();
+            document.getElementById('modalScanner').classList.add('hidden');
+        }
+
+        function aoLerCodigo(codigo) {
+            if (!scannerAtivo) return;
+            scannerAtivo = false;
+            try { navigator.vibrate && navigator.vibrate(60); } catch (_) {}
+            fecharScanner();
+            mostrarResultadoScan(normalizarEan(codigo));
+        }
+
+        function usarCodigoDigitado() {
+            const v = document.getElementById('inputCodigoManual').value;
+            if (!eanValido(v)) { mostrarToast('Esse código não confere. Veja se digitou todos os números embaixo das barras.'); return; }
+            fecharScanner();
+            mostrarResultadoScan(normalizarEan(v));
+        }
+
+        // ---------- Resultado ----------
+        function mostrarResultadoScan(codigo) {
+            scanAtual = { codigo, busca: '', escolha: null };
+            document.getElementById('modalResultadoScan').classList.remove('hidden');
+            renderizarResultadoScan();
+        }
+
+        function fecharResultadoScan() {
+            document.getElementById('modalResultadoScan').classList.add('hidden');
+            scanAtual = null;
+            if (limparItensSomenteLista()) salvarDadosLocais();
+        }
+
+        function lojaPadraoScan() {
+            return dadosApp.lojaAtualCompra || lojaUltimoScan || '';
+        }
+
+        function renderizarResultadoScan() {
+            if (!scanAtual) return;
+            if (scanAtual.escolha) { renderizarConfirmacaoVinculoScan(); return; }
+            const achado = ehCodigoDeBalanca(scanAtual.codigo) ? null : acharVinculoEan(scanAtual.codigo);
+            if (achado) renderizarScanReconhecido(achado.item, achado.vinculo);
+            else renderizarEscolhaItemScan();
+        }
+
+        // Preço de uma entrada do ranking convertido para a embalagem lida (ex.: R$/kg da loja → pacote de 500 g)
+        function precoNaEmbalagemDoScan(entry, vinculo) {
+            return calcularPrecoNaReferencia(entry.preco, entry.quantidade, entry.unidade, vinculo.quantidade, vinculo.unidade);
+        }
+
+        function renderizarScanReconhecido(item, vinculo) {
+            const box = document.getElementById('corpoResultadoScan');
+            const ranking = obterRankingItem(item);
+            const emb = formatarMedida(vinculo.quantidade, vinculo.unidade);
+            const sub = [vinculo.marca, emb].filter(Boolean).map(escaparHtml).join(' • ');
+            const dataDe = (entry) => {
+                const regs = (item.historico || []).filter(h => (h.chave || gerarChaveEntrada(h.local, h.quantidade, h.unidade)) === entry.chave);
+                return regs.length ? regs[regs.length - 1].data : '';
+            };
+            const loja = lojaPadraoScan();
+            const linhasLojas = ranking.slice(0, 4).map((e, i) => {
+                const data = dataDe(e);
+                return `<div class="flex items-center justify-between gap-3 py-1.5 ${i ? 'border-t border-stone-100' : ''}">
+                        <div class="min-w-0">
+                            <p class="text-[13px] font-black text-stone-900 truncate">${i === 0 ? '🥇 ' : `${i + 1}º `}${escaparHtml(e.local)}</p>
+                            <p class="text-[10.5px] font-bold text-stone-400 truncate">${[e.marca && e.marca !== 'Nota fiscal' ? escaparHtml(e.marca) : '', data].filter(Boolean).join(' • ')}</p>
+                        </div>
+                        <p class="text-[14px] font-black ${i === 0 ? 'text-[#4D7C0F]' : 'text-stone-800'} shrink-0">${formatarMoeda(precoNaEmbalagemDoScan(e, vinculo))}</p>
+                    </div>`;
+            }).join('');
+            const chipsLojas = loja ? '' : obterLojasPorRecorrencia().slice(0, 5).map(l =>
+                `<button type="button" onclick="document.getElementById('scanLoja').value='${escaparAtributoJs(l)}'; atualizarComparacaoScan()" class="px-2.5 py-1 rounded-xl bg-stone-100 border border-stone-200 text-[11px] font-bold text-stone-700">${escaparHtml(l)}</button>`).join('');
+            const naLista = itemNaLista(item);
+
+            box.innerHTML = `
+                <div class="flex items-center gap-3 mt-1">
+                    <span class="text-4xl leading-none">${item.icone || '🛒'}</span>
+                    <div class="min-w-0 flex-1">
+                        <p class="text-lg font-black text-stone-900 leading-tight">${escaparHtml(item.nome)}</p>
+                        <p class="text-[11.5px] font-bold text-stone-500 truncate">${sub || 'embalagem padrão'}</p>
+                    </div>
+                </div>
+                <div class="mt-3 bg-white border border-stone-200 rounded-2xl px-3.5 py-2">
+                    <p class="text-[10px] font-black uppercase text-stone-500 mb-0.5">${ranking.length ? `Onde você já viu (${escaparHtml(emb)})` : 'Seus preços'}</p>
+                    ${ranking.length ? linhasLojas : '<p class="text-[12.5px] font-bold text-stone-500 py-1.5">Você ainda não registrou preço desse item. Registre o daqui e ele vira a referência.</p>'}
+                </div>
+                <div class="mt-3 grid gap-2" style="grid-template-columns:1fr 1.25fr">
+                    <div>
+                        <p class="text-[10px] font-black uppercase text-stone-500 mb-1">Preço aqui</p>
+                        <input type="text" id="scanPreco" inputmode="decimal" autocomplete="off" oninput="atualizarComparacaoScan()" onkeydown="if(event.key==='Enter') salvarPrecoScan()" placeholder="${simboloMoeda()}" class="w-full h-12 bg-white border-2 border-[#556B2F] rounded-2xl px-3 text-lg font-black text-stone-900 focus:outline-none">
+                    </div>
+                    <div>
+                        <p class="text-[10px] font-black uppercase text-stone-500 mb-1">Loja</p>
+                        <input type="text" id="scanLoja" autocomplete="off" value="${escaparHtml(loja)}" oninput="atualizarComparacaoScan()" class="w-full h-12 bg-white border border-stone-200 rounded-2xl px-3 text-sm font-bold text-stone-800 focus:outline-none">
+                    </div>
+                </div>
+                ${chipsLojas ? `<div class="flex flex-wrap gap-1.5 mt-2">${chipsLojas}</div>` : ''}
+                <div id="comparacaoScan" class="mt-2"></div>
+                <div class="grid gap-2 mt-3" style="grid-template-columns:1fr 2fr">
+                    <button type="button" onclick="verItemDoScan('${item.id}')" class="h-12 rounded-2xl bg-stone-100 text-stone-700 text-sm font-black">Ver item</button>
+                    <button type="button" onclick="salvarPrecoScan()" class="cor-primaria-bg bg-[#556B2F] text-white h-12 rounded-2xl text-sm font-black">Salvar preço</button>
+                </div>
+                <div class="flex items-center justify-between gap-2 mt-2.5">
+                    <button type="button" onclick="listaPeloScan('${item.id}')" class="text-[11.5px] font-black ${naLista ? 'text-[#4D7C0F]' : 'text-stone-600'} py-1">${naLista ? '✓ Está na lista' : '🛒 Pôr na lista'}</button>
+                    <button type="button" onclick="trocarItemDoScan()" class="text-[11.5px] font-black text-stone-400 py-1">Não é esse produto?</button>
+                </div>
+                <p class="text-[10px] font-bold text-stone-300 text-center mt-1 tracking-wider">${scanAtual.codigo}</p>`;
+            atualizarComparacaoScan();
+        }
+
+        function atualizarComparacaoScan() {
+            const box = document.getElementById('comparacaoScan');
+            if (!box || !scanAtual) return;
+            const achado = acharVinculoEan(scanAtual.codigo);
+            if (!achado) return;
+            const preco = numeroBr(document.getElementById('scanPreco').value);
+            const loja = (document.getElementById('scanLoja').value || '').trim();
+            if (!(preco > 0)) { box.innerHTML = ''; return; }
+            const outras = obterRankingItem(achado.item)
+                .filter(e => !loja || normalizarTextoBusca(e.local) !== normalizarTextoBusca(loja))
+                .map(e => ({ e, valor: precoNaEmbalagemDoScan(e, achado.vinculo) }))
+                .sort((a, b) => a.valor - b.valor);
+            if (!outras.length) { box.innerHTML = ''; return; }
+            const melhor = outras[0];
+            const pct = ((preco - melhor.valor) / melhor.valor) * 100;
+            let cls, txt;
+            if (pct < -0.5) {
+                cls = 'bg-[#ECFCCB] border-[#A3E635] text-[#3F6212]';
+                txt = `🎉 Melhor que tudo que você já viu: ${Math.round(-pct)}% abaixo de ${escaparHtml(melhor.e.local)} (${formatarMoeda(melhor.valor)})`;
+            } else if (pct <= 0.5) {
+                cls = 'bg-stone-50 border-stone-200 text-stone-700';
+                txt = `🟰 Mesmo preço de ${escaparHtml(melhor.e.local)}`;
+            } else {
+                cls = pct >= 10 ? 'bg-rose-50 border-rose-200 text-rose-700' : 'bg-amber-50 border-amber-200 text-amber-800';
+                txt = `${pct >= 10 ? '⚠️' : '↗️'} ${Math.round(pct)}% mais caro que em ${escaparHtml(melhor.e.local)} (${formatarMoeda(melhor.valor)}) • ${formatarMoeda(preco - melhor.valor)} a mais`;
+            }
+            box.innerHTML = `<div class="border rounded-2xl px-3 py-2 text-[12.5px] font-black ${cls}">${txt}</div>`;
+        }
+
+        function salvarPrecoScan() {
+            const achado = scanAtual && acharVinculoEan(scanAtual.codigo);
+            if (!achado) return;
+            const preco = numeroBr(document.getElementById('scanPreco').value);
+            const loja = (document.getElementById('scanLoja').value || '').trim();
+            if (!(preco > 0)) { mostrarToast('Digite o preço que está na gôndola.'); document.getElementById('scanPreco').focus(); return; }
+            if (loja) lojaUltimoScan = loja;
+            const { item, vinculo } = achado;
+            fecharResultadoScan();
+            abrirModalPrecoRapido(null, item.id, loja);
+            document.getElementById('rapidoInputLocal').value = loja;
+            document.getElementById('rapidoInputPreco').value = preco;
+            document.getElementById('rapidoInputQtd').value = vinculo.quantidade;
+            document.getElementById('rapidoInputUnidade').value = vinculo.unidade;
+            if (vinculo.marca) document.getElementById('rapidoInputMarca').value = vinculo.marca;
+            atualizarUnitarioRapido();
+            if (loja) salvarPrecoRapido();
+            else setTimeout(() => document.getElementById('rapidoInputLocal')?.focus(), 300);
+        }
+
+        function verItemDoScan(id) {
+            fecharResultadoScan();
+            abrirModalDetalhes(id);
+        }
+
+        function listaPeloScan(id) {
+            const item = dadosApp.itens.find(i => i.id === id);
+            if (!item) return;
+            alternarItemNaLista(item);
+            if (itemNaLista(item) && (!item.qtdCompra || item.qtdCompra < 1)) item.qtdCompra = 1;
+            salvarDadosLocais();
+            atualizarBadgeCompras();
+            renderizarProdutos();
+            mostrarToast(itemNaLista(item) ? `🛒 "${item.nome}" entrou na lista!` : `"${item.nome}" saiu da lista.`);
+            renderizarResultadoScan();
+        }
+
+        function trocarItemDoScan() {
+            if (!scanAtual) return;
+            desvincularEan(scanAtual.codigo);
+            scanAtual.busca = '';
+            scanAtual.escolha = null;
+            renderizarResultadoScan();
+        }
+
+        // ---------- Código ainda não ligado a nenhum item ----------
+        function renderizarEscolhaItemScan() {
+            const box = document.getElementById('corpoResultadoScan');
+            const balanca = ehCodigoDeBalanca(scanAtual.codigo);
+            box.innerHTML = `
+                <p class="text-[10px] font-black uppercase text-stone-500 mt-1">${balanca ? 'Etiqueta da balança' : 'Código novo'} • <span class="tracking-wider">${scanAtual.codigo}</span></p>
+                <p class="text-lg font-black text-stone-900 leading-tight mt-0.5">Que produto é esse?</p>
+                <p class="text-[12px] font-bold text-stone-500 mt-1">${balanca
+                    ? 'Esse código é impresso pela balança da loja e muda a cada pacote, então não dá para guardar. Escolha o item para registrar o preço.'
+                    : 'Escolha um item seu ou crie um novo. Daqui pra frente esse código é reconhecido na hora.'}</p>
+                <div class="relative mt-3">
+                    <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-stone-400 text-xs pointer-events-none"></i>
+                    <input type="text" id="buscaScan" autocomplete="off" value="${escaparHtml(scanAtual.busca)}" oninput="scanAtual.busca = this.value; renderizarListaEscolhaScan()" placeholder="Nome do produto" class="w-full h-12 bg-white border-2 border-[#556B2F] rounded-2xl pl-9 pr-3 text-sm font-bold text-stone-800 placeholder:text-stone-400 focus:outline-none">
+                </div>
+                <div id="listaEscolhaScan" class="space-y-1.5 mt-2.5"></div>`;
+            renderizarListaEscolhaScan();
+        }
+
+        function renderizarListaEscolhaScan() {
+            const box = document.getElementById('listaEscolhaScan');
+            if (!box || !scanAtual) return;
+            const bruto = (scanAtual.busca || '').trim();
+            const termo = normalizarTextoBusca(bruto);
+            const linha = (icone, nome, sub, acao) => `
+                <div onclick="${acao}" class="flex items-center gap-2.5 bg-white border border-stone-200 rounded-2xl px-3 py-2.5 cursor-pointer active:scale-[0.99]">
+                    <span class="text-2xl leading-none shrink-0">${icone}</span>
+                    <div class="min-w-0 flex-1">
+                        <p class="text-sm font-black text-stone-900 truncate">${escaparHtml(nome)}</p>
+                        <p class="text-[11px] font-bold text-stone-400 truncate">${sub}</p>
+                    </div>
+                    <span class="text-stone-300 font-black shrink-0">›</span>
+                </div>`;
+            const titulo = txt => `<p class="text-[10px] font-black uppercase text-stone-500 px-1 pt-1">${txt}</p>`;
+            const meusBase = dadosApp.itens.filter(i => !i.somenteLista);
+            const meus = (termo
+                ? meusBase.filter(i => normalizarTextoBusca(`${i.nome} ${obterCategoriasDoItem(i).join(' ')}`).includes(termo))
+                : meusBase).slice(0, termo ? 8 : 6);
+            const nomesMeus = new Set(dadosApp.itens.map(i => normalizarTextoBusca(i.nome)));
+            const cat = termo ? CATALOGO_PREDEFINIDO.map((c, idx) => ({ ...c, idx }))
+                .filter(c => !nomesMeus.has(normalizarTextoBusca(c.nome)) && normalizarTextoBusca(`${c.nome} ${c.categorias.join(' ')} ${c.busca || ''}`).includes(termo))
+                .slice(0, 6) : [];
+            let html = '';
+            if (meus.length) html += titulo(termo ? 'Seus itens' : 'Seus itens (ou busque acima)') + meus.map(i => {
+                const m = obterRankingItem(i)[0];
+                return linha(i.icone, i.nome, m ? `1º ${escaparHtml(m.local)} • ${formatarMoeda(m.precoRef)}` : 'Sem preço ainda', `escolherItemScan('meu','${i.id}')`);
+            }).join('');
+            if (cat.length) html += titulo('Do catálogo pronto') + cat.map(c => linha(c.icone, c.nome, escaparHtml(c.categorias.join(' • ')), `escolherItemScan('cat',${c.idx})`)).join('');
+            if (bruto) html += `<button type="button" onclick="escolherItemScan('novo')" class="w-full h-11 rounded-2xl bg-[#EEF2E6] border border-[#556B2F]/25 text-[#3F5122] text-sm font-black mt-1">＋ Criar "${escaparHtml(bruto)}"</button>`;
+            if (!html) html = '<p class="text-xs font-semibold text-stone-500 px-1 py-2">Digite o nome do produto para buscar ou criar.</p>';
+            box.innerHTML = html;
+        }
+
+        function escolherItemScan(tipo, ref) {
+            if (!scanAtual) return;
+            let nome = '', icone = '🛒', qtd = 1, unidade = 'un';
+            if (tipo === 'meu') {
+                const it = dadosApp.itens.find(i => i.id === ref);
+                if (!it) return;
+                ({ nome, icone } = it); qtd = it.quantidade; unidade = it.unidade;
+            } else if (tipo === 'cat') {
+                const c = CATALOGO_PREDEFINIDO[ref];
+                if (!c) return;
+                nome = c.nome; icone = c.icone; qtd = c.qtd; unidade = c.unidade;
+            } else {
+                nome = (scanAtual.busca || '').trim().replace(/^\S/, l => l.toUpperCase());
+                if (!nome) return;
+            }
+
+            // Etiqueta de balança: não guarda o código, só leva para o cadastro do preço
+            if (ehCodigoDeBalanca(scanAtual.codigo)) {
+                const item = obterItemDaEscolhaScan({ tipo, ref, nome, qtd, unidade });
+                if (!item) return;
+                item.somenteLista = false;
+                salvarDadosLocais();
+                renderizarProdutos();
+                fecharResultadoScan();
+                abrirModalPrecoRapido(null, item.id, lojaPadraoScan());
+                return;
+            }
+            scanAtual.escolha = { tipo, ref, nome, icone, qtd: normalizarQtdNumero(qtd), unidade: limparUnidade(unidade) };
+            renderizarResultadoScan();
+        }
+
+        function renderizarConfirmacaoVinculoScan() {
+            const box = document.getElementById('corpoResultadoScan');
+            const e = scanAtual.escolha;
+            const unidades = ['un', 'g', 'kg', 'ml', 'L', 'cáps'];
+            box.innerHTML = `
+                <div class="flex items-center gap-3 mt-1">
+                    <span class="text-4xl leading-none">${e.icone}</span>
+                    <div class="min-w-0 flex-1">
+                        <p class="text-[10px] font-black uppercase text-stone-500">${e.tipo === 'meu' ? 'Ligar ao item' : 'Novo item'}</p>
+                        <p class="text-lg font-black text-stone-900 leading-tight">${escaparHtml(e.nome)}</p>
+                    </div>
+                </div>
+                <p class="text-[12px] font-bold text-stone-500 mt-2.5">Confira a marca e o tamanho da embalagem que você está segurando. É com isso que o app compara os preços.</p>
+                <p class="text-[10px] font-black uppercase text-stone-500 mt-3 mb-1">Marca</p>
+                <input type="text" id="scanVincMarca" autocomplete="off" class="w-full h-11 bg-white border border-stone-200 rounded-2xl px-3 text-sm font-bold text-stone-800 focus:outline-none">
+                <p class="text-[10px] font-black uppercase text-stone-500 mt-3 mb-1">Embalagem</p>
+                <div class="grid grid-cols-2 gap-2">
+                    <input type="text" id="scanVincQtd" inputmode="decimal" autocomplete="off" value="${escaparHtml(String(e.qtd))}" class="h-11 bg-white border border-stone-200 rounded-2xl px-3 text-sm font-black text-stone-900 focus:outline-none">
+                    <select id="scanVincUnidade" class="h-11 bg-white border border-stone-200 rounded-2xl px-2.5 text-sm font-bold text-stone-800">
+                        ${unidades.map(u => `<option value="${u}" ${u === e.unidade ? 'selected' : ''}>${u}</option>`).join('')}
+                    </select>
+                </div>
+                <div class="grid gap-2 mt-4" style="grid-template-columns:1fr 2fr">
+                    <button type="button" onclick="scanAtual.escolha = null; renderizarResultadoScan()" class="h-12 rounded-2xl bg-stone-100 text-stone-700 text-sm font-black">Voltar</button>
+                    <button type="button" onclick="confirmarVinculoScan()" class="cor-primaria-bg bg-[#556B2F] text-white h-12 rounded-2xl text-sm font-black">Ligar código</button>
+                </div>`;
+        }
+
+        function obterItemDaEscolhaScan(e) {
+            if (e.tipo === 'meu') return dadosApp.itens.find(i => i.id === e.ref) || null;
+            if (e.tipo === 'cat') return obterOuCriarItemDoCatalogo(e.ref);
+            let item = dadosApp.itens.find(i => normalizarTextoBusca(i.nome) === normalizarTextoBusca(e.nome));
+            if (item) return item;
+            item = {
+                id: String(Date.now() + Math.floor(Math.random() * 100000)),
+                nome: e.nome,
+                categoria: 'Supermercado',
+                categorias: ['Supermercado'],
+                unidade: limparUnidade(e.unidade),
+                quantidade: normalizarQtdNumero(e.qtd),
+                icone: '🛒',
+                precos: {},
+                historico: [],
+                listasIds: [],
+                qtdCompra: 1,
+                criadoEm: Date.now()
+            };
+            dadosApp.itens.unshift(item);
+            return item;
+        }
+
+        function confirmarVinculoScan() {
+            const e = scanAtual && scanAtual.escolha;
+            if (!e) return;
+            const qtd = numeroBr(document.getElementById('scanVincQtd').value);
+            if (!(qtd > 0)) { mostrarToast('Informe o tamanho da embalagem.'); return; }
+            const unidade = document.getElementById('scanVincUnidade').value;
+            const marca = (document.getElementById('scanVincMarca').value || '').trim();
+            const item = obterItemDaEscolhaScan({ ...e, qtd, unidade });
+            if (!item) return;
+            item.somenteLista = false;
+            vincularEan(item, scanAtual.codigo, { marca, quantidade: qtd, unidade });
+            salvarDadosLocais();
+            atualizarDropdownsFiltro();
+            renderizarProdutos();
+            scanAtual.escolha = null;
+            renderizarResultadoScan();
+            mostrarToast(`🔗 Código ligado a "${item.nome}". Da próxima vez ele é reconhecido na hora.`);
+            setTimeout(() => document.getElementById('scanPreco')?.focus(), 300);
+        }
+
         // ================= LINK DE LISTA (compartilhar sem servidor) =================
         // O link leva a lista dentro dele: .../PriceTag/#lista=<dados>. Quem abre escolhe se adiciona.
         function codificarLista(nome, itens) {
@@ -8229,7 +8833,8 @@
             }
 
             lista.innerHTML = itensRevisaoNota.map((it, idx) => {
-                const existente = dadosApp.itens.find(x => x.nome.toLowerCase() === it.nome.trim().toLowerCase());
+                const pelaBarra = it.ean ? acharVinculoEan(it.ean) : null;
+                const existente = pelaBarra ? pelaBarra.item : dadosApp.itens.find(x => x.nome.toLowerCase() === it.nome.trim().toLowerCase());
                 return `
                     <div class="${it.duvidoso ? 'bg-amber-50 border-amber-300' : 'bg-stone-50 border-stone-200'} border rounded-2xl p-2.5 space-y-2">
                         ${it.duvidoso ? '<p class="text-[10px] font-black text-amber-700">⚠️ Leitura duvidosa — confira o nome e marque para incluir</p>' : ''}
@@ -8252,7 +8857,8 @@
                                 <option value="cáps" ${it.unidade === 'cáps' ? 'selected' : ''}>cáps</option>
                             </select>
                         </div>
-                        ${existente ? `<p class="pl-6 text-[10px] font-bold text-[#556B2F]">✓ Já existe no seu catálogo (vai atualizar o preço)</p>` : `<p class="pl-6 text-[10px] font-semibold text-stone-400">+ Será cadastrado como novo produto</p>`}
+                        ${pelaBarra ? `<p class="pl-6 text-[10px] font-bold text-[#556B2F]">🔗 Reconhecido pelo código de barras: ${escaparHtml(existente.icone || '')} ${escaparHtml(existente.nome)} (vai atualizar o preço)</p>`
+                            : existente ? `<p class="pl-6 text-[10px] font-bold text-[#556B2F]">✓ Já existe no seu catálogo (vai atualizar o preço)</p>` : `<p class="pl-6 text-[10px] font-semibold text-stone-400">+ Será cadastrado como novo produto</p>`}
                     </div>
                 `;
             }).join('');
@@ -8305,7 +8911,8 @@
             let economiaNota = 0;
             validos.forEach(linha => {
                 const nomeLimpo = String(linha.nome).trim();
-                let item = dadosApp.itens.find(i => i.nome.toLowerCase() === nomeLimpo.toLowerCase());
+                const pelaBarra = linha.ean ? acharVinculoEan(linha.ean) : null;
+                let item = pelaBarra ? pelaBarra.item : dadosApp.itens.find(i => i.nome.toLowerCase() === nomeLimpo.toLowerCase());
                 if (!item) {
                     item = {
                         id: String(Date.now() + Math.floor(Math.random() * 100000)),
@@ -8323,8 +8930,17 @@
                     };
                     dadosApp.itens.unshift(item);
                 }
-                economiaNota += calcularEconomiaCompra(item, local, Number(linha.preco), linha.qtd, linha.unidade, 1);
-                registrarPrecoNoItem(item, local, Number(linha.preco), linha.qtd, linha.unidade, 'Nota fiscal', false);
+                // Reconhecido pelo código: usa a embalagem e a marca que você ligou a ele (a nota nem sempre traz o tamanho)
+                let qtdLinha = linha.qtd, uniLinha = linha.unidade, marcaLinha = 'Nota fiscal';
+                if (pelaBarra) {
+                    const v = pelaBarra.vinculo;
+                    if (Number(linha.qtd) === 1 && limparUnidade(linha.unidade) === 'un' && v.quantidade && v.unidade) { qtdLinha = v.quantidade; uniLinha = v.unidade; }
+                    if (v.marca) marcaLinha = v.marca;
+                } else if (linha.ean) {
+                    vincularEan(item, linha.ean, { quantidade: linha.qtd, unidade: linha.unidade });
+                }
+                economiaNota += calcularEconomiaCompra(item, local, Number(linha.preco), qtdLinha, uniLinha, 1);
+                registrarPrecoNoItem(item, local, Number(linha.preco), qtdLinha, uniLinha, marcaLinha, false);
             });
             somarEconomia(economiaNota);
             jogo().notas = (jogo().notas || 0) + 1;
