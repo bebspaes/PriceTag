@@ -2355,6 +2355,7 @@
                 ultimoConteudoSalvo = conteudo;
                 if (mudou && !aplicandoNuvem) {
                     if (nuvemPronta) { dadosApp.atualizadoEm = Date.now(); agendarEnvioNuvem(); talvezSugerirNuvem(); }
+                    if (!aplicandoGrupo) agendarSyncGrupos();
                     else mudouAntesDaNuvem = true;
                 }
                 localStorage.setItem(CHAVE_STORAGE, JSON.stringify(dadosApp));
@@ -2502,6 +2503,15 @@
                     <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1">${chips}
                         <button type="button" onclick="abrirFormLista('nova')" class="ocultar-modo-facil shrink-0 px-3 py-1.5 rounded-xl text-xs font-black border-2 border-dashed border-[#556B2F] text-[#556B2F] bg-white">＋ Nova lista</button>
                     </div>
+                    ${(() => {
+                        const la = obterListaAtiva();
+                        const gg = la.grupoId && (dadosApp.grupos || {})[la.grupoId];
+                        if (gg) {
+                            const outros = (gg.membros || []).filter(m => !m.eu).map(m => m.nome.split(' ')[0]);
+                            return `<button type="button" onclick="irParaGrupo('${la.grupoId}')" class="w-full py-2 px-3 rounded-xl bg-[#ECFCCB] border border-[#A3E635] text-[#3F6212] text-xs font-black text-left flex items-center justify-between gap-2"><span class="truncate">👥 ${outros.length ? 'Compartilhada com ' + escaparHtml(outros.join(', ')) : 'Lista do grupo "' + escaparHtml(gg.nome) + '" • ninguém entrou ainda'}</span><span class="shrink-0 underline">Grupo</span></button>`;
+                        }
+                        return `<button type="button" onclick="compartilharListaAtiva()" class="ocultar-modo-facil w-full py-2 rounded-xl bg-white border border-[#556B2F]/30 text-[#3F5122] text-xs font-black">👥 Compartilhar esta lista com a família</button>`;
+                    })()}
                     <button type="button" onclick="porFavoritosNaLista()" class="ocultar-modo-facil w-full py-2 rounded-xl bg-amber-50 border border-amber-300 text-amber-900 text-xs font-black">⭐ Pôr meus favoritos nesta lista</button>
                     <div class="ocultar-modo-facil flex items-center gap-2 text-[11px] font-bold">
                         <button type="button" onclick="abrirFormLista('renomear')" class="text-stone-500 underline">Renomear</button>
@@ -2723,6 +2733,7 @@
                 aplicarModoFacilUI();
                 iniciarPro();
                 instalarNuvem();
+                instalarGrupos();
                 aplicarTema();
                 aplicarSimboloMoeda();
                 carregarContato();
@@ -6967,7 +6978,7 @@
             const box = document.getElementById('corpoConfig');
             const tit = document.getElementById('tituloConfig');
             if (!box) return;
-            const telas = { inicio: 'Configurações', conta: 'Minha conta', moeda: 'Moeda', idioma: 'Idioma do app', tema: 'Tema', categorias: 'Minhas categorias', privacidade: 'Privacidade' };
+            const telas = { inicio: 'Configurações', conta: 'Minha conta', grupos: 'Meus grupos', moeda: 'Moeda', idioma: 'Idioma do app', tema: 'Tema', categorias: 'Minhas categorias', privacidade: 'Privacidade' };
             tit.innerText = telas[telaConfig] || 'Configurações';
 
             if (telaConfig === 'moeda') {
@@ -7013,6 +7024,14 @@
                 return;
             }
             if (telaConfig === 'conta') { renderizarTelaConta(box); return; }
+            if (telaConfig === 'grupos') {
+                renderizarTelaGrupos(box);
+                if (!renderizarConfig._atualizandoGrupos && sessaoNuvem()) {
+                    renderizarConfig._atualizandoGrupos = true;
+                    atualizarInfoGrupos().then(() => { renderizarConfig._atualizandoGrupos = false; if (telaConfig === 'grupos') renderizarTelaGrupos(box); });
+                }
+                return;
+            }
             if (telaConfig === 'privacidade') {
                 box.innerHTML = `<div class="bg-white border border-stone-200 rounded-2xl p-4 space-y-3 text-[13px] font-semibold text-stone-700 leading-relaxed">${textoPrivacidade()}</div>`;
                 return;
@@ -7020,7 +7039,11 @@
 
             const pro = cobrancaAtiva() ? secaoConfig('Price Tag Pro', linhaConfig('⭐', escaparHtml(document.getElementById('rotuloMenuPro')?.innerText || 'Price Tag Pro'), 'Recursos avançados e apoio ao app', 'abrirTelaPro()')) : '';
             const nomeMoeda = (MOEDAS.find(m => m[0] === moedaAtual()) || [null, moedaAtual()])[1];
-            box.innerHTML = linhaContaConfig() + pro
+            const nGrupos = Object.keys(dadosApp.grupos || {}).length;
+            box.innerHTML = linhaContaConfig()
+                + secaoConfig('Família e amigos', linhaConfig('👥', 'Meus grupos', nGrupos ? `${nGrupos} ${nGrupos === 1 ? 'grupo' : 'grupos'} • lista e preços compartilhados` : 'Compartilhe listas e preços com quem mora com você', "irConfig('grupos')"))
+                + secaoConfig('Comunidade', linhaConfig('🤝', 'Ajudar a comunidade', 'Envia, sem seu nome, os preços com código de barras que você registra', 'alternarComunidade()', chaveConfig(!!dadosApp.comunidade)))
+                + pro
                 + secaoConfig('Recompensas', linhaConfig('🪙', 'Minha economia e moedas', `${jogo().moedas} moedas • medalhas e quanto você economizou`, 'abrirEconomia()'))
                 + secaoConfig('Idioma e moeda',
                     linhaConfig('🌐', 'Idioma do app', 'Textos, botões e catálogo', "irConfig('idioma')", valorConfig(`${BANDEIRAS[idiomaAtual()] || ''} ${IDIOMAS[idiomaAtual()].nome}`))
@@ -7232,6 +7255,8 @@
             <p class="font-black text-stone-900 text-base">Política de privacidade do Price Tag</p>
             <p><b>Seus dados ficam no seu celular.</b> Os itens, preços, lojas e listas que você cadastra são guardados na memória deste aparelho.</p>
             <p><b>Cópia na nuvem (opcional).</b> Se você entrar com sua conta Google, o app guarda uma cópia dos seus dados no nosso servidor (Cloudflare) para você recuperar tudo em outro celular. Usamos só seu nome, e-mail e foto da conta Google para identificar você. Esses dados não são vendidos nem usados para publicidade.</p>
+            <p><b>Grupos (opcional).</b> Se você criar ou entrar num grupo, as pessoas do grupo veem seu nome e foto, a lista compartilhada e, se você ligar essa opção, os preços que você registra.</p>
+            <p><b>Comunidade (opcional).</b> Se você ligar "Ajudar a comunidade", os preços registrados com código de barras (produto, preço, loja e data) são enviados sem seu nome, e-mail ou conta, para mostrar a todos onde cada produto está mais barato.</p>
             <p><b>Sem rastreamento.</b> O app não pede documentos, telefone ou localização, e não usa ferramentas de rastreamento ou de publicidade.</p>
             <p><b>Câmera.</b> A câmera é usada apenas quando você escolhe ler uma nota fiscal. A leitura acontece no próprio celular e a foto não é guardada nem enviada.</p>
             <p><b>Compartilhamento.</b> Os dados só saem do celular quando você decide: ao enviar uma lista ou um link de lista pelo WhatsApp, ou exportar um backup ou planilha. O link de lista leva só os nomes e as quantidades dos itens.</p>
@@ -7774,6 +7799,7 @@
                 if (sessionStorage.getItem('price_tag_veio_da_nuvem')) {
                     sessionStorage.removeItem('price_tag_veio_da_nuvem');
                     mostrarToast('☁️ Seus dados foram atualizados com a nuvem.');
+                    setTimeout(perguntarComunidadeUmaVez, 2500);
                 }
             } catch (_) {}
             if (!sessaoNuvem() || !navigator.onLine) { liberarNuvem(); return; }
@@ -7802,16 +7828,24 @@
             });
             if (!sessaoNuvem()) liberarNuvem();
             setTimeout(sincronizarAoAbrir, 800);
+            setTimeout(() => enviarComunidade(), 5000);
         }
 
         // ---------- Login ----------
-        function abrirLoginGoogle() {
+        var acaoAposLogin = null;
+        function executarAcaoAposLogin() {
+            const f = acaoAposLogin;
+            acaoAposLogin = null;
+            setTimeout(() => { if (typeof f === 'function') f(); else perguntarComunidadeUmaVez(); continuarEntradaPendente(); }, 600);
+        }
+        function abrirLoginGoogle(motivo) {
+            if (typeof motivo !== 'string') motivo = '';
             fecharModalConta();
             const box = document.getElementById('corpoConta');
             box.innerHTML = `
                 <p class="text-3xl">☁️</p>
                 <p class="text-lg font-black text-stone-900 mt-1">Salve seus preços na nuvem</p>
-                <p class="text-[12.5px] font-bold text-stone-500 mt-1">Entre com sua conta Google. O app salva sozinho e, se você trocar ou perder o celular, é só entrar de novo que tudo volta.</p>
+                <p class="text-[12.5px] font-bold text-stone-500 mt-1">${motivo ? escaparHtml(motivo) + ' ' : ''}O app salva sozinho e, se você trocar ou perder o celular, é só entrar de novo que tudo volta.</p>
                 <div id="botaoGoogle" class="mt-4 min-h-[44px] flex justify-center"><p class="text-xs font-bold text-stone-400 py-3">Carregando…</p></div>
                 <p id="erroLoginGoogle" class="hidden mt-2 text-[12px] font-bold text-rose-600"></p>
                 <p class="text-[10.5px] font-semibold text-stone-400 mt-3">Usamos só seu nome e e-mail para identificar sua conta. Você pode apagar tudo quando quiser em Configurações.</p>
@@ -7860,7 +7894,7 @@
                 prepararBotaoGoogle();
                 return;
             }
-            gravarJsonLocal(CHAVE_SESSAO, { token: r.token, email: r.usuario.email, nome: r.usuario.nome, foto: r.usuario.foto });
+            gravarJsonLocal(CHAVE_SESSAO, { token: r.token, id: r.usuario.id || '', email: r.usuario.email, nome: r.usuario.nome, foto: r.usuario.foto });
             const temLocal = dadosApp.itens.some(i => !i.somenteLista);
             if (!r.nuvem.temDados) {
                 fecharModalConta();
@@ -7868,6 +7902,7 @@
                 const ok = await enviarNuvem();
                 mostrarToast(ok ? '☁️ Pronto! Seus dados estão salvos na nuvem.' : '☁️ Conta conectada. Vou salvar na nuvem assim que tiver internet.');
                 if (!document.getElementById('modalConfig').classList.contains('hidden')) renderizarConfig();
+                executarAcaoAposLogin();
                 return;
             }
             if (!temLocal) { await baixarDaNuvemAgora(); return; }
@@ -7902,6 +7937,7 @@
             const ok = await enviarNuvem();
             mostrarToast(ok ? '☁️ Pronto! Os dados deste celular foram salvos na nuvem.' : 'Vou salvar na nuvem assim que tiver internet.');
             if (!document.getElementById('modalConfig').classList.contains('hidden')) renderizarConfig();
+            executarAcaoAposLogin();
         }
 
         function fecharModalConta() { document.getElementById('modalConta')?.classList.add('hidden'); }
@@ -7986,6 +8022,445 @@
             if (dadosApp.itens.filter(i => !i.somenteLista).length < 5) return;
             try { localStorage.setItem('price_tag_dica_nuvem', '1'); } catch (_) {}
             setTimeout(() => mostrarToast('☁️ Quer guardar seus preços na nuvem? Assim você não perde nada se trocar de celular.', () => abrirLoginGoogle(), 'Salvar'), 1500);
+        }
+
+
+        // ================= GRUPOS (família / amigos) =================
+        // Um grupo compartilha uma lista de compras e, para quem quiser, os registros de preço.
+        // Tudo vira "eventos" no servidor: registrar preço só acrescenta, então não há conflito.
+        // A lista é sincronizada por diferença (o que mudou desde a última vez).
+        var sincronizandoGrupos = false;
+        var timerSyncGrupos = null;
+        var aplicandoGrupo = false;
+
+        function gruposLocais() { return dadosApp.grupos || (dadosApp.grupos = {}); }
+        function temGrupos() { return Object.keys(dadosApp.grupos || {}).length > 0; }
+        function chaveItemGrupo(nome) { return normalizarTextoBusca(String(nome || '')).trim(); }
+        function dataParaNumero(d) { const m = String(d || '').match(/^(\d{2})\/(\d{2})\/(\d{4})$/); return m ? Number(m[3] + m[2] + m[1]) : 0; }
+
+        async function meuIdNuvem() {
+            const s = sessaoNuvem();
+            if (!s) return '';
+            if (s.id) return s.id;
+            try { const r = await chamarNuvem('GET', '/eu'); s.id = r.id; gravarJsonLocal(CHAVE_SESSAO, s); return r.id; } catch (_) { return ''; }
+        }
+
+        function listaDoGrupo(gid) {
+            const g = gruposLocais()[gid];
+            return g ? (dadosApp.listasCompras || []).find(l => l.id === g.listaId) : null;
+        }
+
+        function estadoItemNaLista(item, listaId) {
+            return {
+                nome: item.nome, icone: item.icone || '🛒', categoria: obterCategoriasDoItem(item)[0] || 'Supermercado',
+                unidade: item.unidade, quantidade: item.quantidade,
+                qtd: item.qtdCompra || 1,
+                comprado: ((dadosApp.compradosPorLista || {})[listaId] || []).includes(item.id)
+            };
+        }
+
+        function fotografiaListaGrupo(gid) {
+            const g = gruposLocais()[gid];
+            const foto = {};
+            if (!g) return foto;
+            dadosApp.itens.forEach(i => { if (itemNaLista(i, g.listaId)) foto[chaveItemGrupo(i.nome)] = estadoItemNaLista(i, g.listaId); });
+            return foto;
+        }
+
+        function acharOuCriarItemDoGrupo(d) {
+            let item = encontrarItemNaHomePorNome(d.nome) || dadosApp.itens.find(i => chaveItemGrupo(i.nome) === chaveItemGrupo(d.nome));
+            if (item) return item;
+            const idx = CATALOGO_PREDEFINIDO.findIndex(c => chaveItemGrupo(c.nome) === chaveItemGrupo(d.nome));
+            if (idx >= 0) { item = obterOuCriarItemDoCatalogo(idx); item.somenteLista = false; return item; }
+            const cat = d.categoria || 'Supermercado';
+            item = {
+                id: String(Date.now() + Math.floor(Math.random() * 1000000)), nome: d.nome, categoria: cat, categorias: [cat],
+                unidade: limparUnidade(d.unidade || 'un'), quantidade: normalizarQtdNumero(d.quantidade || 1), icone: d.icone || '🛒',
+                precos: {}, historico: [], listasIds: [], qtdCompra: 1, criadoEm: Date.now()
+            };
+            dadosApp.itens.unshift(item);
+            return item;
+        }
+
+        function aplicarEventoLista(gid, d) {
+            const g = gruposLocais()[gid];
+            if (!g || !d || !d.nome) return;
+            const lid = g.listaId;
+            const item = acharOuCriarItemDoGrupo(d);
+            if (!dadosApp.compradosPorLista) dadosApp.compradosPorLista = {};
+            const comprados = (dadosApp.compradosPorLista[lid] || []).filter(x => x !== item.id);
+            item.listasIds = (item.listasIds || []).filter(x => x !== lid);
+            if (d.na) {
+                item.listasIds.push(lid);
+                item.qtdCompra = Math.max(1, Number(d.qtd) || 1);
+                if (d.comprado) comprados.push(item.id);
+            }
+            dadosApp.compradosPorLista[lid] = comprados;
+            g.snap = g.snap || {};
+            if (d.na) g.snap[chaveItemGrupo(item.nome)] = estadoItemNaLista(item, lid);
+            else delete g.snap[chaveItemGrupo(d.nome)];
+        }
+
+        function aplicarEventoPreco(gid, d) {
+            if (!d || !d.nome || !(Number(d.preco) > 0) || !d.local) return;
+            const item = acharOuCriarItemDoGrupo({ nome: d.nome, icone: d.icone, categoria: d.categoria, unidade: d.unidadeItem || d.unidade, quantidade: d.quantidadeItem || d.qtd });
+            item.somenteLista = false;
+            const qtd = normalizarQtdNumero(d.qtd || 1), uni = limparUnidade(d.unidade || 'un');
+            const repetido = (item.historico || []).some(h => h.local.toLowerCase() === String(d.local).toLowerCase() && Number(h.preco) === Number(d.preco)
+                && h.data === d.data && mesmaMedidaEmbalagem(h.quantidade, h.unidade, qtd, uni));
+            if (repetido) return;
+            const chaveExistente = Object.keys(item.precos || {}).find(k => item.precos[k].local.toLowerCase() === String(d.local).toLowerCase() && mesmaMedidaEmbalagem(item.precos[k].quantidade, item.precos[k].unidade, qtd, uni));
+            const maisRecente = chaveExistente ? Math.max(0, ...(item.historico || []).filter(h => h.chave === chaveExistente).map(h => dataParaNumero(h.data))) : 0;
+            if (chaveExistente && dataParaNumero(d.data) < maisRecente) {
+                // Preço mais antigo do que o que já temos para essa loja: entra só no histórico
+                const p = item.precos[chaveExistente];
+                item.historico.push({ chave: chaveExistente, local: p.local, preco: Number(d.preco), promocao: !!d.promocao, quantidade: qtd, unidade: uni, marca: d.marca || '', data: d.data, g: gid });
+                item.historico.sort((a, b) => dataParaNumero(a.data) - dataParaNumero(b.data));
+                return;
+            }
+            registrarPrecoNoItem(item, d.local, Number(d.preco), qtd, uni, d.marca || '', !!d.promocao);
+            const h = item.historico[item.historico.length - 1];
+            if (h) { h.data = d.data || h.data; h.g = gid; }
+        }
+
+        function agendarSyncGrupos(ms) {
+            if (aplicandoGrupo || !temGrupos() || !sessaoNuvem()) return;
+            clearTimeout(timerSyncGrupos);
+            timerSyncGrupos = setTimeout(sincronizarGrupos, ms == null ? 2500 : ms);
+        }
+
+        async function sincronizarGrupos() {
+            if (sincronizandoGrupos || !temGrupos() || !sessaoNuvem() || !navigator.onLine) return;
+            sincronizandoGrupos = true;
+            let mudouAlgo = false;
+            try {
+                const eu = await meuIdNuvem();
+                for (const gid of Object.keys(gruposLocais())) {
+                    const g = gruposLocais()[gid];
+                    if (!listaDoGrupo(gid)) { delete gruposLocais()[gid]; mudouAlgo = true; continue; }
+                    // 1) Recebe o que os outros fizeram
+                    let mais = true;
+                    while (mais) {
+                        let r;
+                        try { r = await chamarNuvem('GET', `/grupos/${gid}/eventos?desde=${g.ultimoEvento || 0}`); }
+                        catch (e) { if (e.message === 'grupo') { grupoEncerrado(gid); mudouAlgo = true; } mais = false; break; }
+                        aplicandoGrupo = true;
+                        for (const ev of r.eventos) {
+                            g.ultimoEvento = ev.id;
+                            if (ev.autor === eu) continue;
+                            if (ev.tipo === 'lista') aplicarEventoLista(gid, ev.dados);
+                            if (ev.tipo === 'preco') aplicarEventoPreco(gid, ev.dados);
+                            mudouAlgo = true;
+                        }
+                        aplicandoGrupo = false;
+                        mais = !!r.mais;
+                    }
+                    if (!gruposLocais()[gid]) continue;
+                    // 2) Envia o que mudou aqui na lista
+                    const atual = fotografiaListaGrupo(gid);
+                    const antes = g.snap || {};
+                    const eventos = [];
+                    Object.keys(atual).forEach(k => { if (JSON.stringify(atual[k]) !== JSON.stringify(antes[k])) eventos.push({ tipo: 'lista', dados: Object.assign({ na: true }, atual[k]) }); });
+                    Object.keys(antes).forEach(k => { if (!atual[k]) eventos.push({ tipo: 'lista', dados: { na: false, nome: antes[k].nome } }); });
+                    // 3) Envia meus preços novos (se escolhi compartilhar)
+                    const enviados = [];
+                    if (g.compartilhaPrecos) {
+                        dadosApp.itens.forEach(item => (item.historico || []).forEach(h => {
+                            if (h.g || (h.gs || []).includes(gid) || !(Number(h.preco) > 0)) return;
+                            eventos.push({ tipo: 'preco', dados: { nome: item.nome, icone: item.icone, categoria: obterCategoriasDoItem(item)[0], unidadeItem: item.unidade, quantidadeItem: item.quantidade, local: h.local, preco: h.preco, qtd: h.quantidade, unidade: h.unidade, marca: h.marca || '', promocao: !!h.promocao, data: h.data } });
+                            enviados.push(h);
+                        }));
+                    }
+                    for (let i = 0; i < eventos.length; i += 300) {
+                        const lote = eventos.slice(i, i + 300);
+                        const r = await chamarNuvem('POST', `/grupos/${gid}/eventos`, { eventos: lote });
+                        lote.forEach(ev => { if (ev.tipo === 'preco') { const h = enviados.shift(); if (h) h.gs = [...(h.gs || []), gid]; } });
+                        if (r.ultimoEvento && i + 300 >= eventos.length) { /* nada: os meus voltam e são ignorados */ }
+                    }
+                    g.snap = atual;
+                    if (eventos.length) mudouAlgo = true;
+                }
+            } catch (_) {
+                aplicandoGrupo = false;
+            } finally {
+                sincronizandoGrupos = false;
+            }
+            if (mudouAlgo) {
+                aplicandoGrupo = true;
+                salvarDadosLocais();
+                aplicandoGrupo = false;
+                atualizarSeletoresListas();
+                atualizarBadgeCompras();
+                renderizarProdutos();
+                if (abaAtual === 'compras') renderizarAbaListaCompras();
+            }
+        }
+
+        function grupoEncerrado(gid) {
+            const g = gruposLocais()[gid];
+            const lista = listaDoGrupo(gid);
+            if (lista) { delete lista.grupoId; lista.icone = '🛒'; }
+            delete gruposLocais()[gid];
+            mostrarToast(`O grupo "${g ? g.nome : ''}" foi encerrado. A lista continua aqui, só não é mais compartilhada.`);
+        }
+
+        function instalarGrupos() {
+            setInterval(() => { if (document.visibilityState === 'visible') agendarSyncGrupos(0); }, 20000);
+            document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') agendarSyncGrupos(0); });
+            setTimeout(() => agendarSyncGrupos(0), 1500);
+            setTimeout(continuarEntradaPendente, 1800);
+        }
+
+        // ---------- Compartilhar a lista (cria o grupo) ----------
+        function exigirContaPara(motivo, depois) {
+            if (sessaoNuvem()) return true;
+            acaoAposLogin = depois || null;
+            abrirLoginGoogle(motivo);
+            return false;
+        }
+
+        function compartilharListaAtiva() {
+            const lista = obterListaAtiva();
+            if (lista.grupoId && gruposLocais()[lista.grupoId]) { irParaGrupo(lista.grupoId); return; }
+            if (!exigirContaPara('Para compartilhar a lista, entre com sua conta Google.', compartilharListaAtiva)) return;
+            if (!exigirPro('Lista compartilhada')) return;
+            document.getElementById('corpoConta').innerHTML = `
+                <p class="text-3xl">👥</p>
+                <p class="text-lg font-black text-stone-900 mt-1">Compartilhar "${escaparHtml(lista.nome)}"</p>
+                <p class="text-[12.5px] font-bold text-stone-500 mt-1">Crie um grupo (família, casa, amigos) e mande o convite pelo WhatsApp. Quem entrar vê e edita esta lista com você.</p>
+                <p class="text-[10px] font-black uppercase text-stone-500 mt-4 mb-1 text-left">Nome do grupo</p>
+                <input type="text" id="nomeNovoGrupo" maxlength="40" autocomplete="off" value="${escaparHtml(lista.nome === 'Lista geral' ? 'Família' : lista.nome)}" class="w-full h-11 bg-white border border-stone-200 rounded-2xl px-3 text-sm font-bold text-stone-800 focus:outline-none">
+                <label class="flex items-start gap-2.5 mt-3 text-left cursor-pointer">
+                    <input type="checkbox" id="grupoCompartilharPrecos" class="mt-0.5 w-5 h-5 accent-[#556B2F]">
+                    <span class="text-[12.5px] font-bold text-stone-700">Compartilhar também todos os meus preços com o grupo<span class="block text-[11px] font-semibold text-stone-500">Cada preço que alguém registrar aparece para todos.</span></span>
+                </label>
+                <p class="mt-3 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2 text-[11px] font-extrabold text-amber-800 text-left">⚠️ Se duas pessoas mexerem no mesmo item ao mesmo tempo (mudar quantidade, tirar da lista), pode valer só uma das mudanças.</p>
+                <button type="button" onclick="criarGrupoDaLista()" class="mt-4 w-full h-12 rounded-2xl cor-primaria-bg bg-[#556B2F] text-white text-sm font-black">Criar grupo e convidar</button>
+                <button type="button" onclick="fecharModalConta()" class="mt-2 w-full h-11 rounded-2xl bg-stone-100 text-stone-700 text-sm font-black">Cancelar</button>`;
+            document.getElementById('modalConta').classList.remove('hidden');
+        }
+
+        async function criarGrupoDaLista() {
+            const lista = obterListaAtiva();
+            const nome = (document.getElementById('nomeNovoGrupo').value || '').trim() || 'Família';
+            const compartilhaPrecos = document.getElementById('grupoCompartilharPrecos').checked;
+            let r;
+            try { r = await chamarNuvem('POST', '/grupos', { nome, listaNome: lista.nome, compartilhaPrecos }); }
+            catch (e) { mostrarToast(e.message === 'limite' ? 'Você já tem grupos demais.' : 'Não consegui criar o grupo agora. Confira a internet.'); return; }
+            const g = r.grupo;
+            lista.grupoId = g.id;
+            lista.icone = '👥';
+            gruposLocais()[g.id] = { nome: g.nome, listaId: lista.id, codigo: g.codigo, souDono: true, ultimoEvento: g.ultimoEvento || 0, snap: {}, compartilhaPrecos, membros: g.membros };
+            fecharModalConta();
+            salvarDadosLocais();
+            atualizarSeletoresListas();
+            renderizarAbaListaCompras();
+            await sincronizarGrupos();
+            convidarParaGrupo(g.id);
+        }
+
+        function linkConviteGrupo(gid) {
+            const g = gruposLocais()[gid];
+            return `${location.origin}${location.pathname}#grupo=${g.codigo}`;
+        }
+
+        function convidarParaGrupo(gid) {
+            const g = gruposLocais()[gid];
+            if (!g) return;
+            compartilharTexto(`👥 Entra no grupo "${g.nome}" no Price Tag para a gente dividir a lista de compras${g.compartilhaPrecos ? ' e os preços' : ''}:\n${linkConviteGrupo(gid)}`, 'Link do convite copiado!');
+        }
+
+        // ---------- Entrar pelo link ----------
+        function verificarLinkDeGrupo() {
+            const h = location.hash || '';
+            if (!h.startsWith('#grupo=')) return false;
+            const codigo = h.slice(7).replace(/[^A-Za-z0-9]/g, '').toUpperCase();
+            try { history.replaceState(history.state, '', location.pathname + location.search); } catch (_) {}
+            if (!codigo) return true;
+            try { sessionStorage.setItem('price_tag_grupo_pendente', codigo); } catch (_) {}
+            if (!sessaoNuvem()) {
+                acaoAposLogin = continuarEntradaPendente;
+                abrirLoginGoogle('Você recebeu um convite para um grupo. Entre com sua conta Google para participar.');
+                return true;
+            }
+            continuarEntradaPendente();
+            return true;
+        }
+
+        function continuarEntradaPendente() {
+            let codigo = '';
+            try { codigo = sessionStorage.getItem('price_tag_grupo_pendente') || ''; } catch (_) {}
+            if (!codigo || !sessaoNuvem()) return;
+            if (Object.values(gruposLocais()).some(g => g.codigo === codigo)) { try { sessionStorage.removeItem('price_tag_grupo_pendente'); } catch (_) {} mostrarToast('Você já está nesse grupo.'); return; }
+            document.getElementById('corpoConta').innerHTML = `
+                <p class="text-3xl">👥</p>
+                <p class="text-lg font-black text-stone-900 mt-1">Entrar no grupo?</p>
+                <p class="text-[12.5px] font-bold text-stone-500 mt-1">A lista do grupo vai aparecer na sua aba Lista de Compras, e o que um mexer aparece para todos.</p>
+                <label class="flex items-start gap-2.5 mt-4 text-left cursor-pointer">
+                    <input type="checkbox" id="entrarCompartilharPrecos" class="mt-0.5 w-5 h-5 accent-[#556B2F]">
+                    <span class="text-[12.5px] font-bold text-stone-700">Compartilhar também os meus preços com o grupo<span class="block text-[11px] font-semibold text-stone-500">Dá para mudar depois em Configurações › Meus grupos.</span></span>
+                </label>
+                <button type="button" onclick="entrarNoGrupo('${codigo}')" class="mt-4 w-full h-12 rounded-2xl cor-primaria-bg bg-[#556B2F] text-white text-sm font-black">Entrar no grupo</button>
+                <button type="button" onclick="cancelarEntradaGrupo()" class="mt-2 w-full h-11 rounded-2xl bg-stone-100 text-stone-700 text-sm font-black">Agora não</button>`;
+            document.getElementById('modalConta').classList.remove('hidden');
+        }
+
+        function cancelarEntradaGrupo() {
+            try { sessionStorage.removeItem('price_tag_grupo_pendente'); } catch (_) {}
+            fecharModalConta();
+        }
+
+        async function entrarNoGrupo(codigo) {
+            const compartilhaPrecos = !!document.getElementById('entrarCompartilharPrecos')?.checked;
+            let r;
+            try { r = await chamarNuvem('POST', '/grupos/entrar', { codigo, compartilhaPrecos }); }
+            catch (e) {
+                fecharModalConta();
+                try { sessionStorage.removeItem('price_tag_grupo_pendente'); } catch (_) {}
+                mostrarToast(e.message === 'codigo' ? 'Esse convite não vale mais. Peça um link novo.' : e.message === 'cheio' ? 'Esse grupo está cheio.' : 'Não consegui entrar agora. Confira a internet.');
+                return;
+            }
+            try { sessionStorage.removeItem('price_tag_grupo_pendente'); } catch (_) {}
+            const g = r.grupo;
+            garantirListasCompras();
+            let lista = dadosApp.listasCompras.find(l => l.grupoId === g.id);
+            if (!lista) {
+                let nome = g.listaNome || g.nome;
+                if (dadosApp.listasCompras.some(l => l.nome.toLowerCase() === nome.toLowerCase())) nome = `${nome} (${g.nome})`;
+                lista = { id: 'l' + Date.now(), nome, icone: '👥', grupoId: g.id };
+                dadosApp.listasCompras.push(lista);
+            }
+            gruposLocais()[g.id] = { nome: g.nome, listaId: lista.id, codigo: g.codigo, souDono: false, ultimoEvento: 0, snap: {}, compartilhaPrecos, membros: g.membros };
+            dadosApp.listaAtivaId = lista.id;
+            fecharModalConta();
+            salvarDadosLocais();
+            await sincronizarGrupos();
+            atualizarSeletoresListas();
+            selecionarAba('compras');
+            renderizarAbaListaCompras();
+            const dono = (g.membros.find(m => m.dono) || {}).nome;
+            mostrarToast(`👥 Você entrou no grupo "${g.nome}"${dono ? ` de ${dono}` : ''}!`);
+        }
+
+        // ---------- Tela "Meus grupos" ----------
+        async function atualizarInfoGrupos() {
+            if (!sessaoNuvem()) return;
+            try {
+                const r = await chamarNuvem('GET', '/grupos');
+                const vivos = new Set(r.grupos.map(g => g.id));
+                r.grupos.forEach(g => {
+                    const loc = gruposLocais()[g.id];
+                    if (loc) Object.assign(loc, { nome: g.nome, codigo: g.codigo, souDono: g.souDono, membros: g.membros, compartilhaPrecos: !!(g.membros.find(m => m.eu) || {}).compartilhaPrecos });
+                });
+                Object.keys(gruposLocais()).forEach(gid => { if (!vivos.has(gid)) grupoEncerrado(gid); });
+                salvarDadosLocais();
+            } catch (_) {}
+        }
+
+        function irParaGrupo(gid) {
+            fecharModalConta();
+            if (document.getElementById('modalConfig').classList.contains('hidden')) abrirConfig();
+            irConfig('grupos');
+        }
+
+        function renderizarTelaGrupos(box) {
+            if (!sessaoNuvem()) {
+                box.innerHTML = `<p class="text-[12.5px] font-bold text-stone-600 px-1 mb-2">Para compartilhar listas e preços com a família, entre com sua conta Google.</p>`
+                    + secaoConfig('Conta', linhaConfig('☁️', 'Entrar com Google', '', 'abrirLoginGoogle()'));
+                return;
+            }
+            const gs = Object.entries(gruposLocais());
+            const cartao = ([gid, g]) => {
+                const lista = listaDoGrupo(gid);
+                const membros = (g.membros || []).map(m => `<span class="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-stone-100 text-[11px] font-bold text-stone-700">${m.foto ? `<img src="${escaparHtml(m.foto)}" referrerpolicy="no-referrer" class="w-4 h-4 rounded-full">` : '👤'} ${escaparHtml(m.eu ? 'Você' : m.nome)}${m.dono ? ' ⭐' : ''}${m.compartilhaPrecos ? ' 💲' : ''}</span>`).join(' ');
+                return `<div class="bg-white border border-stone-200 rounded-2xl p-3.5 mt-3">
+                    <div class="flex items-center justify-between gap-2">
+                        <div class="min-w-0"><p class="text-base font-black text-stone-900 truncate">👥 ${escaparHtml(g.nome)}</p>
+                        <p class="text-[11.5px] font-bold text-stone-500">Lista: ${escaparHtml(lista ? lista.nome : '-')}</p></div>
+                        <button type="button" onclick="convidarParaGrupo('${gid}')" class="shrink-0 h-9 px-3 rounded-xl cor-primaria-bg bg-[#556B2F] text-white text-xs font-black">＋ Convidar</button>
+                    </div>
+                    <div class="flex flex-wrap gap-1.5 mt-2.5">${membros}</div>
+                    <button type="button" onclick="alternarPrecosNoGrupo('${gid}')" class="w-full flex items-center justify-between gap-3 mt-3 pt-3 border-t border-stone-100 text-left">
+                        <span><span class="block text-sm font-black text-stone-900">Compartilhar meus preços</span><span class="block text-[11.5px] font-bold text-stone-500">Todos os preços que você registrar aparecem para o grupo</span></span>
+                        ${chaveConfig(!!g.compartilhaPrecos)}
+                    </button>
+                    <button type="button" onclick="sairDoGrupo('${gid}')" class="mt-3 text-[12px] font-black text-rose-500">${g.souDono ? 'Encerrar o grupo' : 'Sair do grupo'}</button>
+                </div>`;
+            };
+            box.innerHTML = (gs.length ? gs.map(cartao).join('') : `<div class="bg-white border border-stone-200 rounded-2xl p-4 text-center"><p class="text-3xl">👥</p><p class="text-sm font-black text-stone-900 mt-1">Você ainda não tem grupos</p><p class="text-[12px] font-bold text-stone-500 mt-1">Na aba Lista de Compras, toque em "Compartilhar esta lista" para criar um grupo com a família ou os amigos.</p></div>`)
+                + `<p class="text-[11px] font-semibold text-stone-500 px-1 mt-3">💲 = compartilha os preços • ⭐ = criou o grupo</p>
+                   <p class="mt-2 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2 text-[11px] font-extrabold text-amber-800">⚠️ Registrar preços ao mesmo tempo funciona sem problema. Já editar ou apagar o mesmo item ao mesmo tempo pode valer só uma das mudanças. Preços corrigidos ou apagados não são corrigidos nos outros celulares.</p>`;
+        }
+
+        async function alternarPrecosNoGrupo(gid) {
+            const g = gruposLocais()[gid];
+            if (!g) return;
+            const novo = !g.compartilhaPrecos;
+            try { await chamarNuvem('PATCH', `/grupos/${gid}/eu`, { compartilhaPrecos: novo }); }
+            catch (_) { mostrarToast('Não consegui mudar agora. Confira a internet.'); return; }
+            g.compartilhaPrecos = novo;
+            (g.membros || []).forEach(m => { if (m.eu) m.compartilhaPrecos = novo; });
+            salvarDadosLocais();
+            renderizarConfig();
+            mostrarToast(novo ? '💲 Seus preços vão aparecer para o grupo.' : 'Seus próximos preços não serão mais compartilhados.');
+            if (novo) agendarSyncGrupos(0);
+        }
+
+        function sairDoGrupo(gid) {
+            const g = gruposLocais()[gid];
+            if (!g) return;
+            abrirModalConfirmacao(g.souDono ? `Encerrar "${g.nome}"?` : `Sair de "${g.nome}"?`,
+                g.souDono ? 'O grupo acaba para todos. Cada um continua com a lista e os preços que já tem.' : 'Você para de receber as mudanças do grupo. A lista e os preços continuam no seu celular.',
+                async () => {
+                    try { await chamarNuvem('POST', `/grupos/${gid}/sair`); } catch (e) { if (e.message !== 'sessao') { mostrarToast('Não consegui agora. Confira a internet.'); return; } }
+                    const lista = listaDoGrupo(gid);
+                    if (lista) { delete lista.grupoId; lista.icone = '🛒'; }
+                    delete gruposLocais()[gid];
+                    salvarDadosLocais();
+                    atualizarSeletoresListas();
+                    renderizarConfig();
+                    mostrarToast(g.souDono ? 'Grupo encerrado.' : 'Você saiu do grupo.');
+                }, g.souDono ? 'Encerrar' : 'Sair');
+        }
+
+        // ================= PREÇOS DA COMUNIDADE (anônimos, opcional) =================
+        const CHAVE_FILA_COMUNIDADE = 'price_tag_fila_comunidade';
+        var enviandoComunidade = false;
+
+        function guardarParaComunidade(reg) {
+            if (!dadosApp.comunidade || !reg || !eanValido(reg.ean) || !(Number(reg.preco) > 0)) return;
+            const fila = lerJsonLocal(CHAVE_FILA_COMUNIDADE) || [];
+            fila.push({ ean: normalizarEan(reg.ean), preco: Number(reg.preco), quantidade: reg.quantidade || 1, unidade: reg.unidade || 'un', loja: reg.loja || '', cnpj: reg.cnpj || '', data: reg.data || obterDataHojeFormatada() });
+            gravarJsonLocal(CHAVE_FILA_COMUNIDADE, fila.slice(-2000));
+            setTimeout(enviarComunidade, 3000);
+        }
+
+        async function enviarComunidade() {
+            if (enviandoComunidade || !dadosApp.comunidade || !sessaoNuvem() || !navigator.onLine) return;
+            const fila = lerJsonLocal(CHAVE_FILA_COMUNIDADE) || [];
+            if (!fila.length) return;
+            enviandoComunidade = true;
+            try {
+                const lote = fila.slice(0, 300);
+                await chamarNuvem('POST', '/comunidade/precos', { registros: lote });
+                gravarJsonLocal(CHAVE_FILA_COMUNIDADE, (lerJsonLocal(CHAVE_FILA_COMUNIDADE) || []).slice(lote.length));
+            } catch (_) {} finally { enviandoComunidade = false; }
+        }
+
+        function alternarComunidade() {
+            dadosApp.comunidade = !dadosApp.comunidade;
+            salvarDadosLocais();
+            renderizarConfig();
+            mostrarToast(dadosApp.comunidade ? '🤝 Obrigado! Seus preços com código de barras vão ajudar a comunidade, sem seu nome.' : 'Você parou de enviar preços para a comunidade.');
+        }
+
+        function perguntarComunidadeUmaVez() {
+            if (dadosApp.comunidade !== undefined || !sessaoNuvem()) return;
+            abrirModalConfirmacao('Ajudar a comunidade? 🤝',
+                'Os preços que você registrar com código de barras (lendo o código ou a nota fiscal) são enviados sem seu nome nem e-mail, para todos saberem onde cada produto está mais barato. Dá para desligar quando quiser em Configurações.',
+                () => { dadosApp.comunidade = true; salvarDadosLocais(); mostrarToast('🤝 Obrigado por ajudar!'); }, 'Sim, ajudar');
+            dadosApp.comunidade = false;
+            salvarDadosLocais();
         }
 
         // ================= CÓDIGO DE BARRAS (EAN) =================
@@ -8398,6 +8873,7 @@
             if (!(preco > 0)) { mostrarToast('Digite o preço que está na gôndola.'); document.getElementById('scanPreco').focus(); return; }
             if (loja) lojaUltimoScan = loja;
             const { item, vinculo } = achado;
+            if (loja) guardarParaComunidade({ ean: scanAtual.codigo, preco, quantidade: vinculo.quantidade, unidade: vinculo.unidade, loja });
             fecharResultadoScan();
             abrirModalPrecoRapido(null, item.id, loja);
             document.getElementById('rapidoInputLocal').value = loja;
@@ -8618,6 +9094,7 @@
         let listaRecebida = null;
 
         function verificarLinkDeLista() {
+            if (verificarLinkDeGrupo()) return;
             const h = location.hash || '';
             if (!h.startsWith('#lista=')) return;
             const lista = decodificarLista(h.slice(7));
@@ -9175,6 +9652,7 @@
             if (cb) cb(saida);
         }
 
+        var cnpjNotaAtual = '';
         function extrairDoTextoManualNota() {
             const texto = (document.getElementById('notaTextoItens').value || '').trim();
             if (!texto) {
@@ -9182,6 +9660,8 @@
                 return;
             }
             const analisado = extrairDadosReaisDaNota(texto);
+            const mCnpj = texto.match(/CNPJ[^0-9]{0,15}(\d{2}\.?\d{3}\.?\d{3}\s*\/?\s*\d{4}\s*-?\s*\d{2})/i);
+            cnpjNotaAtual = mCnpj ? mCnpj[1].replace(/\D/g, '') : '';
             if (analisado.estabelecimento && !document.getElementById('notaLocal').value.trim()) {
                 document.getElementById('notaLocal').value = analisado.estabelecimento;
             }
@@ -9415,6 +9895,7 @@
                 } else if (linha.ean) {
                     vincularEan(item, linha.ean, { quantidade: linha.qtd, unidade: linha.unidade });
                 }
+                if (linha.ean) guardarParaComunidade({ ean: linha.ean, preco: Number(linha.preco), quantidade: qtdLinha, unidade: uniLinha, loja: local, cnpj: cnpjNotaAtual });
                 economiaNota += calcularEconomiaCompra(item, local, Number(linha.preco), qtdLinha, uniLinha, 1);
                 registrarPrecoNoItem(item, local, Number(linha.preco), qtdLinha, uniLinha, marcaLinha, false);
             });
