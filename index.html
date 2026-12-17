@@ -305,7 +305,7 @@
             </div>
 
             <!-- Dica discreta dos gestos -->
-            <div id="dicaGestosBanner" class="bg-white/80 border border-stone-200/80 rounded-xl px-2 py-1.5 flex items-center justify-between gap-1.5 text-[10px] font-bold text-stone-600">
+            <div id="dicaGestosBanner" class="ocultar-modo-facil bg-white/80 border border-stone-200/80 rounded-xl px-2 py-1.5 flex items-center justify-between gap-1.5 text-[10px] font-bold text-stone-600">
                 <div class="flex-1 min-w-0 grid grid-cols-3 gap-1.5">
                     <span class="flex items-center justify-center gap-1 rounded-lg bg-amber-50 border border-amber-200 px-1.5 py-1 text-amber-800">
                         <span aria-hidden="true">←</span>
@@ -674,10 +674,17 @@
     </div>
 
 
+    <!-- ==================== AVISO DO TESTE GRÁTIS ==================== -->
+    <div id="modalAvisoTeste" class="hidden fixed inset-0 z-[57] bg-black/55 backdrop-blur-[2px] flex items-end sm:items-center justify-center" onclick="fecharAvisoTeste()">
+        <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl shadow-2xl px-5 pt-5 pb-[max(1.2rem,env(safe-area-inset-bottom))] text-center anim-fade-up" onclick="event.stopPropagation()">
+            <div id="corpoAvisoTeste"></div>
+        </div>
+    </div>
+
     <!-- ==================== LEITOR DE CÓDIGO DE BARRAS ==================== -->
     <div id="modalScanner" class="hidden fixed inset-0 z-[56] flex flex-col" style="background:#000">
         <div class="relative flex-1 overflow-hidden">
-            <video id="videoScanner" playsinline muted autoplay class="absolute inset-0 w-full h-full object-cover"></video>
+            <video id="videoScanner" playsinline muted autoplay onclick="focarScannerNoToque()" class="absolute inset-0 w-full h-full object-cover"></video>
             <div class="absolute inset-0 pointer-events-none flex items-center justify-center">
                 <div class="moldura-scanner"><span class="laser-scanner"></span></div>
             </div>
@@ -751,7 +758,7 @@
                         <i class="fa-solid fa-xmark"></i>
                     </button>
                         <button type="button" id="btnVozBusca" onclick="abrirVoz()" aria-label="Falar" title="Falar o preço ou buscar por voz" class="hidden w-9 h-9 rounded-xl bg-[#141A12] text-[#A3E635] flex items-center justify-center active:scale-90"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v4"/></svg></button>
-                        <button type="button" id="btnScanBusca" onclick="abrirScanner()" aria-label="Ler código de barras" title="Ler o código de barras do produto" class="w-9 h-9 rounded-xl bg-[#A3E635] text-[#141A12] flex items-center justify-center active:scale-90"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" aria-hidden="true"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/><path d="M7 8v8M10.5 8v8M14 8v8M17 8v8"/></svg></button>
+                        <button type="button" id="btnScanBusca" onclick="abrirScanner()"  aria-label="Ler código de barras" title="Ler o código de barras do produto" class="ocultar-modo-facil w-9 h-9 rounded-xl bg-[#A3E635] text-[#141A12] flex items-center justify-center active:scale-90"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" aria-hidden="true"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/><path d="M7 8v8M10.5 8v8M14 8v8M17 8v8"/></svg></button>
                     </div>
                 </div>
                 <div class="ocultar-modo-facil flex items-center bg-stone-50 border border-stone-200 rounded-2xl p-1 gap-1 shrink-0">
@@ -2467,10 +2474,10 @@
                 }).join('');
                 caixa.innerHTML = `
                     <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1">${chips}
-                        <button type="button" onclick="abrirFormLista('nova')" class="shrink-0 px-3 py-1.5 rounded-xl text-xs font-black border-2 border-dashed border-[#556B2F] text-[#556B2F] bg-white">＋ Nova lista</button>
+                        <button type="button" onclick="abrirFormLista('nova')" class="ocultar-modo-facil shrink-0 px-3 py-1.5 rounded-xl text-xs font-black border-2 border-dashed border-[#556B2F] text-[#556B2F] bg-white">＋ Nova lista</button>
                     </div>
-                    <button type="button" onclick="porFavoritosNaLista()" class="w-full py-2 rounded-xl bg-amber-50 border border-amber-300 text-amber-900 text-xs font-black">⭐ Pôr meus favoritos nesta lista</button>
-                    <div class="flex items-center gap-2 text-[11px] font-bold">
+                    <button type="button" onclick="porFavoritosNaLista()" class="ocultar-modo-facil w-full py-2 rounded-xl bg-amber-50 border border-amber-300 text-amber-900 text-xs font-black">⭐ Pôr meus favoritos nesta lista</button>
+                    <div class="ocultar-modo-facil flex items-center gap-2 text-[11px] font-bold">
                         <button type="button" onclick="abrirFormLista('renomear')" class="text-stone-500 underline">Renomear</button>
                         ${dadosApp.listasCompras.length > 1 ? `<button type="button" onclick="excluirListaAtiva()" class="text-rose-500 underline">Excluir esta lista</button>` : ''}
                     </div>
@@ -2802,6 +2809,7 @@
 
         // ================= MODO FÁCIL E LAYOUT =================
         function alternarModoFacil() {
+            if (dadosApp.modoFacil && !exigirPro('Modo Completo')) return;
             dadosApp.modoFacil = !dadosApp.modoFacil;
             salvarDadosLocais();
             aplicarModoFacilUI();
@@ -2811,6 +2819,7 @@
                 renderizarProdutos();
             }
             if (itemIdEmEdicao) renderizarDetalhesItem();
+            if (abaAtual === 'compras') renderizarAbaListaCompras();
             mostrarToast(dadosApp.modoFacil ? 'Modo Fácil ativado (Ícones Pequenos)!' : 'Modo Completo ativado!');
         }
 
@@ -4971,7 +4980,7 @@
                 const subtotal = precoUnit * qtd;
 
                 let linhaAlt = '';
-                if (melhor && alt) {
+                if (melhor && alt && !dadosApp.modoFacil) {
                     const temRank = rankComparacaoLista === 'max' ? ranking.length > 1 : ranking.length >= Number(rankComparacaoLista);
                     linhaAlt = temRank
                         ? `<p class="text-[11px] font-bold text-amber-800 truncate">${rotuloCurto}: ${escaparHtml(alt.local)} • ${formatarMoeda(alt.preco)} (${formatarMedida(alt.quantidade, alt.unidade)})</p>`
@@ -4983,7 +4992,7 @@
                     : (item.somenteLista ? 'Só na lista • toque para cadastrar o preço' : 'Sem preço cadastrado');
 
                 const comprado = itemComprado(item);
-                const lojaAqui = dadosApp.lojaAtualCompra || '';
+                const lojaAqui = dadosApp.modoFacil ? '' : (dadosApp.lojaAtualCompra || '');
                 const entradaAqui = lojaAqui ? ranking.find(e => normalizarTextoBusca(e.local) === normalizarTextoBusca(lojaAqui)) : null;
                 const linhaAqui = lojaAqui
                     ? (entradaAqui
@@ -5079,8 +5088,17 @@
                 <button type="button" onclick="abrirFinalizarCompra()" class="w-full py-3 rounded-2xl bg-amber-400 hover:bg-amber-300 text-stone-900 text-sm font-black shadow-sm active:scale-[0.99]">
                     ✅ Finalizar compra (${qtdComprados} ${qtdComprados === 1 ? 'item' : 'itens'}) e confirmar preços
                 </button>` : '';
-            corpo.innerHTML = renderizarBarraEstouNaLoja() + resumoTopo + renderizarRoteiroCompras(itensCompra.filter(i => !itemComprado(i))) + comparativo
-                + `<div class="space-y-2">${linhasHtml}</div>` + barraFinalizar;
+            if (dadosApp.modoFacil) {
+                // Fácil: só a lista, com o total no fim
+                corpo.innerHTML = `<div class="space-y-2">${linhasHtml}</div>` + `
+                    <div class="sup-escura cor-primaria-bg bg-[#556B2F] text-white rounded-3xl px-4 py-3 flex items-center justify-between gap-2 shadow-sm">
+                        <span class="text-[11px] font-black uppercase text-amber-200">Total (${itensCompra.length} ${itensCompra.length === 1 ? 'item' : 'itens'})</span>
+                        <span class="text-xl font-black">${formatarMoeda(r.total)}</span>
+                    </div>` + barraFinalizar;
+            } else {
+                corpo.innerHTML = renderizarBarraEstouNaLoja() + resumoTopo + renderizarRoteiroCompras(itensCompra.filter(i => !itemComprado(i))) + comparativo
+                    + `<div class="space-y-2">${linhasHtml}</div>` + barraFinalizar;
+            }
             anexarGestosNaListaCompras();
         }
 
@@ -5695,6 +5713,7 @@
         }
 
         function renderizarBarraEstouNaLoja() {
+            if (dadosApp.modoFacil) return '';
             const loja = dadosApp.lojaAtualCompra;
             if (loja) {
                 return `
@@ -6510,6 +6529,7 @@
         // Fecha o que estiver aberto por cima, ou volta para a aba anterior. Retorna false se não havia nada.
         function voltarDentroDoApp() {
             const ordem = [
+                ['modalAvisoTeste', () => fecharAvisoTeste()],
                 ['modalScanner', () => fecharScanner()],
                 ['modalResultadoScan', () => fecharResultadoScan()],
                 ['modalPro', () => fecharTelaPro()],
@@ -6567,7 +6587,7 @@
 
             // Janelas que, ao abrir, viram um passo do "voltar"
             const ids = ['modalPro', 'modalConfirmacao', 'modalCorteNota', 'modalCategorizarMassa', 'modalSalvarCalc', 'modalPerfilLoja',
-                'modalListaLojas', 'modalFinalizarCompra', 'modalPrecoRapido', 'modalCadastrar', 'modalDetalhesItem', 'modalGrupo', 'modalBackup', 'modalInstalar', 'modalConfig', 'modalEconomia', 'modalVoz', 'modalScanner', 'modalResultadoScan'];
+                'modalListaLojas', 'modalFinalizarCompra', 'modalPrecoRapido', 'modalCadastrar', 'modalDetalhesItem', 'modalGrupo', 'modalBackup', 'modalInstalar', 'modalConfig', 'modalEconomia', 'modalVoz', 'modalScanner', 'modalResultadoScan', 'modalAvisoTeste'];
             const obs = new MutationObserver(muts => {
                 muts.forEach(m => {
                     const el = m.target;
@@ -7704,6 +7724,7 @@
 
         async function abrirScanner() {
             if (!exigirPro('Leitor de código de barras')) return;
+            if (dadosApp.modoFacil) { mostrarToast('O leitor de código de barras fica no Modo Completo.'); return; }
             const modal = document.getElementById('modalScanner');
             document.getElementById('inputCodigoManual').value = '';
             document.getElementById('btnLanternaScanner').classList.add('hidden');
@@ -7720,7 +7741,7 @@
             let stream;
             try {
                 stream = await navigator.mediaDevices.getUserMedia({
-                    video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 } },
+                    video: { facingMode: { ideal: 'environment' }, width: { ideal: 1920 }, height: { ideal: 1080 } },
                     audio: false
                 });
             } catch (e) {
@@ -7736,7 +7757,9 @@
             video.srcObject = stream;
             try { await video.play(); } catch (_) {}
             configurarLanternaScanner();
+            await configurarFocoScanner();
             scannerAtivo = true;
+            agendarDicaFocoScanner();
 
             if (await prepararDetectorNativo()) { statusScanner('Centralize o código na moldura'); lerComDetectorNativo(); }
             else lerComZxing();
@@ -7796,10 +7819,14 @@
             const passo = () => {
                 if (!scannerAtivo || !scannerLeitorZx) return;
                 if (video.readyState >= 2 && video.videoWidth) {
-                    const escala = Math.min(1, 1000 / video.videoWidth);
-                    canvas.width = Math.round(video.videoWidth * escala);
-                    canvas.height = Math.round(video.videoHeight * escala);
-                    ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+                    // Só a faixa do meio (onde fica a moldura), sem reduzir demais: mais nitidez nas barras
+                    const vw = video.videoWidth, vh = video.videoHeight;
+                    const sw = Math.round(vw * 0.9), sh = Math.round(vh * 0.5);
+                    const sx = Math.round((vw - sw) / 2), sy = Math.round((vh - sh) / 2);
+                    const escala = Math.min(1, 1200 / sw);
+                    canvas.width = Math.round(sw * escala);
+                    canvas.height = Math.round(sh * escala);
+                    ctx.drawImage(video, sx, sy, sw, sh, 0, 0, canvas.width, canvas.height);
                     try {
                         const bitmap = new ZXing.BinaryBitmap(new ZXing.HybridBinarizer(new ZXing.HTMLCanvasElementLuminanceSource(canvas)));
                         const cod = scannerLeitorZx.decodeWithState(bitmap).getText();
@@ -7809,6 +7836,50 @@
                 setTimeout(passo, 150);
             };
             passo();
+        }
+
+        // Foco: muitos Android abrem a câmera com o foco travado de longe e o código fica borrado de perto
+        let scannerCapacidades = {};
+        let timerDicaFoco = null;
+        async function configurarFocoScanner() {
+            const track = scannerStream && scannerStream.getVideoTracks()[0];
+            if (!track) return;
+            try { scannerCapacidades = track.getCapabilities ? (track.getCapabilities() || {}) : {}; } catch (_) { scannerCapacidades = {}; }
+            const ajustes = {};
+            const modos = scannerCapacidades.focusMode || [];
+            if (modos.includes('continuous')) ajustes.focusMode = 'continuous';
+            // Um pouco de zoom deixa ler a ~20 cm, distância em que o foco funciona
+            const z = scannerCapacidades.zoom;
+            if (z && z.max >= 1.5) ajustes.zoom = Math.max(z.min || 1, Math.min(2, z.max));
+            if (Object.keys(ajustes).length) {
+                try { await track.applyConstraints({ advanced: [ajustes] }); } catch (_) {
+                    for (const [k, v] of Object.entries(ajustes)) { try { await track.applyConstraints({ advanced: [{ [k]: v }] }); } catch (__) {} }
+                }
+            }
+        }
+
+        async function focarScannerNoToque() {
+            const track = scannerStream && scannerStream.getVideoTracks()[0];
+            const modos = scannerCapacidades.focusMode || [];
+            if (!track || !scannerAtivo) return;
+            statusScanner('Focando…');
+            try {
+                if (modos.includes('single-shot')) {
+                    await track.applyConstraints({ advanced: [{ focusMode: 'single-shot', pointsOfInterest: [{ x: 0.5, y: 0.5 }] }] });
+                    setTimeout(() => { if (modos.includes('continuous') && scannerAtivo) track.applyConstraints({ advanced: [{ focusMode: 'continuous' }] }).catch(() => {}); }, 1500);
+                } else if (modos.includes('continuous')) {
+                    await track.applyConstraints({ advanced: [{ focusMode: 'manual' }] }).catch(() => {});
+                    await track.applyConstraints({ advanced: [{ focusMode: 'continuous' }] });
+                }
+            } catch (_) {}
+            setTimeout(() => { if (scannerAtivo) statusScanner('Centralize o código na moldura'); }, 900);
+        }
+
+        function agendarDicaFocoScanner() {
+            clearTimeout(timerDicaFoco);
+            timerDicaFoco = setTimeout(() => {
+                if (scannerAtivo) statusScanner('Ficou borrado? Afaste o celular uns 20 cm e toque na tela para focar.');
+            }, 5000);
         }
 
         function configurarLanternaScanner() {
@@ -7833,6 +7904,7 @@
 
         function pararCameraScanner() {
             scannerAtivo = false;
+            clearTimeout(timerDicaFoco);
             scannerLeitorZx = null;
             if (scannerStream) { try { scannerStream.getTracks().forEach(t => t.stop()); } catch (_) {} }
             scannerStream = null;
@@ -8264,7 +8336,7 @@
         const PRO_LIGADO = false;
         const PRO_PRODUTOS = ['pro_mensal', 'pro_anual'];
         const PRO_LIMITE_LISTAS = 2;
-        const PRO_DIAS_TESTE = 7;
+        const PRO_DIAS_TESTE = 30; // quem instala ganha 30 dias do Modo Completo
         const PRO_DIAS_TESTE_ANTIGOS = 30; // quem já usava o app antes do Pro ganha 1 mês
         const DIA_MS = 24 * 60 * 60 * 1000;
 
@@ -8372,6 +8444,7 @@
             dadosApp.pro.comprado = true;
             dadosApp.pro.produto = produto;
             dadosApp.pro.verificadoEm = Date.now();
+            if (dadosApp.pro.voltouSimples && dadosApp.modoFacil) { dadosApp.modoFacil = false; dadosApp.pro.voltouSimples = false; aplicarModoFacilUI(); }
             salvarDadosLocais();
             atualizarMenuPro();
             aplicarTema();
@@ -8413,14 +8486,78 @@
                     if (!silencioso) { fecharTelaPro(); mostrarToast('✅ Compra restaurada. Pro ativo!'); }
                 } else {
                     // assinatura cancelada/vencida: volta ao grátis
-                    if (dadosApp.pro && dadosApp.pro.comprado) { dadosApp.pro.comprado = false; salvarDadosLocais(); atualizarMenuPro(); aplicarTema(); }
+                    if (dadosApp.pro && dadosApp.pro.comprado) { dadosApp.pro.comprado = false; salvarDadosLocais(); atualizarMenuPro(); aplicarTema(); verificarFimDoTeste(); }
                     if (!silencioso) document.getElementById('statusPro').innerText = 'Nenhuma compra encontrada nesta conta Google.';
                 }
             } catch (e) { console.warn('restaurar Pro', e); }
         }
 
+        // Fim do teste: quem não assinou volta para o Modo Fácil (grátis), com todos os dados
+        function verificarFimDoTeste() {
+            if (!cobrancaAtiva()) return;
+            const p = dadosApp.pro || (dadosApp.pro = {});
+            if (!temPro()) {
+                if (!dadosApp.modoFacil) {
+                    dadosApp.modoFacil = true;
+                    p.voltouSimples = true;
+                    salvarDadosLocais();
+                    aplicarModoFacilUI();
+                    if (abaAtual === 'nota') selecionarAba('principal'); else renderizarProdutos();
+                    if (abaAtual === 'compras') renderizarAbaListaCompras();
+                    if (!p.avisoFimMostrado) { p.avisoFimMostrado = true; salvarDadosLocais(); setTimeout(() => mostrarAvisoTeste(0), 900); }
+                }
+                return;
+            }
+            if (p.comprado) return;
+            const dias = diasRestantesTeste();
+            p.avisosTeste = p.avisosTeste || [];
+            const marco = dias <= 1 ? 1 : (dias <= 5 ? 5 : 0);
+            if (marco && !p.avisosTeste.includes(marco)) {
+                p.avisosTeste.push(marco);
+                salvarDadosLocais();
+                setTimeout(() => mostrarAvisoTeste(dias), 900);
+            }
+        }
+
+        function mostrarAvisoTeste(dias) {
+            const economia = Number((dadosApp.jogo || {}).economiaTotal) || 0;
+            const box = document.getElementById('corpoAvisoTeste');
+            if (!box) return;
+            const linhaEconomia = economia > 0
+                ? `<div class="mt-3 rounded-2xl bg-[#141A12] px-4 py-3 text-center"><p class="text-[10px] font-black uppercase" style="color:#A3E635">Você já economizou</p><p class="text-2xl font-black text-white">${formatarMoeda(economia)}</p></div>`
+                : '';
+            const vantagens = ['📍 Estou na loja e leitor de código de barras', '🗺️ Roteiro de compras por loja', '💰 Quanto você economiza em cada compra', '🧾 Leitura de nota fiscal e gráficos']
+                .map(v => `<p class="text-[12.5px] font-bold text-stone-700">${v}</p>`).join('');
+            box.innerHTML = dias > 0 ? `
+                <p class="text-3xl">⏳</p>
+                <p class="text-lg font-black text-stone-900 mt-1">${dias === 1 ? 'Último dia' : `Faltam ${dias} dias`} do seu teste do Modo Completo</p>
+                <p class="text-[12.5px] font-bold text-stone-500 mt-1">Depois disso o app volta para o Modo Fácil, que é grátis. Seus itens, preços e listas continuam todos aqui.</p>
+                ${linhaEconomia}
+                <div class="mt-3 space-y-1 text-left">${vantagens}</div>
+                <div class="grid gap-2 mt-4" style="grid-template-columns:1fr 2fr">
+                    <button type="button" onclick="fecharAvisoTeste()" class="h-12 rounded-2xl bg-stone-100 text-stone-700 text-sm font-black">Depois</button>
+                    <button type="button" onclick="fecharAvisoTeste(); abrirTelaPro()" class="cor-primaria-bg bg-[#556B2F] text-white h-12 rounded-2xl text-sm font-black">Continuar no Completo</button>
+                </div>` : `
+                <p class="text-3xl">🏷️</p>
+                <p class="text-lg font-black text-stone-900 mt-1">Seu teste do Modo Completo terminou</p>
+                <p class="text-[12.5px] font-bold text-stone-500 mt-1">Você continua no Modo Fácil, grátis: seus itens, preços e listas estão todos aqui, e o app segue mostrando onde cada item sai mais barato.</p>
+                ${linhaEconomia}
+                <p class="text-[11px] font-black uppercase text-stone-500 mt-3 text-left">No Completo você tinha</p>
+                <div class="mt-1 space-y-1 text-left">${vantagens}</div>
+                <div class="grid gap-2 mt-4" style="grid-template-columns:1fr 2fr">
+                    <button type="button" onclick="fecharAvisoTeste()" class="h-12 rounded-2xl bg-stone-100 text-stone-700 text-sm font-black">Ficar no Fácil</button>
+                    <button type="button" onclick="fecharAvisoTeste(); abrirTelaPro()" class="cor-primaria-bg bg-[#556B2F] text-white h-12 rounded-2xl text-sm font-black">Voltar pro Completo</button>
+                </div>`;
+            document.getElementById('modalAvisoTeste').classList.remove('hidden');
+        }
+
+        function fecharAvisoTeste() {
+            document.getElementById('modalAvisoTeste')?.classList.add('hidden');
+        }
+
         function iniciarPro() {
             iniciarTesteProSeNecessario();
+            verificarFimDoTeste();
             atualizarMenuPro();
             if (cobrancaAtiva()) restaurarComprasPro(true); // confere na Play se a assinatura segue ativa
         }
