@@ -3706,6 +3706,7 @@
                 data: obterDataHojeFormatada()
             });
 
+            if (typeof aplicandoGrupo === 'undefined' || !aplicandoGrupo) registrarNaComunidade(item, nomeLocalFinal, preco, qtd, unidade, marcaFinal);
             return !!chaveExistente;
         }
 
@@ -7042,7 +7043,7 @@
             const nGrupos = Object.keys(dadosApp.grupos || {}).length;
             box.innerHTML = linhaContaConfig()
                 + secaoConfig('Família e amigos', linhaConfig('👥', 'Meus grupos', nGrupos ? `${nGrupos} ${nGrupos === 1 ? 'grupo' : 'grupos'} • lista e preços compartilhados` : 'Compartilhe listas e preços com quem mora com você', "irConfig('grupos')"))
-                + secaoConfig('Comunidade', linhaConfig('🤝', 'Ajudar a comunidade', 'Envia, sem seu nome, os preços com código de barras que você registra', 'alternarComunidade()', chaveConfig(!!dadosApp.comunidade)))
+                + secaoConfig('Comunidade', linhaConfig('🤝', 'Ajudar a comunidade', 'Envia seus preços sem seu nome, para todos verem onde está mais barato', 'alternarComunidade()', chaveConfig(!!dadosApp.comunidade)))
                 + pro
                 + secaoConfig('Recompensas', linhaConfig('🪙', 'Minha economia e moedas', `${jogo().moedas} moedas • medalhas e quanto você economizou`, 'abrirEconomia()'))
                 + secaoConfig('Idioma e moeda',
@@ -7256,7 +7257,7 @@
             <p><b>Seus dados ficam no seu celular.</b> Os itens, preços, lojas e listas que você cadastra são guardados na memória deste aparelho.</p>
             <p><b>Cópia na nuvem (opcional).</b> Se você entrar com sua conta Google, o app guarda uma cópia dos seus dados no nosso servidor (Cloudflare) para você recuperar tudo em outro celular. Usamos só seu nome, e-mail e foto da conta Google para identificar você. Esses dados não são vendidos nem usados para publicidade.</p>
             <p><b>Grupos (opcional).</b> Se você criar ou entrar num grupo, as pessoas do grupo veem seu nome e foto, a lista compartilhada e, se você ligar essa opção, os preços que você registra.</p>
-            <p><b>Comunidade (opcional).</b> Se você ligar "Ajudar a comunidade", os preços registrados com código de barras (produto, preço, loja e data) são enviados sem seu nome, e-mail ou conta, para mostrar a todos onde cada produto está mais barato.</p>
+            <p><b>Comunidade (opcional).</b> Se você ligar "Ajudar a comunidade", os preços que você registra (produto, marca, preço, loja, CNPJ da loja quando vier da nota fiscal e data) são enviados sem seu nome, e-mail ou conta, para mostrar a todos onde cada produto está mais barato. Esses preços aparecem para outras pessoas como "enviados pela comunidade, não verificados".</p>
             <p><b>Sem rastreamento.</b> O app não pede documentos, telefone ou localização, e não usa ferramentas de rastreamento ou de publicidade.</p>
             <p><b>Câmera.</b> A câmera é usada apenas quando você escolhe ler uma nota fiscal. A leitura acontece no próprio celular e a foto não é guardada nem enviada.</p>
             <p><b>Compartilhamento.</b> Os dados só saem do celular quando você decide: ao enviar uma lista ou um link de lista pelo WhatsApp, ou exportar um backup ou planilha. O link de lista leva só os nomes e as quantidades dos itens.</p>
@@ -8424,15 +8425,34 @@
         }
 
         // ================= PREÇOS DA COMUNIDADE (anônimos, opcional) =================
-        const CHAVE_FILA_COMUNIDADE = 'price_tag_fila_comunidade';
+        var CHAVE_FILA_COMUNIDADE = 'price_tag_fila_comunidade';
         var enviandoComunidade = false;
 
-        function guardarParaComunidade(reg) {
-            if (!dadosApp.comunidade || !reg || !eanValido(reg.ean) || !(Number(reg.preco) > 0)) return;
+        // Origem do próximo preço registrado: 'nota' (nota fiscal), 'codigo' (leitor de código de barras) ou, sem isso, 'digitado'
+        var contextoComunidade = null;
+        function definirOrigemComunidade(ctx) { contextoComunidade = ctx ? Object.assign({ ate: Date.now() + 3 * 60 * 1000 }, ctx) : null; }
+
+        function registrarNaComunidade(item, loja, preco, qtd, unidade, marca) {
+            const ctx = contextoComunidade && contextoComunidade.ate > Date.now() ? contextoComunidade : null;
+            if (ctx && ctx.umaVez) contextoComunidade = null;
+            if (!dadosApp.comunidade || !item || !(Number(preco) > 0) || !loja) return;
+            // Código de barras: o que veio da nota/leitor, ou um código já ligado ao item com a mesma embalagem
+            let ean = ctx && ctx.ean ? normalizarEan(ctx.ean) : '';
+            if (!ean) {
+                const v = (item.eans || []).find(e => mesmaMedidaEmbalagem(e.quantidade, e.unidade, qtd, unidade));
+                if (v) ean = v.codigo;
+            }
             const fila = lerJsonLocal(CHAVE_FILA_COMUNIDADE) || [];
-            fila.push({ ean: normalizarEan(reg.ean), preco: Number(reg.preco), quantidade: reg.quantidade || 1, unidade: reg.unidade || 'un', loja: reg.loja || '', cnpj: reg.cnpj || '', data: reg.data || obterDataHojeFormatada() });
+            fila.push({
+                origem: ctx ? ctx.origem : 'digitado',
+                ean: eanValido(ean) ? ean : '',
+                nome: item.nome, categoria: obterCategoriasDoItem(item)[0] || '', marca: marca && marca !== 'Nota fiscal' ? marca : '',
+                preco: Number(preco), quantidade: normalizarQtdNumero(qtd), unidade: limparUnidade(unidade),
+                loja, cnpj: (ctx && ctx.cnpj) || '', data: obterDataHojeFormatada()
+            });
             gravarJsonLocal(CHAVE_FILA_COMUNIDADE, fila.slice(-2000));
-            setTimeout(enviarComunidade, 3000);
+            clearTimeout(registrarNaComunidade._t);
+            registrarNaComunidade._t = setTimeout(enviarComunidade, 4000);
         }
 
         async function enviarComunidade() {
@@ -8451,13 +8471,13 @@
             dadosApp.comunidade = !dadosApp.comunidade;
             salvarDadosLocais();
             renderizarConfig();
-            mostrarToast(dadosApp.comunidade ? '🤝 Obrigado! Seus preços com código de barras vão ajudar a comunidade, sem seu nome.' : 'Você parou de enviar preços para a comunidade.');
+            mostrarToast(dadosApp.comunidade ? '🤝 Obrigado! Seus preços vão ajudar a comunidade, sem seu nome.' : 'Você parou de enviar preços para a comunidade.');
         }
 
         function perguntarComunidadeUmaVez() {
             if (dadosApp.comunidade !== undefined || !sessaoNuvem()) return;
             abrirModalConfirmacao('Ajudar a comunidade? 🤝',
-                'Os preços que você registrar com código de barras (lendo o código ou a nota fiscal) são enviados sem seu nome nem e-mail, para todos saberem onde cada produto está mais barato. Dá para desligar quando quiser em Configurações.',
+                'Os preços que você registrar (produto, preço, loja e data) são enviados sem seu nome nem e-mail, para todos saberem onde cada produto está mais barato. Dá para desligar quando quiser em Configurações.',
                 () => { dadosApp.comunidade = true; salvarDadosLocais(); mostrarToast('🤝 Obrigado por ajudar!'); }, 'Sim, ajudar');
             dadosApp.comunidade = false;
             salvarDadosLocais();
@@ -8873,7 +8893,7 @@
             if (!(preco > 0)) { mostrarToast('Digite o preço que está na gôndola.'); document.getElementById('scanPreco').focus(); return; }
             if (loja) lojaUltimoScan = loja;
             const { item, vinculo } = achado;
-            if (loja) guardarParaComunidade({ ean: scanAtual.codigo, preco, quantidade: vinculo.quantidade, unidade: vinculo.unidade, loja });
+            definirOrigemComunidade({ origem: 'codigo', ean: scanAtual.codigo, umaVez: true });
             fecharResultadoScan();
             abrirModalPrecoRapido(null, item.id, loja);
             document.getElementById('rapidoInputLocal').value = loja;
@@ -9895,9 +9915,10 @@
                 } else if (linha.ean) {
                     vincularEan(item, linha.ean, { quantidade: linha.qtd, unidade: linha.unidade });
                 }
-                if (linha.ean) guardarParaComunidade({ ean: linha.ean, preco: Number(linha.preco), quantidade: qtdLinha, unidade: uniLinha, loja: local, cnpj: cnpjNotaAtual });
+                definirOrigemComunidade({ origem: 'nota', ean: linha.ean || '', cnpj: cnpjNotaAtual, umaVez: true });
                 economiaNota += calcularEconomiaCompra(item, local, Number(linha.preco), qtdLinha, uniLinha, 1);
                 registrarPrecoNoItem(item, local, Number(linha.preco), qtdLinha, uniLinha, marcaLinha, false);
+                definirOrigemComunidade(null);
             });
             somarEconomia(economiaNota);
             jogo().notas = (jogo().notas || 0) + 1;
