@@ -1,6 +1,6 @@
 // Price Tag – modo offline
 // Ao publicar uma versão nova do app, troque o número abaixo para os celulares baixarem a atualização.
-const VERSAO = 'price-tag-v29';
+const VERSAO = 'price-tag-v30';
 const ARQUIVOS_BASE = [
   './',
   './index.html',
@@ -27,6 +27,9 @@ self.addEventListener('activate', (event) => {
 self.addEventListener('fetch', (event) => {
   const req = event.request;
   if (req.method !== 'GET') return;
+  // Servidor da nuvem e login do Google: sempre direto pela internet, nunca guardado
+  const host = new URL(req.url).hostname;
+  if (host.endsWith('workers.dev') || host === 'accounts.google.com' || host.endsWith('googleusercontent.com')) return;
 
   // Página do app: tenta a internet primeiro (pega a versão nova); sem internet, usa a guardada
   if (req.mode === 'navigate') {

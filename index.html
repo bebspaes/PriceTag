@@ -674,6 +674,13 @@
     </div>
 
 
+    <!-- ==================== CONTA GOOGLE / NUVEM ==================== -->
+    <div id="modalConta" class="hidden fixed inset-0 z-[58] bg-black/55 backdrop-blur-[2px] flex items-end sm:items-center justify-center" onclick="fecharModalConta()">
+        <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl shadow-2xl px-5 pt-5 pb-[max(1.2rem,env(safe-area-inset-bottom))] text-center anim-fade-up" onclick="event.stopPropagation()">
+            <div id="corpoConta"></div>
+        </div>
+    </div>
+
     <!-- ==================== AVISO DO TESTE GRÁTIS ==================== -->
     <div id="modalAvisoTeste" class="hidden fixed inset-0 z-[57] bg-black/55 backdrop-blur-[2px] flex items-end sm:items-center justify-center" onclick="fecharAvisoTeste()">
         <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl shadow-2xl px-5 pt-5 pb-[max(1.2rem,env(safe-area-inset-bottom))] text-center anim-fade-up" onclick="event.stopPropagation()">
@@ -2330,8 +2337,26 @@
         }
 
         // ================= PERSISTÊNCIA =================
+        // Conteúdo salvo por último (sem a data), para saber se houve mudança de verdade
+        var ultimoConteudoSalvo = null;
+        var nuvemPronta = false;
+        var mudouAntesDaNuvem = false;
+        function conteudoSemData() {
+            const t = dadosApp.atualizadoEm;
+            delete dadosApp.atualizadoEm;
+            const txt = JSON.stringify(dadosApp);
+            if (t !== undefined) dadosApp.atualizadoEm = t;
+            return txt;
+        }
         function salvarDadosLocais() {
             try {
+                const conteudo = conteudoSemData();
+                const mudou = ultimoConteudoSalvo !== null && conteudo !== ultimoConteudoSalvo;
+                ultimoConteudoSalvo = conteudo;
+                if (mudou && !aplicandoNuvem) {
+                    if (nuvemPronta) { dadosApp.atualizadoEm = Date.now(); agendarEnvioNuvem(); talvezSugerirNuvem(); }
+                    else mudouAntesDaNuvem = true;
+                }
                 localStorage.setItem(CHAVE_STORAGE, JSON.stringify(dadosApp));
             } catch (err) {
                 console.error('Erro ao salvar dados locais:', err);
@@ -2344,6 +2369,7 @@
                 if (salvo) {
                     const parsed = JSON.parse(salvo);
                     if (parsed && Array.isArray(parsed.itens)) {
+                        ultimoConteudoSalvo = (() => { const c = Object.assign({}, parsed); delete c.atualizadoEm; return JSON.stringify(c); })();
                         dadosApp = Object.assign({
                             itens: [],
                             categoriasPersonalizadas: [],
@@ -2696,6 +2722,7 @@
                 aplicarIdioma();
                 aplicarModoFacilUI();
                 iniciarPro();
+                instalarNuvem();
                 aplicarTema();
                 aplicarSimboloMoeda();
                 carregarContato();
@@ -6529,6 +6556,7 @@
         // Fecha o que estiver aberto por cima, ou volta para a aba anterior. Retorna false se não havia nada.
         function voltarDentroDoApp() {
             const ordem = [
+                ['modalConta', () => fecharModalConta()],
                 ['modalAvisoTeste', () => fecharAvisoTeste()],
                 ['modalScanner', () => fecharScanner()],
                 ['modalResultadoScan', () => fecharResultadoScan()],
@@ -6587,7 +6615,7 @@
 
             // Janelas que, ao abrir, viram um passo do "voltar"
             const ids = ['modalPro', 'modalConfirmacao', 'modalCorteNota', 'modalCategorizarMassa', 'modalSalvarCalc', 'modalPerfilLoja',
-                'modalListaLojas', 'modalFinalizarCompra', 'modalPrecoRapido', 'modalCadastrar', 'modalDetalhesItem', 'modalGrupo', 'modalBackup', 'modalInstalar', 'modalConfig', 'modalEconomia', 'modalVoz', 'modalScanner', 'modalResultadoScan', 'modalAvisoTeste'];
+                'modalListaLojas', 'modalFinalizarCompra', 'modalPrecoRapido', 'modalCadastrar', 'modalDetalhesItem', 'modalGrupo', 'modalBackup', 'modalInstalar', 'modalConfig', 'modalEconomia', 'modalVoz', 'modalScanner', 'modalResultadoScan', 'modalAvisoTeste', 'modalConta'];
             const obs = new MutationObserver(muts => {
                 muts.forEach(m => {
                     const el = m.target;
@@ -6939,7 +6967,7 @@
             const box = document.getElementById('corpoConfig');
             const tit = document.getElementById('tituloConfig');
             if (!box) return;
-            const telas = { inicio: 'Configurações', moeda: 'Moeda', idioma: 'Idioma do app', tema: 'Tema', categorias: 'Minhas categorias', privacidade: 'Privacidade' };
+            const telas = { inicio: 'Configurações', conta: 'Minha conta', moeda: 'Moeda', idioma: 'Idioma do app', tema: 'Tema', categorias: 'Minhas categorias', privacidade: 'Privacidade' };
             tit.innerText = telas[telaConfig] || 'Configurações';
 
             if (telaConfig === 'moeda') {
@@ -6984,6 +7012,7 @@
                     </div>`).join('')}</div>`;
                 return;
             }
+            if (telaConfig === 'conta') { renderizarTelaConta(box); return; }
             if (telaConfig === 'privacidade') {
                 box.innerHTML = `<div class="bg-white border border-stone-200 rounded-2xl p-4 space-y-3 text-[13px] font-semibold text-stone-700 leading-relaxed">${textoPrivacidade()}</div>`;
                 return;
@@ -6991,7 +7020,7 @@
 
             const pro = cobrancaAtiva() ? secaoConfig('Price Tag Pro', linhaConfig('⭐', escaparHtml(document.getElementById('rotuloMenuPro')?.innerText || 'Price Tag Pro'), 'Recursos avançados e apoio ao app', 'abrirTelaPro()')) : '';
             const nomeMoeda = (MOEDAS.find(m => m[0] === moedaAtual()) || [null, moedaAtual()])[1];
-            box.innerHTML = pro
+            box.innerHTML = linhaContaConfig() + pro
                 + secaoConfig('Recompensas', linhaConfig('🪙', 'Minha economia e moedas', `${jogo().moedas} moedas • medalhas e quanto você economizou`, 'abrirEconomia()'))
                 + secaoConfig('Idioma e moeda',
                     linhaConfig('🌐', 'Idioma do app', 'Textos, botões e catálogo', "irConfig('idioma')", valorConfig(`${BANDEIRAS[idiomaAtual()] || ''} ${IDIOMAS[idiomaAtual()].nome}`))
@@ -7201,14 +7230,15 @@
         function textoPrivacidade() {
             return `
             <p class="font-black text-stone-900 text-base">Política de privacidade do Price Tag</p>
-            <p><b>Seus dados ficam no seu celular.</b> Os itens, preços, lojas e listas que você cadastra são guardados só na memória deste aparelho. O Price Tag não tem servidor, não cria conta e não envia esses dados para ninguém.</p>
-            <p><b>Não coletamos dados pessoais.</b> O app não pede nome, documentos, e-mail, telefone ou localização, e não usa ferramentas de rastreamento ou de publicidade.</p>
+            <p><b>Seus dados ficam no seu celular.</b> Os itens, preços, lojas e listas que você cadastra são guardados na memória deste aparelho.</p>
+            <p><b>Cópia na nuvem (opcional).</b> Se você entrar com sua conta Google, o app guarda uma cópia dos seus dados no nosso servidor (Cloudflare) para você recuperar tudo em outro celular. Usamos só seu nome, e-mail e foto da conta Google para identificar você. Esses dados não são vendidos nem usados para publicidade.</p>
+            <p><b>Sem rastreamento.</b> O app não pede documentos, telefone ou localização, e não usa ferramentas de rastreamento ou de publicidade.</p>
             <p><b>Câmera.</b> A câmera é usada apenas quando você escolhe ler uma nota fiscal. A leitura acontece no próprio celular e a foto não é guardada nem enviada.</p>
             <p><b>Compartilhamento.</b> Os dados só saem do celular quando você decide: ao enviar uma lista ou um link de lista pelo WhatsApp, ou exportar um backup ou planilha. O link de lista leva só os nomes e as quantidades dos itens.</p>
             <p><b>Contato.</b> Se você nos escrever, usamos seu e-mail apenas para responder.</p>
-            <p><b>Apagar seus dados.</b> Em Configurações › Apagar todos os dados, ou desinstalando o app.</p>
+            <p><b>Apagar seus dados.</b> Neste celular: Configurações › Apagar todos os dados, ou desinstalando o app. Na nuvem: Configurações › Minha conta › Apagar minha conta, ou escrevendo para o e-mail de contato.</p>
             ${EMAIL_CONTATO ? `<p>Dúvidas: ${escaparHtml(EMAIL_CONTATO)}</p>` : ''}
-            <p class="text-[11px] text-stone-400">Atualizada em novembro de 2026.</p>`;
+            <p class="text-[11px] text-stone-400">Atualizada em dezembro de 2026.</p>`;
         }
 
         // ================= MOEDAS 🪙 E "MINHA ECONOMIA" =================
@@ -7648,6 +7678,315 @@
             if (b) b.classList.toggle('hidden', !vozDisponivel());
         }
 
+
+
+        // ================= CONTA GOOGLE E NUVEM =================
+        // Login com Google (Google Identity Services) → servidor próprio na Cloudflare (Worker + D1).
+        // Os dados continuam no celular; a nuvem guarda uma cópia e devolve tudo num celular novo.
+        const NUVEM_API = 'https://price-tag-api.bernardocpa.workers.dev';
+        const GOOGLE_CLIENT_ID = '862343394049-mh3imgivpgg0ltu59oloth9h2drphiom.apps.googleusercontent.com';
+        const CHAVE_SESSAO = 'price_tag_sessao';
+        const CHAVE_NUVEM_ESTADO = 'price_tag_nuvem_estado';
+        // var (e não let): o salvamento pode rodar antes deste trecho do script ser lido
+        var aplicandoNuvem = false;
+        var timerEnvioNuvem = null;
+        var enviandoNuvem = false;
+        var envioPendente = false;
+        var googleGisPronto = false;
+
+        function lerJsonLocal(chave) { try { return JSON.parse(localStorage.getItem(chave) || 'null'); } catch (_) { return null; } }
+        function gravarJsonLocal(chave, v) { try { v == null ? localStorage.removeItem(chave) : localStorage.setItem(chave, JSON.stringify(v)); } catch (_) {} }
+        function sessaoNuvem() { const s = lerJsonLocal(CHAVE_SESSAO); return s && s.token ? s : null; }
+        function estadoNuvem() { return lerJsonLocal(CHAVE_NUVEM_ESTADO) || {}; }
+        function idDispositivo() {
+            let id = '';
+            try { id = localStorage.getItem('price_tag_dispositivo') || ''; } catch (_) {}
+            if (!id) { id = 'd' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36); try { localStorage.setItem('price_tag_dispositivo', id); } catch (_) {} }
+            return id;
+        }
+
+        async function chamarNuvem(metodo, caminho, corpo, extra) {
+            const s = sessaoNuvem();
+            const r = await fetch(NUVEM_API + caminho, Object.assign({
+                method: metodo,
+                headers: Object.assign({ 'Content-Type': 'application/json' }, s && caminho !== '/login' ? { Authorization: 'Bearer ' + s.token } : {}),
+                body: corpo ? JSON.stringify(corpo) : undefined
+            }, extra || {}));
+            let dados = null;
+            try { dados = await r.json(); } catch (_) {}
+            if (r.status === 401 && caminho !== '/login') { sessaoExpirada(); throw new Error('sessao'); }
+            if (!r.ok) throw new Error((dados && dados.erro) || ('http ' + r.status));
+            return dados;
+        }
+
+        function sessaoExpirada() {
+            gravarJsonLocal(CHAVE_SESSAO, null);
+            mostrarToast('Sua conta saiu deste celular. Entre de novo para continuar salvando na nuvem.', () => abrirLoginGoogle(), 'Entrar');
+            if (telaConfig && !document.getElementById('modalConfig').classList.contains('hidden')) renderizarConfig();
+        }
+
+        // ---------- Envio automático ----------
+        function agendarEnvioNuvem() {
+            if (aplicandoNuvem || !sessaoNuvem()) return;
+            clearTimeout(timerEnvioNuvem);
+            timerEnvioNuvem = setTimeout(() => enviarNuvem(), 4000);
+        }
+
+        async function enviarNuvem(opcoes) {
+            if (!sessaoNuvem()) return false;
+            if (enviandoNuvem) { envioPendente = true; return false; }
+            clearTimeout(timerEnvioNuvem);
+            enviandoNuvem = true;
+            try {
+                if (!dadosApp.atualizadoEm) dadosApp.atualizadoEm = Date.now();
+                const r = await chamarNuvem('PUT', '/dados', {
+                    dados: JSON.stringify(dadosApp),
+                    atualizadoEm: dadosApp.atualizadoEm,
+                    dispositivo: idDispositivo()
+                }, opcoes && opcoes.keepalive ? { keepalive: true } : null);
+                gravarJsonLocal(CHAVE_NUVEM_ESTADO, Object.assign(estadoNuvem(), { ultimaSync: Date.now(), versaoNuvem: r.atualizadoEm, erro: '' }));
+                return true;
+            } catch (e) {
+                gravarJsonLocal(CHAVE_NUVEM_ESTADO, Object.assign(estadoNuvem(), { erro: e.message === 'grande' ? 'grande' : 'rede' }));
+                return false;
+            } finally {
+                enviandoNuvem = false;
+                if (envioPendente) { envioPendente = false; agendarEnvioNuvem(); }
+            }
+        }
+
+        function aplicarDadosDaNuvem(remoto) {
+            let novos;
+            try { novos = JSON.parse(remoto.dados); } catch (_) { return false; }
+            if (!novos || !Array.isArray(novos.itens)) return false;
+            novos.atualizadoEm = remoto.atualizadoEm || novos.atualizadoEm || Date.now();
+            aplicandoNuvem = true;
+            try { localStorage.setItem(CHAVE_STORAGE, JSON.stringify(novos)); } catch (_) { aplicandoNuvem = false; return false; }
+            gravarJsonLocal(CHAVE_NUVEM_ESTADO, Object.assign(estadoNuvem(), { ultimaSync: Date.now(), versaoNuvem: novos.atualizadoEm, erro: '' }));
+            try { sessionStorage.setItem('price_tag_veio_da_nuvem', '1'); } catch (_) {}
+            location.reload();
+            return true;
+        }
+
+        // Ao abrir: se outro celular salvou algo mais novo, traz para cá; se este estiver mais novo, envia
+        async function sincronizarAoAbrir() {
+            try {
+                if (sessionStorage.getItem('price_tag_veio_da_nuvem')) {
+                    sessionStorage.removeItem('price_tag_veio_da_nuvem');
+                    mostrarToast('☁️ Seus dados foram atualizados com a nuvem.');
+                }
+            } catch (_) {}
+            if (!sessaoNuvem() || !navigator.onLine) { liberarNuvem(); return; }
+            try {
+                const remoto = await chamarNuvem('GET', '/dados');
+                const local = Number(dadosApp.atualizadoEm) || 0;
+                if (remoto.dados && Number(remoto.atualizadoEm) > local && !mudouAntesDaNuvem) { aplicarDadosDaNuvem(remoto); return; }
+                liberarNuvem();
+                if (local > Number(remoto.atualizadoEm || 0)) enviarNuvem();
+                else gravarJsonLocal(CHAVE_NUVEM_ESTADO, Object.assign(estadoNuvem(), { ultimaSync: Date.now(), erro: '' }));
+            } catch (_) { liberarNuvem(); }
+        }
+
+        // Depois de conferir a nuvem, as mudanças passam a contar (e as feitas nesse meio tempo são enviadas)
+        function liberarNuvem() {
+            if (nuvemPronta) return;
+            nuvemPronta = true;
+            if (mudouAntesDaNuvem) { mudouAntesDaNuvem = false; dadosApp.atualizadoEm = Date.now(); salvarDadosLocais(); agendarEnvioNuvem(); }
+        }
+
+        function instalarNuvem() {
+            window.addEventListener('online', () => { if (sessaoNuvem()) enviarNuvem(); });
+            document.addEventListener('visibilitychange', () => {
+                if (document.visibilityState === 'hidden' && timerEnvioNuvem && sessaoNuvem()) enviarNuvem({ keepalive: true });
+                if (document.visibilityState === 'visible') sincronizarAoAbrir();
+            });
+            if (!sessaoNuvem()) liberarNuvem();
+            setTimeout(sincronizarAoAbrir, 800);
+        }
+
+        // ---------- Login ----------
+        function abrirLoginGoogle() {
+            fecharModalConta();
+            const box = document.getElementById('corpoConta');
+            box.innerHTML = `
+                <p class="text-3xl">☁️</p>
+                <p class="text-lg font-black text-stone-900 mt-1">Salve seus preços na nuvem</p>
+                <p class="text-[12.5px] font-bold text-stone-500 mt-1">Entre com sua conta Google. O app salva sozinho e, se você trocar ou perder o celular, é só entrar de novo que tudo volta.</p>
+                <div id="botaoGoogle" class="mt-4 min-h-[44px] flex justify-center"><p class="text-xs font-bold text-stone-400 py-3">Carregando…</p></div>
+                <p id="erroLoginGoogle" class="hidden mt-2 text-[12px] font-bold text-rose-600"></p>
+                <p class="text-[10.5px] font-semibold text-stone-400 mt-3">Usamos só seu nome e e-mail para identificar sua conta. Você pode apagar tudo quando quiser em Configurações.</p>
+                <button type="button" onclick="fecharModalConta()" class="mt-3 w-full h-11 rounded-2xl bg-stone-100 text-stone-700 text-sm font-black">Agora não</button>`;
+            document.getElementById('modalConta').classList.remove('hidden');
+            prepararBotaoGoogle();
+        }
+
+        async function prepararBotaoGoogle() {
+            const alvo = document.getElementById('botaoGoogle');
+            if (!navigator.onLine) { mostrarErroLogin('Sem internet agora. Tente de novo quando estiver conectado.'); alvo.innerHTML = ''; return; }
+            try {
+                if (!(window.google && google.accounts && google.accounts.id)) await carregarScriptExterno('https://accounts.google.com/gsi/client');
+                if (!googleGisPronto) {
+                    google.accounts.id.initialize({
+                        client_id: GOOGLE_CLIENT_ID,
+                        callback: aoEntrarComGoogle,
+                        ux_mode: 'popup',
+                        auto_select: false,
+                        cancel_on_tap_outside: true,
+                        use_fedcm_for_button: true
+                    });
+                    googleGisPronto = true;
+                }
+                alvo.innerHTML = '';
+                google.accounts.id.renderButton(alvo, { type: 'standard', theme: 'filled_black', size: 'large', shape: 'pill', text: 'continue_with', logo_alignment: 'left', locale: 'pt-BR', width: 280 });
+            } catch (_) {
+                alvo.innerHTML = '';
+                mostrarErroLogin('Não consegui abrir o login do Google. Confira a internet e tente de novo.');
+            }
+        }
+
+        function mostrarErroLogin(txt) {
+            const el = document.getElementById('erroLoginGoogle');
+            if (el) { el.innerText = txt; el.classList.remove('hidden'); }
+        }
+
+        async function aoEntrarComGoogle(resp) {
+            const alvo = document.getElementById('botaoGoogle');
+            if (alvo) alvo.innerHTML = '<p class="text-xs font-bold text-stone-500 py-3">Entrando…</p>';
+            let r;
+            try {
+                r = await chamarNuvem('POST', '/login', { credential: resp && resp.credential });
+            } catch (_) {
+                mostrarErroLogin('Não deu para entrar agora. Tente de novo em instantes.');
+                prepararBotaoGoogle();
+                return;
+            }
+            gravarJsonLocal(CHAVE_SESSAO, { token: r.token, email: r.usuario.email, nome: r.usuario.nome, foto: r.usuario.foto });
+            const temLocal = dadosApp.itens.some(i => !i.somenteLista);
+            if (!r.nuvem.temDados) {
+                fecharModalConta();
+                if (!dadosApp.atualizadoEm) dadosApp.atualizadoEm = Date.now();
+                const ok = await enviarNuvem();
+                mostrarToast(ok ? '☁️ Pronto! Seus dados estão salvos na nuvem.' : '☁️ Conta conectada. Vou salvar na nuvem assim que tiver internet.');
+                if (!document.getElementById('modalConfig').classList.contains('hidden')) renderizarConfig();
+                return;
+            }
+            if (!temLocal) { await baixarDaNuvemAgora(); return; }
+            perguntarQualUsar(r.nuvem.atualizadoEm);
+        }
+
+        function perguntarQualUsar(quandoNuvem) {
+            const nItens = dadosApp.itens.filter(i => !i.somenteLista).length;
+            const data = quandoNuvem ? new Date(quandoNuvem).toLocaleDateString('pt-BR') : '';
+            document.getElementById('corpoConta').innerHTML = `
+                <p class="text-3xl">🔄</p>
+                <p class="text-lg font-black text-stone-900 mt-1">Sua conta já tem dados salvos</p>
+                <p class="text-[12.5px] font-bold text-stone-500 mt-1">Na nuvem há uma cópia salva${data ? ` em ${data}` : ''}. Neste celular há ${nItens} ${nItens === 1 ? 'item' : 'itens'}. Qual você quer manter?</p>
+                <button type="button" onclick="baixarDaNuvemAgora()" class="mt-4 w-full h-12 rounded-2xl cor-primaria-bg bg-[#556B2F] text-white text-sm font-black">Usar os da conta</button>
+                <button type="button" onclick="usarDesteCelular()" class="mt-2 w-full h-12 rounded-2xl bg-stone-100 text-stone-800 text-sm font-black">Usar os deste celular</button>
+                <p class="text-[10.5px] font-semibold text-stone-400 mt-3">A opção que você não escolher será substituída.</p>`;
+        }
+
+        async function baixarDaNuvemAgora() {
+            try {
+                const remoto = await chamarNuvem('GET', '/dados');
+                if (remoto.dados && aplicarDadosDaNuvem(remoto)) return;
+                fecharModalConta();
+                mostrarToast('☁️ Conta conectada.');
+            } catch (_) { mostrarToast('Não consegui baixar da nuvem agora. Tente de novo em instantes.'); }
+        }
+
+        async function usarDesteCelular() {
+            fecharModalConta();
+            dadosApp.atualizadoEm = Date.now();
+            salvarDadosLocais();
+            const ok = await enviarNuvem();
+            mostrarToast(ok ? '☁️ Pronto! Os dados deste celular foram salvos na nuvem.' : 'Vou salvar na nuvem assim que tiver internet.');
+            if (!document.getElementById('modalConfig').classList.contains('hidden')) renderizarConfig();
+        }
+
+        function fecharModalConta() { document.getElementById('modalConta')?.classList.add('hidden'); }
+
+        // ---------- Conta (Configurações) ----------
+        function textoUltimaSync() {
+            const e = estadoNuvem();
+            if (e.erro === 'grande') return '⚠️ Dados grandes demais para a nuvem';
+            if (!e.ultimaSync) return 'Ainda não sincronizado';
+            const min = Math.round((Date.now() - e.ultimaSync) / 60000);
+            const quando = min < 1 ? 'agora' : min < 60 ? `há ${min} min` : min < 1440 ? `há ${Math.round(min / 60)} h` : new Date(e.ultimaSync).toLocaleDateString('pt-BR');
+            return `Salvo na nuvem ${quando}${e.erro === 'rede' ? ' • aguardando internet' : ''}`;
+        }
+
+        function linhaContaConfig() {
+            const s = sessaoNuvem();
+            if (!s) return secaoConfig('Conta', linhaConfig('☁️', 'Salvar na nuvem', 'Entre com o Google e não perca seus dados se trocar de celular', 'abrirLoginGoogle()'));
+            const avatar = s.foto ? `<img src="${escaparHtml(s.foto)}" alt="" referrerpolicy="no-referrer" class="w-9 h-9 rounded-xl object-cover">` : '👤';
+            return secaoConfig('Conta', linhaConfig(avatar, escaparHtml(s.nome || s.email || 'Sua conta'), escaparHtml(textoUltimaSync()), "irConfig('conta')"));
+        }
+
+        function renderizarTelaConta(box) {
+            const s = sessaoNuvem();
+            if (!s) { box.innerHTML = secaoConfig('Conta', linhaConfig('☁️', 'Salvar na nuvem', 'Entre com o Google', 'abrirLoginGoogle()')); return; }
+            box.innerHTML = `
+                <div class="bg-white border border-stone-200 rounded-2xl p-4 flex items-center gap-3">
+                    ${s.foto ? `<img src="${escaparHtml(s.foto)}" alt="" referrerpolicy="no-referrer" class="w-12 h-12 rounded-2xl object-cover">` : '<span class="w-12 h-12 rounded-2xl bg-[#F4F6F3] flex items-center justify-center text-2xl">👤</span>'}
+                    <div class="min-w-0">
+                        <p class="text-base font-black text-stone-900 truncate">${escaparHtml(s.nome || 'Sua conta')}</p>
+                        <p class="text-[12px] font-bold text-stone-500 truncate">${escaparHtml(s.email || '')}</p>
+                        <p class="text-[11px] font-bold text-[#4D7C0F] mt-0.5">☁️ ${escaparHtml(textoUltimaSync())}</p>
+                    </div>
+                </div>`
+                + secaoConfig('Nuvem',
+                    linhaConfig('🔄', 'Sincronizar agora', 'Envia as mudanças deste celular', 'sincronizarAgoraConfig()')
+                    + linhaConfig('🚪', 'Sair desta conta', 'Os dados continuam neste celular', 'sairDaConta()'))
+                + secaoConfig('Excluir',
+                    linhaConfig('🗑️', '<span class="text-rose-600">Apagar minha conta</span>', 'Apaga a conta e a cópia na nuvem. Os dados deste celular continuam.', 'pedirApagarConta()'))
+                + `<p class="text-[11px] font-semibold text-stone-400 px-1 mt-3">O app salva na nuvem sozinho, alguns segundos depois de cada mudança. Em outro celular, entre com a mesma conta Google.</p>`;
+        }
+
+        async function sincronizarAgoraConfig() {
+            mostrarToast('🔄 Sincronizando…');
+            dadosApp.atualizadoEm = dadosApp.atualizadoEm || Date.now();
+            const ok = await enviarNuvem();
+            mostrarToast(ok ? '☁️ Tudo salvo na nuvem.' : 'Sem conexão com a nuvem agora. Tento de novo sozinho.');
+            renderizarConfig();
+        }
+
+        function sairDaConta() {
+            abrirModalConfirmacao('Sair da conta?', 'Este celular para de salvar na nuvem. Seus dados continuam aqui e a cópia na nuvem não é apagada.', async () => {
+                if (timerEnvioNuvem) await enviarNuvem();
+                try { window.google && google.accounts && google.accounts.id.disableAutoSelect(); } catch (_) {}
+                gravarJsonLocal(CHAVE_SESSAO, null);
+                gravarJsonLocal(CHAVE_NUVEM_ESTADO, null);
+                telaConfig = 'inicio';
+                renderizarConfig();
+                mostrarToast('Você saiu da conta.');
+            }, 'Sair');
+        }
+
+        function pedirApagarConta() {
+            abrirModalConfirmacao('Apagar sua conta?', 'A conta e a cópia dos seus dados na nuvem serão apagadas e não tem como desfazer. Os dados deste celular continuam aqui.', async () => {
+                try {
+                    await chamarNuvem('DELETE', '/conta');
+                } catch (e) {
+                    if (e.message !== 'sessao') { mostrarToast('Não consegui apagar agora. Confira a internet e tente de novo.'); return; }
+                }
+                try { window.google && google.accounts && google.accounts.id.disableAutoSelect(); } catch (_) {}
+                gravarJsonLocal(CHAVE_SESSAO, null);
+                gravarJsonLocal(CHAVE_NUVEM_ESTADO, null);
+                telaConfig = 'inicio';
+                renderizarConfig();
+                mostrarToast('🗑️ Conta e dados da nuvem apagados.');
+            });
+        }
+
+        // Sugestão única, depois que a pessoa já cadastrou alguns itens
+        function talvezSugerirNuvem() {
+            if (sessaoNuvem()) return;
+            try { if (localStorage.getItem('price_tag_dica_nuvem')) return; } catch (_) { return; }
+            if (dadosApp.itens.filter(i => !i.somenteLista).length < 5) return;
+            try { localStorage.setItem('price_tag_dica_nuvem', '1'); } catch (_) {}
+            setTimeout(() => mostrarToast('☁️ Quer guardar seus preços na nuvem? Assim você não perde nada se trocar de celular.', () => abrirLoginGoogle(), 'Salvar'), 1500);
+        }
 
         // ================= CÓDIGO DE BARRAS (EAN) =================
         // O código não traz preço: ele só identifica o produto. Cada item guarda os códigos ligados a ele
