@@ -1,0 +1,46 @@
+# Monta o app Android (Trusted Web Activity) a partir de android/twa-manifest.json.
+# O pacote sai SEM assinatura e é guardado no ramo "android-build"; a assinatura é feita fora do GitHub.
+name: Montar app Android
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['android/twa-manifest.json', '.github/workflows/android.yml']
+permissions:
+  contents: write
+jobs:
+  montar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      - uses: actions/setup-node@v4
+        with: { node-version: '20' }
+      - name: Bubblewrap
+        run: |
+          npm i -g @bubblewrap/cli
+          mkdir -p ~/.bubblewrap
+          echo "{\"jdkPath\":\"$JAVA_HOME\",\"androidSdkPath\":\"$ANDROID_SDK_ROOT\"}" > ~/.bubblewrap/config.json
+      - name: Gerar projeto Android
+        working-directory: android
+        run: yes "" | bubblewrap update --skipVersionUpgrade --manifest=./twa-manifest.json
+      - name: Montar o pacote (.aab sem assinatura)
+        working-directory: android
+        run: |
+          chmod +x ./gradlew
+          ./gradlew bundleRelease --no-daemon
+          ls -la app/build/outputs/bundle/release/
+      - name: Guardar no ramo android-build
+        run: |
+          mkdir -p /tmp/saida
+          cp android/app/build/outputs/bundle/release/*.aab /tmp/saida/price-tag-unsigned.aab
+          cp android/twa-manifest.json /tmp/saida/
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git checkout --orphan android-build
+          git rm -rf . > /dev/null
+          cp /tmp/saida/* .
+          git add price-tag-unsigned.aab twa-manifest.json
+          git commit -m "App Android montado em $(date -u +%Y-%m-%dT%H:%MZ) a partir de ${GITHUB_SHA::7}"
+          git push -f origin android-build
