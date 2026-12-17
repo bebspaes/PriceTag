@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Price Tag – Painel</title>
+<link rel="icon" href="favicon-32.png">
+<style>
+  :root { --fundo:#F4F6F3; --cartao:#fff; --texto:#141A12; --sub:#6B7064; --linha:#E4E7E0; --barra:#4D7C0F; --barra2:#A3E635; --escuro:#141A12; }
+  @media (prefers-color-scheme: dark) { :root { --fundo:#0E120C; --cartao:#181D15; --texto:#EEF2E6; --sub:#9BA391; --linha:#2A3124; --barra:#A3E635; --barra2:#4D7C0F; } }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: "DM Sans", system-ui, -apple-system, "Segoe UI", sans-serif; background:var(--fundo); color:var(--texto); }
+  header { background:var(--escuro); color:#fff; padding:14px 16px; display:flex; align-items:center; justify-content:space-between; gap:10px; position:sticky; top:0; z-index:2; }
+  header h1 { margin:0; font-size:17px; } header small { color:#A3E635; font-weight:800; }
+  main { max-width:980px; margin:0 auto; padding:14px 14px 60px; }
+  .filtros { display:flex; gap:6px; margin:4px 0 12px; }
+  .filtros button { border:1px solid var(--linha); background:var(--cartao); color:var(--texto); border-radius:12px; padding:7px 12px; font-weight:800; font-size:13px; cursor:pointer; }
+  .filtros button.ativo { background:var(--escuro); color:#A3E635; border-color:var(--escuro); }
+  .tiles { display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:10px; }
+  .tile { background:var(--cartao); border:1px solid var(--linha); border-radius:16px; padding:12px 14px; }
+  .tile .rot { font-size:11px; font-weight:800; text-transform:uppercase; color:var(--sub); }
+  .tile .num { font-size:26px; font-weight:900; margin-top:2px; font-variant-numeric: tabular-nums; }
+  .tile .det { font-size:12px; color:var(--sub); font-weight:700; }
+  section { background:var(--cartao); border:1px solid var(--linha); border-radius:16px; padding:14px; margin-top:12px; }
+  section h2 { margin:0 0 2px; font-size:15px; } section p.sub { margin:0 0 10px; font-size:12px; color:var(--sub); font-weight:700; }
+  .grid2 { display:grid; grid-template-columns:1fr; gap:0 12px; } @media (min-width:820px) { .grid2 { grid-template-columns:1fr 1fr; } .grid2 section { margin-top:12px; } }
+  table { width:100%; border-collapse:collapse; font-size:13px; }
+  th { text-align:left; font-size:11px; text-transform:uppercase; color:var(--sub); padding:6px 6px; border-bottom:1px solid var(--linha); }
+  td { padding:7px 6px; border-bottom:1px solid var(--linha); vertical-align:middle; }
+  td.n { text-align:right; font-variant-numeric: tabular-nums; font-weight:800; white-space:nowrap; }
+  .barra { height:8px; border-radius:0 4px 4px 0; background:var(--barra); min-width:2px; }
+  .colunas { display:flex; align-items:flex-end; gap:2px; height:150px; border-bottom:1px solid var(--linha); padding-top:8px; }
+  .colunas div.c { flex:1; position:relative; height:100%; display:flex; align-items:flex-end; }
+  .colunas div.c span { display:block; width:100%; background:var(--barra); border-radius:4px 4px 0 0; min-height:2px; }
+  .colunas div.c:hover span { background:var(--barra2); }
+  .eixo { display:flex; justify-content:space-between; font-size:11px; color:var(--sub); font-weight:700; margin-top:4px; }
+  .dica { position:fixed; pointer-events:none; background:var(--escuro); color:#fff; font-size:12px; font-weight:700; padding:6px 9px; border-radius:8px; display:none; z-index:5; }
+  .vazio { color:var(--sub); font-weight:700; font-size:13px; padding:8px 0; }
+  .tag { display:inline-block; font-size:11px; font-weight:800; padding:2px 7px; border-radius:8px; background:var(--fundo); border:1px solid var(--linha); }
+  .centro { text-align:center; padding:50px 16px; }
+  .btn { background:#A3E635; color:#141A12; border:0; border-radius:12px; padding:9px 14px; font-weight:900; cursor:pointer; }
+  .sublinha { color:var(--sub); font-size:11.5px; font-weight:700; }
+</style>
+</head>
+<body>
+<header><div><h1>Price Tag · Painel</h1><small id="quem"></small></div><button class="btn" onclick="carregar()">Atualizar</button></header>
+<main id="conteudo"><div class="centro">Carregando…</div></main>
+<div class="dica" id="dica"></div>
+<script>
+const API = 'https://price-tag-api.bernardocpa.workers.dev';
+const CLIENT_ID = '862343394049-mh3imgivpgg0ltu59oloth9h2drphiom.apps.googleusercontent.com';
+let dias = 30;
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const num = n => Number(n || 0).toLocaleString('pt-BR');
+const moeda = n => Number(n || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+const origemTxt = { nota: '🧾 Nota fiscal', codigo: '📷 Código de barras', digitado: '✍️ Digitado' };
+function sessao() { try { return JSON.parse(localStorage.getItem('price_tag_sessao') || 'null'); } catch (_) { return null; } }
+
+async function carregar() {
+  const s = sessao();
+  const box = document.getElementById('conteudo');
+  if (!s || !s.token) return pedirLogin();
+  document.getElementById('quem').innerText = s.email || '';
+  let r;
+  try { r = await fetch(`${API}/admin/resumo?dias=${dias}`, { headers: { Authorization: 'Bearer ' + s.token } }); }
+  catch (_) { box.innerHTML = '<div class="centro">Sem conexão com o servidor.</div>'; return; }
+  if (r.status === 401) { localStorage.removeItem('price_tag_sessao'); return pedirLogin(); }
+  if (r.status === 403) { box.innerHTML = `<div class="centro">A conta ${esc(s.email)} não tem acesso ao painel.</div>`; return; }
+  desenhar(await r.json());
+}
+
+function pedirLogin() {
+  document.getElementById('conteudo').innerHTML = '<div class="centro"><p style="font-weight:800">Entre com a conta de administrador</p><div id="g" style="display:inline-block;margin-top:8px"></div></div>';
+  const sc = document.createElement('script');
+  sc.src = 'https://accounts.google.com/gsi/client';
+  sc.onload = () => {
+    google.accounts.id.initialize({ client_id: CLIENT_ID, ux_mode: 'popup', callback: async (resp) => {
+      const r = await fetch(`${API}/login`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ credential: resp.credential }) });
+      if (!r.ok) return alert('Não deu para entrar.');
+      const d = await r.json();
+      localStorage.setItem('price_tag_sessao', JSON.stringify({ token: d.token, id: d.usuario.id, email: d.usuario.email, nome: d.usuario.nome, foto: d.usuario.foto }));
+      carregar();
+    } });
+    google.accounts.id.renderButton(document.getElementById('g'), { theme: 'filled_black', shape: 'pill', text: 'continue_with', locale: 'pt-BR' });
+  };
+  document.head.appendChild(sc);
+}
+
+function tabelaBarras(linhas, colNome, colValor, extra) {
+  if (!linhas.length) return '<div class="vazio">Ainda sem dados neste período.</div>';
+  const max = Math.max(...linhas.map(l => l[colValor] || 0), 1);
+  return `<table><thead><tr><th>#</th><th>${extra.titulo}</th><th style="width:34%"></th><th style="text-align:right">${extra.rotulo}</th></tr></thead><tbody>${linhas.map((l, i) => `
+    <tr><td class="sublinha">${i + 1}</td><td><b>${esc(l[colNome] || '-')}</b>${extra.sub ? `<div class="sublinha">${extra.sub(l)}</div>` : ''}</td>
+    <td><div class="barra" style="width:${Math.max(1, (l[colValor] / max) * 100)}%" title="${num(l[colValor])}"></div></td><td class="n">${num(l[colValor])}</td></tr>`).join('')}</tbody></table>`;
+}
+
+function colunasDia(serie, chave, rotulo) {
+  const mapa = Object.fromEntries(serie.map(x => [x.dia, x[chave] || 0]));
+  const lista = [];
+  const hoje = new Date();
+  for (let i = dias - 1; i >= 0; i--) { const d = new Date(hoje.getTime() - i * 86400000); const k = d.toISOString().slice(0, 10); lista.push([k, mapa[k] || 0]); }
+  const max = Math.max(...lista.map(x => x[1]), 1);
+  const fmt = k => k.slice(8, 10) + '/' + k.slice(5, 7);
+  return `<div class="colunas">${lista.map(([k, v]) => `<div class="c" data-dica="${fmt(k)}: ${num(v)} ${rotulo}"><span style="height:${(v / max) * 100}%"></span></div>`).join('')}</div>
+    <div class="eixo"><span>${fmt(lista[0][0])}</span><span>máx. ${num(max)}</span><span>${fmt(lista[lista.length - 1][0])}</span></div>`;
+}
+
+function cnpjFmt(c) { return c && c.length === 14 ? c.replace(/^(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})$/, '$1.$2.$3/$4-$5') : ''; }
+
+function desenhar(d) {
+  const t = d.totais;
+  const somaPrecos = d.usoDia.reduce((a, x) => a + (x.precos || 0), 0);
+  const ativosMedia = d.ativosDia.reduce((a, x) => a + x.n, 0) / dias;
+  const hojeK = new Date().toISOString().slice(0, 10);
+  const ativosHoje = (d.ativosDia.find(x => x.dia === hojeK) || {}).n || 0;
+  document.getElementById('conteudo').innerHTML = `
+    <div class="filtros">${[7, 30, 90].map(n => `<button class="${n === dias ? 'ativo' : ''}" onclick="dias=${n};carregar()">${n} dias</button>`).join('')}</div>
+    <div class="tiles">
+      <div class="tile"><div class="rot">Contas Google</div><div class="num">${num(t.usuarios)}</div><div class="det">+${num(t.novos)} no período</div></div>
+      <div class="tile"><div class="rot">Aparelhos ativos hoje</div><div class="num">${num(ativosHoje)}</div><div class="det">média de ${ativosMedia.toLocaleString('pt-BR', { maximumFractionDigits: 1 })} por dia</div></div>
+      <div class="tile"><div class="rot">Preços registrados</div><div class="num">${num(somaPrecos)}</div><div class="det">no período, todos os usuários</div></div>
+      <div class="tile"><div class="rot">Preços na comunidade</div><div class="num">${num(t.precosComunidade)}</div><div class="det">${num(t.pessoasComunidade)} pessoas enviaram</div></div>
+      <div class="tile"><div class="rot">Grupos</div><div class="num">${num(t.grupos)}</div><div class="det">${num(t.membros)} participantes</div></div>
+    </div>
+    <section><h2>Aparelhos ativos por dia</h2><p class="sub">Aparelhos diferentes que abriram o app em cada dia</p>${colunasDia(d.ativosDia, 'n', 'aparelhos')}</section>
+    <section><h2>Preços registrados por dia</h2><p class="sub">Todos os registros de preço (digitados, por código e por nota)</p>${colunasDia(d.usoDia, 'precos', 'preços')}</section>
+    <div class="grid2">
+      <section><h2>Lojas com mais movimento</h2><p class="sub">Preços registrados no app, por loja (todos os usuários)</p>
+        ${tabelaBarras(d.lojas, 'loja', 'n', { titulo: 'Loja', rotulo: 'Preços', sub: l => [cnpjFmt(l.cnpj), `${l.dias} ${l.dias === 1 ? 'dia' : 'dias'} com registro`].filter(Boolean).join(' · ') })}</section>
+      <section><h2>Lojas na comunidade</h2><p class="sub">Preços enviados para a base da comunidade</p>
+        ${tabelaBarras(d.lojasComunidade, 'loja', 'n', { titulo: 'Loja', rotulo: 'Preços', sub: l => [cnpjFmt(l.cnpj), `${l.pessoas} ${l.pessoas === 1 ? 'pessoa' : 'pessoas'}`].filter(Boolean).join(' · ') })}</section>
+    </div>
+    <div class="grid2">
+      <section><h2>Produtos mais registrados</h2><p class="sub">Na base da comunidade, com a faixa de preço</p>
+        ${tabelaBarras(d.produtos, 'nome', 'n', { titulo: 'Produto', rotulo: 'Registros', sub: p => `${p.ean ? 'EAN ' + esc(p.ean) + ' · ' : ''}${moeda(p.menor)} a ${moeda(p.maior)}` })}</section>
+      <section><h2>De onde vêm os preços</h2><p class="sub">Origem dos preços da comunidade</p>
+        ${tabelaBarras(d.porOrigem.map(o => ({ ...o, nomeOrigem: origemTxt[o.origem] || o.origem })), 'nomeOrigem', 'n', { titulo: 'Origem', rotulo: 'Preços' })}</section>
+    </div>
+    <section><h2>Últimos preços da comunidade</h2><p class="sub">Enviados pelos usuários, não verificados</p>
+      ${d.recentes.length ? `<table><thead><tr><th>Produto</th><th>Loja</th><th>Origem</th><th style="text-align:right">Preço</th></tr></thead><tbody>${d.recentes.map(r => `
+        <tr><td><b>${esc(r.nome)}</b><div class="sublinha">${esc([r.marca, `${r.quantidade} ${r.unidade}`, r.data].filter(Boolean).join(' · '))}</div></td><td>${esc(r.loja)}</td><td><span class="tag">${origemTxt[r.origem] || '📷 Código de barras'}</span></td><td class="n">${moeda(r.preco)}</td></tr>`).join('')}</tbody></table>` : '<div class="vazio">Nenhum preço ainda.</div>'}
+    </section>`;
+}
+
+// Dica ao passar o dedo/mouse nas colunas
+document.addEventListener('pointermove', e => {
+  const c = e.target.closest && e.target.closest('[data-dica]');
+  const dica = document.getElementById('dica');
+  if (!c) { dica.style.display = 'none'; return; }
+  dica.innerText = c.dataset.dica;
+  dica.style.display = 'block';
+  dica.style.left = Math.min(window.innerWidth - dica.offsetWidth - 8, e.clientX + 10) + 'px';
+  dica.style.top = (e.clientY - 34) + 'px';
+});
+carregar();
+</script>
+</body>
+</html>

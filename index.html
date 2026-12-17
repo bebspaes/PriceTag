@@ -981,6 +981,7 @@
                 <div id="abasDetalhe"></div>
                 <div id="graficoHistoricoItem"></div>
                 <div id="listaPrecosDetalhe"></div>
+                <div id="comunidadeDetalhe"></div>
 
                 <!-- Formulário antigo (substituído pelo botão + Novo preço), mantido oculto -->
                 <div class="hidden bg-white rounded-3xl border border-stone-200/90 p-4 space-y-3 shadow-xs mt-4">
@@ -2734,6 +2735,7 @@
                 iniciarPro();
                 instalarNuvem();
                 instalarGrupos();
+                instalarUso();
                 aplicarTema();
                 aplicarSimboloMoeda();
                 carregarContato();
@@ -3786,6 +3788,10 @@
             nomeEl.classList.toggle('break-words', nomeItemExpandido);
 
             renderizarChipsDetalhe(item);
+            const boxCom = document.getElementById('comunidadeDetalhe');
+            if (boxCom) boxCom.innerHTML = comunidadeLigada() ? `<button type="button" onclick="alternarComunidadeItem('${item.id}')" class="w-full mt-3 flex items-center justify-between gap-3 bg-white border border-stone-200 rounded-2xl px-3.5 py-2.5 text-left">
+                    <span><span class="block text-[13px] font-black text-stone-900">🤝 Compartilhar com a comunidade</span><span class="block text-[11px] font-bold text-stone-500">Os preços deste produto ajudam outras pessoas, sem seu nome</span></span>
+                    ${chaveConfig(!item.semComunidade)}</button>` : '';
             const listaEl = document.getElementById('listaPrecosDetalhe');
             const ranking = obterRankingItem(item);
             renderizarHeroDetalhe(item, ranking);
@@ -7043,7 +7049,7 @@
             const nGrupos = Object.keys(dadosApp.grupos || {}).length;
             box.innerHTML = linhaContaConfig()
                 + secaoConfig('Família e amigos', linhaConfig('👥', 'Meus grupos', nGrupos ? `${nGrupos} ${nGrupos === 1 ? 'grupo' : 'grupos'} • lista e preços compartilhados` : 'Compartilhe listas e preços com quem mora com você', "irConfig('grupos')"))
-                + secaoConfig('Comunidade', linhaConfig('🤝', 'Ajudar a comunidade', 'Envia seus preços sem seu nome, para todos verem onde está mais barato', 'alternarComunidade()', chaveConfig(!!dadosApp.comunidade)))
+                + secaoConfig('Comunidade', linhaConfig('🤝', 'Ajudar a comunidade', 'Envia seus preços sem seu nome, para todos verem onde está mais barato. Dá para desligar em cada produto.', 'alternarComunidade()', chaveConfig(comunidadeLigada())))
                 + pro
                 + secaoConfig('Recompensas', linhaConfig('🪙', 'Minha economia e moedas', `${jogo().moedas} moedas • medalhas e quanto você economizou`, 'abrirEconomia()'))
                 + secaoConfig('Idioma e moeda',
@@ -7257,7 +7263,8 @@
             <p><b>Seus dados ficam no seu celular.</b> Os itens, preços, lojas e listas que você cadastra são guardados na memória deste aparelho.</p>
             <p><b>Cópia na nuvem (opcional).</b> Se você entrar com sua conta Google, o app guarda uma cópia dos seus dados no nosso servidor (Cloudflare) para você recuperar tudo em outro celular. Usamos só seu nome, e-mail e foto da conta Google para identificar você. Esses dados não são vendidos nem usados para publicidade.</p>
             <p><b>Grupos (opcional).</b> Se você criar ou entrar num grupo, as pessoas do grupo veem seu nome e foto, a lista compartilhada e, se você ligar essa opção, os preços que você registra.</p>
-            <p><b>Comunidade (opcional).</b> Se você ligar "Ajudar a comunidade", os preços que você registra (produto, marca, preço, loja, CNPJ da loja quando vier da nota fiscal e data) são enviados sem seu nome, e-mail ou conta, para mostrar a todos onde cada produto está mais barato. Esses preços aparecem para outras pessoas como "enviados pela comunidade, não verificados".</p>
+            <p><b>Comunidade.</b> Com "Ajudar a comunidade" ligado (vem ligado e dá para desligar em Configurações ou em cada produto), e com a conta Google conectada, os preços que você registra (produto, marca, preço, loja, CNPJ da loja quando vier da nota fiscal e data) são enviados sem seu nome, e-mail ou conta, para mostrar a todos onde cada produto está mais barato. Esses preços aparecem para outras pessoas como "enviados pela comunidade, não verificados".</p>
+            <p><b>Estatísticas de uso.</b> Com "Ajudar a comunidade" ligado, o app envia contagens anônimas (por exemplo: "3 preços registrados no EPA hoje" e "o app foi aberto hoje neste aparelho"), identificadas só por um código aleatório do aparelho, sem nome, e-mail ou conta. Servem para saber em quais lojas e regiões o app é mais usado.</p>
             <p><b>Sem rastreamento.</b> O app não pede documentos, telefone ou localização, e não usa ferramentas de rastreamento ou de publicidade.</p>
             <p><b>Câmera.</b> A câmera é usada apenas quando você escolhe ler uma nota fiscal. A leitura acontece no próprio celular e a foto não é guardada nem enviada.</p>
             <p><b>Compartilhamento.</b> Os dados só saem do celular quando você decide: ao enviar uma lista ou um link de lista pelo WhatsApp, ou exportar um backup ou planilha. O link de lista leva só os nomes e as quantidades dos itens.</p>
@@ -8435,7 +8442,9 @@
         function registrarNaComunidade(item, loja, preco, qtd, unidade, marca) {
             const ctx = contextoComunidade && contextoComunidade.ate > Date.now() ? contextoComunidade : null;
             if (ctx && ctx.umaVez) contextoComunidade = null;
-            if (!dadosApp.comunidade || !item || !(Number(preco) > 0) || !loja) return;
+            if (!comunidadeLigada() || !item || !(Number(preco) > 0) || !loja) return;
+            contarUso('preco', loja, ctx && ctx.cnpj);
+            if (item.semComunidade) return;
             // Código de barras: o que veio da nota/leitor, ou um código já ligado ao item com a mesma embalagem
             let ean = ctx && ctx.ean ? normalizarEan(ctx.ean) : '';
             if (!ean) {
@@ -8455,8 +8464,55 @@
             registrarNaComunidade._t = setTimeout(enviarComunidade, 4000);
         }
 
+        // Ligada para todos, a não ser que a pessoa desligue (em Configurações ou produto a produto)
+        function alternarComunidadeItem(id) {
+            const item = dadosApp.itens.find(i => i.id === id);
+            if (!item) return;
+            item.semComunidade = !item.semComunidade;
+            if (!item.semComunidade) delete item.semComunidade;
+            salvarDadosLocais();
+            renderizarDetalhesItem();
+            mostrarToast(item.semComunidade ? `Os preços de "${item.nome}" não vão mais para a comunidade.` : `🤝 Os preços de "${item.nome}" voltam a ajudar a comunidade.`);
+        }
+        function comunidadeLigada() { return dadosApp.comunidade !== false; }
+
+        // ---------- Contagem anônima de uso: só números por dia e loja, para as estatísticas ----------
+        var CHAVE_FILA_USO = 'price_tag_fila_uso';
+        var timerUso = null;
+        function diaLocal() { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; }
+        function contarUso(tipo, loja, cnpj) {
+            if (!comunidadeLigada()) return;
+            const fila = lerJsonLocal(CHAVE_FILA_USO) || {};
+            const k = [diaLocal(), tipo, String(loja || '').trim().slice(0, 60), String(cnpj || '').replace(/\D/g, '')].join('|');
+            fila[k] = (fila[k] || 0) + 1;
+            gravarJsonLocal(CHAVE_FILA_USO, fila);
+            clearTimeout(timerUso);
+            timerUso = setTimeout(enviarUso, 60000);
+        }
+        async function enviarUso(opcoes) {
+            clearTimeout(timerUso);
+            const fila = lerJsonLocal(CHAVE_FILA_USO) || {};
+            const chaves = Object.keys(fila);
+            if (!chaves.length || !navigator.onLine || !comunidadeLigada()) return;
+            const contagens = chaves.slice(0, 200).map(k => { const [dia, tipo, loja, cnpj] = k.split('|'); return { dia, tipo, loja, cnpj, n: fila[k] }; });
+            try {
+                const r = await fetch(NUVEM_API + '/uso', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ dispositivo: idDispositivo(), contagens }), keepalive: !!(opcoes && opcoes.keepalive) });
+                if (!r.ok) return;
+                const agora = lerJsonLocal(CHAVE_FILA_USO) || {};
+                chaves.slice(0, 200).forEach(k => { agora[k] = (agora[k] || 0) - fila[k]; if (agora[k] <= 0) delete agora[k]; });
+                gravarJsonLocal(CHAVE_FILA_USO, agora);
+            } catch (_) {}
+        }
+        function instalarUso() {
+            let ultimo = '';
+            try { ultimo = localStorage.getItem('price_tag_ultima_abertura') || ''; } catch (_) {}
+            if (ultimo !== diaLocal()) { try { localStorage.setItem('price_tag_ultima_abertura', diaLocal()); } catch (_) {} contarUso('abertura', '', ''); }
+            setTimeout(enviarUso, 8000);
+            document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') enviarUso({ keepalive: true }); });
+        }
+
         async function enviarComunidade() {
-            if (enviandoComunidade || !dadosApp.comunidade || !sessaoNuvem() || !navigator.onLine) return;
+            if (enviandoComunidade || !comunidadeLigada() || !sessaoNuvem() || !navigator.onLine) return;
             const fila = lerJsonLocal(CHAVE_FILA_COMUNIDADE) || [];
             if (!fila.length) return;
             enviandoComunidade = true;
@@ -8468,19 +8524,17 @@
         }
 
         function alternarComunidade() {
-            dadosApp.comunidade = !dadosApp.comunidade;
+            dadosApp.comunidade = !comunidadeLigada();
             salvarDadosLocais();
             renderizarConfig();
             mostrarToast(dadosApp.comunidade ? '🤝 Obrigado! Seus preços vão ajudar a comunidade, sem seu nome.' : 'Você parou de enviar preços para a comunidade.');
         }
 
         function perguntarComunidadeUmaVez() {
-            if (dadosApp.comunidade !== undefined || !sessaoNuvem()) return;
-            abrirModalConfirmacao('Ajudar a comunidade? 🤝',
-                'Os preços que você registrar (produto, preço, loja e data) são enviados sem seu nome nem e-mail, para todos saberem onde cada produto está mais barato. Dá para desligar quando quiser em Configurações.',
-                () => { dadosApp.comunidade = true; salvarDadosLocais(); mostrarToast('🤝 Obrigado por ajudar!'); }, 'Sim, ajudar');
-            dadosApp.comunidade = false;
+            if (dadosApp.avisoComunidade || !comunidadeLigada() || !sessaoNuvem()) return;
+            dadosApp.avisoComunidade = true;
             salvarDadosLocais();
+            mostrarToast('🤝 Seus preços ajudam a comunidade, sem seu nome. Dá para desligar em Configurações ou em cada produto.', () => { abrirConfig(); }, 'Ajustes');
         }
 
         // ================= CÓDIGO DE BARRAS (EAN) =================
@@ -8754,6 +8808,7 @@
         function aoLerCodigo(codigo) {
             if (!scannerAtivo) return;
             scannerAtivo = false;
+            contarUso('leitura', lojaPadraoScan(), '');
             try { navigator.vibrate && navigator.vibrate(60); } catch (_) {}
             fecharScanner();
             mostrarResultadoScan(normalizarEan(codigo));
@@ -9873,6 +9928,7 @@
         }
 
         function confirmarImportacaoNotaRevisada() {
+            let contouNota = false;
             const local = (document.getElementById('notaLocal').value || '').trim();
             if (!local) {
                 mostrarToast('Informe o nome do estabelecimento / mercado da nota.');
@@ -9915,6 +9971,7 @@
                 } else if (linha.ean) {
                     vincularEan(item, linha.ean, { quantidade: linha.qtd, unidade: linha.unidade });
                 }
+                if (!contouNota) { contouNota = true; contarUso('nota', local, cnpjNotaAtual); }
                 definirOrigemComunidade({ origem: 'nota', ean: linha.ean || '', cnpj: cnpjNotaAtual, umaVez: true });
                 economiaNota += calcularEconomiaCompra(item, local, Number(linha.preco), qtdLinha, uniLinha, 1);
                 registrarPrecoNoItem(item, local, Number(linha.preco), qtdLinha, uniLinha, marcaLinha, false);
