@@ -7073,7 +7073,8 @@
                     + (LINK_PLAY_STORE ? linhaConfig('⭐', 'Avaliar o app', 'Sua nota ajuda o app a crescer', 'avaliarApp()') : ''))
                 + secaoConfig('App',
                     linhaConfig('📲', 'Instalar no celular', '', 'abrirModalInstalar()')
-                    + linhaConfig('🔒', 'Privacidade', 'Seus dados ficam só no seu celular', "irConfig('privacidade')")
+                    + linhaConfig('🔒', 'Privacidade', 'Como seus dados são usados', "irConfig('privacidade')")
+                    + linhaConfig('📄', 'Termos de uso', 'Regras do app, do Pro e da comunidade', "window.open('termos.html', '_blank')")
                     + linhaConfig('ℹ️', 'Sobre o Price Tag', `Versão ${APP_VERSAO}`, `mostrarToast('Price Tag • versão ${APP_VERSAO}')`, ''));
         }
 
@@ -7269,7 +7270,7 @@
             <p><b>Câmera.</b> A câmera é usada apenas quando você escolhe ler uma nota fiscal. A leitura acontece no próprio celular e a foto não é guardada nem enviada.</p>
             <p><b>Compartilhamento.</b> Os dados só saem do celular quando você decide: ao enviar uma lista ou um link de lista pelo WhatsApp, ou exportar um backup ou planilha. O link de lista leva só os nomes e as quantidades dos itens.</p>
             <p><b>Contato.</b> Se você nos escrever, usamos seu e-mail apenas para responder.</p>
-            <p><b>Apagar seus dados.</b> Neste celular: Configurações › Apagar todos os dados, ou desinstalando o app. Na nuvem: Configurações › Minha conta › Apagar minha conta, ou escrevendo para o e-mail de contato.</p>
+            <p><b>Apagar seus dados.</b> Neste celular: Configurações › Apagar todos os dados, ou desinstalando o app. Na nuvem: Configurações › Minha conta › Apagar minha conta, pela página <a href="excluir-conta.html" target="_blank" class="underline">Excluir conta</a> ou escrevendo para o e-mail de contato.</p>
             ${EMAIL_CONTATO ? `<p>Dúvidas: ${escaparHtml(EMAIL_CONTATO)}</p>` : ''}
             <p class="text-[11px] text-stone-400">Atualizada em dezembro de 2026.</p>`;
         }

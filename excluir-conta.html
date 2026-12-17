@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Excluir conta – Price Tag</title>
+<link rel="icon" href="favicon-32.png">
+<style>
+  body { font-family: "DM Sans", system-ui, -apple-system, "Segoe UI", sans-serif; max-width: 640px; margin: 0 auto; padding: 28px 20px 60px; color: #1c1917; line-height: 1.6; background: #F4F6F3; }
+  h1 { font-size: 1.5rem; margin: 0 0 4px; } h2 { font-size: 1.05rem; margin: 22px 0 4px; } small { color: #78716c; }
+  .caixa { background: #fff; border: 1px solid #E4E7E0; border-radius: 16px; padding: 18px; margin-top: 18px; }
+  .btn { display: inline-block; border: 0; border-radius: 12px; padding: 12px 18px; font-weight: 800; font-size: 15px; cursor: pointer; }
+  .apagar { background: #E11D48; color: #fff; } .sec { background: #F4F6F3; color: #1c1917; margin-left: 6px; }
+  .ok { background: #ECFCCB; border-color: #A3E635; color: #3F6212; font-weight: 700; }
+  .erro { color: #E11D48; font-weight: 700; }
+  ul { padding-left: 20px; }
+</style>
+</head>
+<body>
+<h1>Excluir sua conta do Price Tag</h1>
+<small>Price Tag · BebsApps</small>
+
+<p>Aqui você apaga a sua conta e todos os dados ligados a ela, sem precisar instalar o app.</p>
+
+<h2>O que é apagado</h2>
+<ul>
+  <li>Sua conta (nome, e-mail e foto da conta Google usados para entrar);</li>
+  <li>A cópia dos seus itens, preços e listas guardada na nuvem;</li>
+  <li>Os grupos que você criou (eles são encerrados para todos) e a sua participação nos grupos de outras pessoas, com as mudanças de lista e os preços que você compartilhou neles.</li>
+</ul>
+<h2>O que não é apagado</h2>
+<ul>
+  <li>Os preços enviados à comunidade: eles foram enviados <b>sem seu nome, e-mail ou conta</b> e não têm como ser ligados a você;</li>
+  <li>As estatísticas de uso, que são só contagens anônimas;</li>
+  <li>Os dados guardados no seu celular. Para apagar esses, use no app <b>Configurações › Apagar todos os dados</b> ou desinstale o app.</li>
+</ul>
+<p>A exclusão é feita na hora e não tem como desfazer.</p>
+
+<div class="caixa" id="caixa">
+  <p style="margin-top:0"><b>1.</b> Entre com a conta Google que você usa no Price Tag:</p>
+  <div id="botaoGoogle"></div>
+  <p id="status"></p>
+</div>
+
+<h2>Prefere pedir por e-mail?</h2>
+<p>Escreva para <a href="mailto:bscpapps@gmail.com?subject=Excluir%20minha%20conta%20do%20Price%20Tag">bscpapps@gmail.com</a> com o assunto "Excluir minha conta", usando o mesmo e-mail da sua conta Google. A exclusão é feita em até 7 dias.</p>
+<p><a href="privacidade.html">Política de privacidade</a> · <a href="termos.html">Termos de uso</a></p>
+
+<script>
+const API = 'https://price-tag-api.bernardocpa.workers.dev';
+const CLIENT_ID = '862343394049-mh3imgivpgg0ltu59oloth9h2drphiom.apps.googleusercontent.com';
+let token = '', email = '';
+const status = (t, cls) => { const el = document.getElementById('status'); el.className = cls || ''; el.innerText = t; };
+
+function mostrarConfirmacao() {
+  document.getElementById('caixa').innerHTML = `
+    <p style="margin-top:0">Conta: <b>${email.replace(/[<>&]/g, '')}</b></p>
+    <p><b>2.</b> Tem certeza? A conta e os dados da nuvem serão apagados e não tem como desfazer.</p>
+    <button class="btn apagar" onclick="apagar()">Apagar minha conta</button>
+    <button class="btn sec" onclick="location.reload()">Cancelar</button>
+    <p id="status"></p>`;
+}
+
+async function apagar() {
+  status('Apagando…');
+  try {
+    const r = await fetch(API + '/conta', { method: 'DELETE', headers: { Authorization: 'Bearer ' + token } });
+    if (!r.ok) throw new Error();
+    try { localStorage.removeItem('price_tag_sessao'); localStorage.removeItem('price_tag_nuvem_estado'); } catch (_) {}
+    const c = document.getElementById('caixa');
+    c.className = 'caixa ok';
+    c.innerHTML = '✓ Pronto. Sua conta e os dados da nuvem foram apagados.';
+  } catch (_) { status('Não consegui apagar agora. Confira a internet e tente de novo, ou peça por e-mail.', 'erro'); }
+}
+
+const s = document.createElement('script');
+s.src = 'https://accounts.google.com/gsi/client';
+s.onload = () => {
+  google.accounts.id.initialize({ client_id: CLIENT_ID, ux_mode: 'popup', callback: async (resp) => {
+    status('Entrando…');
+    try {
+      const r = await fetch(API + '/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ credential: resp.credential }) });
+      if (!r.ok) throw new Error();
+      const d = await r.json();
+      token = d.token; email = d.usuario.email;
+      mostrarConfirmacao();
+    } catch (_) { status('Não deu para entrar agora. Tente de novo.', 'erro'); }
+  } });
+  google.accounts.id.renderButton(document.getElementById('botaoGoogle'), { theme: 'filled_black', shape: 'pill', text: 'continue_with', locale: 'pt-BR' });
+};
+s.onerror = () => status('Não consegui abrir o login do Google. Você pode pedir a exclusão por e-mail (abaixo).', 'erro');
+document.head.appendChild(s);
+</script>
+</body>
+</html>
