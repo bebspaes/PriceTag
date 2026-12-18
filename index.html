@@ -81,7 +81,7 @@
 
         /* ----- Modo noturno: neutros ----- */
         html.tema-escuro body { background-color: var(--fundo); }
-        .fab-cadastrar { bottom: calc(1.1rem + env(safe-area-inset-bottom)); box-shadow: 0 10px 24px rgba(77,124,15,.45), 0 2px 6px rgba(0,0,0,.2); }
+        .fab-cadastrar { bottom: calc(5.1rem + env(safe-area-inset-bottom)); box-shadow: 0 10px 24px rgba(77,124,15,.45), 0 2px 6px rgba(0,0,0,.2); }
         body.com-rodape .fab-cadastrar { bottom: calc(5.1rem + env(safe-area-inset-bottom)); }
         .chave-promo { position: relative; width: 44px; height: 24px; border-radius: 999px; background: #d6d3d1; transition: background .15s; flex-shrink: 0; }
         .chave-promo::after { content: ''; position: absolute; left: 2px; top: 2px; width: 20px; height: 20px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.25); transition: transform .15s; }
@@ -209,8 +209,6 @@
                 </div>
 
                 <div class="flex items-center gap-1.5 shrink-0">
-                    <!-- Calculadora de custo-benefício à mão (as lojas viraram uma aba) -->
-                    <button type="button" onclick="selecionarAba('calculadora')" title="Custo-benefício" aria-label="Calculadora de custo-benefício" class="w-8 h-8 rounded-xl bg-white/12 hover:bg-white/22 flex items-center justify-center text-sm transition active:scale-95">🧮</button>
                     <button type="button" onclick="abrirEconomia()" title="Minha economia e moedas" aria-label="Minha economia e moedas" class="h-8 px-2 rounded-xl bg-white/12 hover:bg-white/22 flex items-center gap-1 text-[12px] font-black transition active:scale-95"><span>🪙</span><span id="valorMoedasTopo">0</span></button>
                     <button type="button" onclick="abrirConfig()" title="Configurações" aria-label="Configurações" class="w-8 h-8 rounded-xl bg-white/12 hover:bg-white/22 flex items-center justify-center transition active:scale-95"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
                 </div>
@@ -261,8 +259,19 @@
             <!-- Barra de Busca + Apenas as Duas Listas (Modo Completo) -->
             <div id="filtrosSticky" class="ocultar-modo-facil sticky z-20 w-full -mx-3.5 px-3.5 py-2 bg-[#F7F5F0]" style="top: var(--altura-header, 120px); width: calc(100% + 1.75rem);">
                 <!-- Filtros Suspensos Múltiplos (Ocultos no Modo Fácil) -->
-                <div id="filtrosSecundariosBox" class="ocultar-modo-facil grid gap-2 w-full" style="grid-template-columns: auto 1fr 1fr 1fr;">
+                <div id="filtrosSecundariosBox" class="ocultar-modo-facil w-full">
+                <div class="grid gap-2 w-full" style="grid-template-columns: auto 1fr auto;">
                     <button type="button" id="btnFiltroFavoritos" onclick="event.stopPropagation(); alternarFiltroFavoritos()" title="Mostrar só favoritos" class="h-9 w-9 rounded-xl border text-base font-black flex items-center justify-center shadow-xs bg-white border-stone-200 text-stone-400">☆</button>
+                    <button type="button" id="btnPainelFiltros" onclick="event.stopPropagation(); alternarPainelFiltros()" class="w-full h-9 bg-white border border-stone-200 rounded-xl px-3 text-xs font-bold text-stone-700 shadow-xs flex items-center justify-between gap-2 min-w-0">
+                        <span class="flex items-center gap-2 min-w-0"><i class="fa-solid fa-sliders text-[#556B2F]"></i><span id="textoBtnPainelFiltros" class="truncate">Filtros e lista</span></span>
+                        <i id="setaPainelFiltros" class="fa-solid fa-chevron-down text-[10px] text-stone-400 shrink-0 transition-transform"></i>
+                    </button>
+                    <button type="button" onclick="selecionarAba('calculadora')" title="Calculadora de custo-benefício" aria-label="Calculadora de custo-benefício" class="h-9 px-3 rounded-xl bg-[#556B2F] text-white shadow-xs flex items-center justify-center gap-1.5 text-xs font-black active:scale-95 transition">
+                        <i class="fa-solid fa-calculator text-sm"></i><span>Calcular</span>
+                    </button>
+                </div>
+                <div id="painelFiltros" class="hidden mt-2 bg-white border border-stone-200 rounded-2xl p-2.5 shadow-sm space-y-2">
+                    <p class="text-[10px] font-black uppercase text-stone-400 px-0.5">Categorias</p>
                     <!-- Categorias (Múltipla Seleção) -->
                     <div class="relative min-w-0" id="wrapperFiltroCategoria">
                         <button type="button" onclick="toggleDropdownFiltro(event, 'categoria')" class="w-full h-9 bg-white border border-stone-200 rounded-xl px-2.5 text-xs font-bold text-stone-700 shadow-xs flex items-center justify-between gap-1 hover:border-[#556B2F] transition">
@@ -278,13 +287,14 @@
                         </div>
                     </div>
 
+                    <p class="text-[10px] font-black uppercase text-stone-400 px-0.5">Loja mais barata</p>
                     <!-- Lojas 1º Lugar (Múltipla Seleção) -->
                     <div class="relative min-w-0" id="wrapperFiltroLoja1">
                         <button type="button" onclick="toggleDropdownFiltro(event, 'loja')" class="w-full h-9 bg-white border border-stone-200 rounded-xl px-2.5 text-xs font-bold text-stone-700 shadow-xs flex items-center justify-between gap-1 hover:border-[#556B2F] transition">
                             <span id="textoBtnFiltroLoja1" class="truncate">Lojas (1º Lugar)</span>
                             <i class="fa-solid fa-chevron-down text-[10px] text-stone-400 shrink-0"></i>
                         </button>
-                        <div id="dropdownFiltroLoja1" onclick="event.stopPropagation()" class="hidden absolute left-1/2 -translate-x-1/2 mt-1.5 w-60 max-w-[85vw] bg-white border border-stone-200 rounded-2xl shadow-xl z-40 p-2 space-y-1.5">
+                        <div id="dropdownFiltroLoja1" onclick="event.stopPropagation()" class="hidden absolute left-0 mt-1.5 w-60 max-w-[85vw] bg-white border border-stone-200 rounded-2xl shadow-xl z-40 p-2 space-y-1.5">
                             <div class="flex items-center justify-between px-2 py-1 border-b border-stone-100">
                                 <span class="text-[10px] font-black uppercase text-stone-400">Selecionar várias</span>
                                 <button type="button" onclick="limparFiltroLojas1()" class="text-[10px] font-black text-[#556B2F] hover:underline">Limpar</button>
@@ -293,8 +303,9 @@
                         </div>
                     </div>
 
-                    <!-- Ordenação -->
+                    <p class="text-[10px] font-black uppercase text-stone-400 px-0.5">Lista de compras (onde entram os itens)</p>
                     <select id="filtroListaAtiva" onchange="selecionarListaAtiva(this.value)" title="Lista de compras onde os itens salvos entram" class="w-full h-9 min-w-0 truncate bg-white border border-stone-200 rounded-xl px-2.5 text-xs font-bold text-stone-700 shadow-xs focus:outline-none focus:border-[#556B2F]"></select>
+                </div>
                 </div>
             </div>
 
@@ -3012,6 +3023,23 @@
                 else if (filtrosLojas1Selecionadas.length === 1) textoLoja.innerText = filtrosLojas1Selecionadas[0];
                 else textoLoja.innerText = `Lojas (${filtrosLojas1Selecionadas.length})`;
             }
+            atualizarBotaoPainelFiltros();
+        }
+
+        function atualizarBotaoPainelFiltros() {
+            const n = filtrosCategoriasSelecionadas.length + filtrosLojas1Selecionadas.length;
+            const t = document.getElementById('textoBtnPainelFiltros');
+            const b = document.getElementById('btnPainelFiltros');
+            if (t) t.innerText = n ? `Filtros (${n})` : 'Filtros e lista';
+            if (b) b.classList.toggle('!border-[#556B2F]', !!n);
+        }
+        function alternarPainelFiltros(forcar) {
+            const p = document.getElementById('painelFiltros');
+            if (!p) return;
+            const abrir = typeof forcar === 'boolean' ? forcar : p.classList.contains('hidden');
+            p.classList.toggle('hidden', !abrir);
+            const seta = document.getElementById('setaPainelFiltros');
+            if (seta) seta.classList.toggle('rotate-180', abrir);
         }
 
         function toggleOpcaoFiltroCategoria(cat) {
