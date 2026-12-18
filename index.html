@@ -209,14 +209,8 @@
                 </div>
 
                 <div class="flex items-center gap-1.5 shrink-0">
-                    <!-- Botão Modo Fácil bem no topo -->
-                    <button type="button" id="btnAlternarModoFacil" onclick="alternarModoFacil()" class="btn-modo-facil-ativo bg-white/15 hover:bg-white/25 text-white px-2.5 py-1.5 rounded-xl text-[11px] font-extrabold flex items-center gap-1.5 transition active:scale-95">
-                        <i class="fa-solid fa-wand-magic-sparkles text-amber-300 text-[11px]"></i>
-                        <span id="textoBtnModoFacil">Modo Fácil</span>
-                    </button>
-
-                    <!-- Utilidades: lojas à mão, o resto no menu ⋯ -->
-                    <button type="button" onclick="abrirListaLojas()" title="Minhas lojas" class="ocultar-modo-facil w-8 h-8 rounded-xl bg-white/12 hover:bg-white/22 flex items-center justify-center text-sm transition active:scale-95">🏪</button>
+                    <!-- Calculadora de custo-benefício à mão (as lojas viraram uma aba) -->
+                    <button type="button" onclick="selecionarAba('calculadora')" title="Custo-benefício" aria-label="Calculadora de custo-benefício" class="w-8 h-8 rounded-xl bg-white/12 hover:bg-white/22 flex items-center justify-center text-sm transition active:scale-95">🧮</button>
                     <button type="button" onclick="abrirEconomia()" title="Minha economia e moedas" aria-label="Minha economia e moedas" class="h-8 px-2 rounded-xl bg-white/12 hover:bg-white/22 flex items-center gap-1 text-[12px] font-black transition active:scale-95"><span>🪙</span><span id="valorMoedasTopo">0</span></button>
                     <button type="button" onclick="abrirConfig()" title="Configurações" aria-label="Configurações" class="w-8 h-8 rounded-xl bg-white/12 hover:bg-white/22 flex items-center justify-center transition active:scale-95"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
                 </div>
@@ -235,9 +229,9 @@
                     </span>
                     <span class="text-center leading-[1.05] whitespace-normal" data-i18n="nav.lista">Lista de Compras</span>
                 </button>
-                <button type="button" id="tabBtn-calculadora" onclick="selecionarAba('calculadora')" class="aba-nav-btn text-white/90 hover:bg-white/10 flex-1 min-w-0 px-1 py-2 rounded-xl text-[10px] font-extrabold flex flex-col sm:flex-row items-center justify-center gap-1 whitespace-nowrap">
-                    <i class="fa-solid fa-calculator text-lg"></i>
-                    <span data-i18n="nav.beneficio">Benefício</span>
+                <button type="button" id="tabBtn-lojas" onclick="selecionarAba('lojas')" class="aba-nav-btn text-white/90 hover:bg-white/10 flex-1 min-w-0 px-1 py-2 rounded-xl text-[10px] font-extrabold flex flex-col sm:flex-row items-center justify-center gap-1 whitespace-nowrap">
+                    <i class="fa-solid fa-store text-lg"></i>
+                    <span data-i18n="nav.lojas">Lojas</span>
                 </button>
                 <button type="button" id="tabBtn-nota" onclick="selecionarAba('nota')" class="ocultar-modo-facil aba-nav-btn text-white/90 hover:bg-white/10 flex-1 min-w-0 px-1 py-2 rounded-xl text-[10px] font-extrabold flex flex-col sm:flex-row items-center justify-center gap-1 whitespace-nowrap">
                     <i class="fa-solid fa-receipt text-lg"></i>
@@ -490,6 +484,44 @@
         </section>
 
         <!-- ==================== ABA 4: CALCULADORA DE CUSTO-BENEFÍCIO ==================== -->
+        <!-- ==================== ABA LOJAS ==================== -->
+        <section id="aba-lojas" class="hidden space-y-3.5 anim-fade-up">
+            <div id="topoAbaLojas"></div>
+            <div class="bg-white border border-stone-200 rounded-3xl p-3.5 space-y-3 shadow-xs">
+                <div class="flex items-center justify-between gap-2">
+                    <p class="text-sm font-black text-stone-900">🏪 Minhas lojas</p>
+                    <p class="text-[10px] font-bold text-stone-400">⭐ = seguindo</p>
+                </div>
+                <input type="text" id="buscaLojas" autocomplete="off" oninput="renderizarListaLojas()" placeholder="Buscar loja, bairro ou tipo..." class="w-full h-10 bg-stone-50 border border-stone-200 rounded-xl px-3 text-sm font-bold text-stone-800 focus:outline-none focus:border-[#556B2F]">
+                <div id="conteudoListaLojas" class="space-y-2"></div>
+                <div class="flex items-center gap-2 pt-1">
+                    <input type="text" id="novaLojaNome" autocomplete="off" placeholder="Nova loja..." class="flex-1 min-w-0 w-full h-10 bg-stone-50 border border-stone-200 rounded-xl px-3 text-sm font-bold text-stone-800 focus:outline-none focus:border-[#556B2F]">
+                    <button type="button" onclick="criarLojaManual()" class="h-10 px-4 rounded-xl bg-[#556B2F] text-white text-xs font-black shrink-0">+ Adicionar</button>
+                </div>
+            </div>
+            <div class="bg-white border border-stone-200 rounded-3xl p-3.5 shadow-xs">
+                <div class="flex items-center justify-between gap-2">
+                    <p class="text-sm font-black text-stone-900">🤝 Comunidade</p>
+                    <span class="px-2 py-0.5 rounded-lg bg-[#ECFCCB] border border-[#A3E635] text-[10px] font-black text-[#3F6212]">EM BREVE</span>
+                </div>
+                <div class="grid grid-cols-1 gap-2 mt-2.5">
+                    <div class="rounded-2xl bg-stone-50 border border-stone-200 p-3">
+                        <p class="text-[13px] font-black text-stone-900">⭐ Lojas que você segue</p>
+                        <p class="text-[11.5px] font-bold text-stone-500 mt-0.5">Os preços mais recentes que a comunidade registrou nelas e as promoções da semana.</p>
+                    </div>
+                    <div class="rounded-2xl bg-stone-50 border border-stone-200 p-3">
+                        <p class="text-[13px] font-black text-stone-900">🔎 Descobrir lojas</p>
+                        <p class="text-[11.5px] font-bold text-stone-500 mt-0.5">Mercados, feiras e lojas a granel com mais preços enviados pelos usuários do Price Tag.</p>
+                    </div>
+                    <div class="rounded-2xl bg-stone-50 border border-stone-200 p-3">
+                        <p class="text-[13px] font-black text-stone-900">✓ Lojas oficiais</p>
+                        <p class="text-[11.5px] font-bold text-stone-500 mt-0.5">A própria loja publica os preços e as ofertas, e quem segue fica sabendo primeiro.</p>
+                    </div>
+                </div>
+                <p class="text-[10.5px] font-semibold text-stone-400 mt-2.5">Enquanto isso, marque "Seguir" no perfil de uma loja. Ela vai aparecer aqui quando a comunidade chegar.</p>
+            </div>
+        </section>
+
         <section id="aba-calculadora" class="hidden space-y-3.5 anim-fade-up">
             <div class="sup-escura bg-[#556B2F] text-white rounded-3xl p-4 flex items-center justify-between gap-3 shadow-sm">
                 <div>
@@ -1145,22 +1177,7 @@
     </div>
 
     <!-- Minhas lojas -->
-    <div id="modalListaLojas" class="hidden fixed inset-0 z-50 bg-black/55 flex items-end sm:items-center justify-center" onclick="fecharListaLojas()">
-        <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl shadow-2xl max-h-[90vh] flex flex-col" onclick="event.stopPropagation()">
-            <div class="sup-escura bg-[#556B2F] text-white rounded-t-3xl px-4 py-3 flex items-center justify-between">
-                <div><p class="text-[10px] font-black uppercase text-amber-200">Estabelecimentos</p><p class="text-sm font-black">🏪 Minhas lojas</p></div>
-                <button type="button" onclick="fecharListaLojas()" class="w-9 h-9 rounded-full bg-white/20 text-white font-black text-lg">✕</button>
-            </div>
-            <div class="p-4 space-y-3 overflow-y-auto">
-                <input type="text" id="buscaLojas" autocomplete="off" oninput="renderizarListaLojas()" placeholder="Buscar loja, bairro ou tipo..." class="w-full h-10 bg-stone-50 border border-stone-200 rounded-xl px-3 text-sm font-bold text-stone-800 focus:outline-none focus:border-[#556B2F]">
-                <div class="flex items-center gap-2">
-                    <input type="text" id="novaLojaNome" autocomplete="off" placeholder="Nova loja..." class="flex-1 min-w-0 w-full h-10 bg-stone-50 border border-stone-200 rounded-xl px-3 text-sm font-bold text-stone-800 focus:outline-none focus:border-[#556B2F]">
-                    <button type="button" onclick="criarLojaManual()" class="h-10 px-4 rounded-xl bg-[#556B2F] text-white text-xs font-black shrink-0">+ Adicionar</button>
-                </div>
-                <div id="conteudoListaLojas" class="space-y-2"></div>
-            </div>
-        </div>
-    </div>
+    <div id="modalListaLojas" class="hidden"></div>
 
     <!-- Perfil da loja -->
     <div id="modalPerfilLoja" class="hidden fixed inset-0 z-[55] bg-black/55 flex items-end sm:items-center justify-center" onclick="fecharPerfilLoja()">
@@ -2036,7 +2053,7 @@
                 'topo.modoFacil': 'Modo Fácil', 'topo.modoCompleto': 'Modo Completo',
                 'menu.grupo': 'Grupo familiar', 'menu.backup': 'Backup e Excel', 'menu.instalar': 'Instalar no celular', 'menu.idioma': 'Idioma',
                 'tema.titulo': 'Tema', 'tema.auto': 'automático', 'tema.claro': 'claro', 'tema.escuro': 'noturno',
-                'nav.principal': 'Principal', 'nav.cadastro': 'Cadastro', 'nav.lista': 'Lista de Compras', 'nav.beneficio': 'Benefício', 'nav.nota': 'Ler NF',
+                'nav.principal': 'Principal', 'nav.lojas': 'Lojas', 'nav.cadastro': 'Cadastro', 'nav.lista': 'Lista de Compras', 'nav.beneficio': 'Benefício', 'nav.nota': 'Ler NF',
                 'gestos.preco': 'Preço', 'gestos.lista': 'Lista', 'gestos.segure': 'Segure: selecionar',
                 'busca.principal': 'Buscar item, marca ou loja...',
                 'vazio.titulo': 'Bem-vindo ao Price Tag!',
@@ -2057,7 +2074,7 @@
                 'topo.modoFacil': 'Modo Fácil', 'topo.modoCompleto': 'Modo Completo',
                 'menu.grupo': 'Grupo familiar', 'menu.backup': 'Copia y Excel', 'menu.instalar': 'Instalar en el celular', 'menu.idioma': 'Idioma',
                 'tema.titulo': 'Tema', 'tema.auto': 'automático', 'tema.claro': 'claro', 'tema.escuro': 'oscuro',
-                'nav.principal': 'Inicio', 'nav.cadastro': 'Agregar', 'nav.lista': 'Lista de Compras', 'nav.beneficio': 'Costo-beneficio', 'nav.nota': 'Leer ticket',
+                'nav.principal': 'Inicio', 'nav.lojas': 'Tiendas', 'nav.cadastro': 'Agregar', 'nav.lista': 'Lista de Compras', 'nav.beneficio': 'Costo-beneficio', 'nav.nota': 'Leer ticket',
                 'gestos.preco': 'Precio', 'gestos.lista': 'Lista', 'gestos.segure': 'Mantén: seleccionar',
                 'busca.principal': 'Buscar producto, marca o tienda...',
                 'vazio.titulo': '¡Bienvenido a Price Tag!',
@@ -2078,7 +2095,7 @@
                 'topo.modoFacil': 'Easy Mode', 'topo.modoCompleto': 'Full Mode',
                 'menu.grupo': 'Family group', 'menu.backup': 'Backup & Excel', 'menu.instalar': 'Install on phone', 'menu.idioma': 'Language',
                 'tema.titulo': 'Theme', 'tema.auto': 'automatic', 'tema.claro': 'light', 'tema.escuro': 'dark',
-                'nav.principal': 'Home', 'nav.cadastro': 'Add', 'nav.lista': 'Shopping List', 'nav.beneficio': 'Best value', 'nav.nota': 'Receipt',
+                'nav.principal': 'Home', 'nav.lojas': 'Stores', 'nav.cadastro': 'Add', 'nav.lista': 'Shopping List', 'nav.beneficio': 'Best value', 'nav.nota': 'Receipt',
                 'gestos.preco': 'Price', 'gestos.lista': 'List', 'gestos.segure': 'Hold: select',
                 'busca.principal': 'Search item, brand or store...',
                 'vazio.titulo': 'Welcome to Price Tag!',
@@ -2799,7 +2816,7 @@
                 if (pilhaAbas.length > 20) pilhaAbas.shift();
             }
             abaAtual = nomeAba;
-            const abas = ['principal', 'cadastro', 'compras', 'calculadora', 'nota'];
+            const abas = ['principal', 'cadastro', 'compras', 'lojas', 'calculadora', 'nota'];
             abas.forEach(a => {
                 const sec = document.getElementById(`aba-${a}`);
                 const btn = document.getElementById(`tabBtn-${a}`);
@@ -2829,6 +2846,8 @@
                 renderizarGradeIconesNovo();
             } else if (nomeAba === 'compras') {
                 renderizarAbaListaCompras();
+            } else if (nomeAba === 'lojas') {
+                renderizarAbaLojas();
             } else if (nomeAba === 'calculadora') {
                 renderizarCalculadora();
             }
@@ -6066,12 +6085,27 @@
             return conv(a).localeCompare(conv(b));
         }
 
-        function abrirListaLojas() {
+        // As lojas agora são uma aba; estas funções continuam para quem já as chamava
+        function abrirListaLojas() { selecionarAba('lojas'); }
+        function fecharListaLojas() { /* aba: nada a fechar */ }
+
+        function renderizarAbaLojas() {
+            const loja = dadosApp.lojaAtualCompra;
+            const topo = document.getElementById('topoAbaLojas');
+            if (topo) topo.innerHTML = loja ? `
+                <div class="bg-amber-50 border-2 border-amber-300 rounded-2xl px-3 py-2.5 flex items-center justify-between gap-2">
+                    <div class="min-w-0"><p class="text-xs font-black text-amber-900 truncate">📍 Estou em: ${escaparHtml(loja)}</p>
+                    <p class="text-[10px] font-bold text-amber-800/80">Os preços que você cadastrar já vêm com esta loja</p></div>
+                    <div class="flex items-center gap-1.5 shrink-0">
+                        <button type="button" onclick="abrirPerfilLoja('${escaparAtributoJs(loja)}')" class="px-3 py-1.5 rounded-xl bg-white border border-amber-300 text-[11px] font-black text-amber-900">Ver loja</button>
+                        <button type="button" onclick="definirLojaAtual(''); renderizarAbaLojas()" class="px-3 py-1.5 rounded-xl bg-white border border-amber-300 text-[11px] font-black text-amber-900">Sair</button>
+                    </div>
+                </div>` : (dadosApp.modoFacil ? '' : `
+                <div class="bg-amber-50 border border-amber-200 rounded-2xl px-3 py-2.5">
+                    <p class="text-xs font-black text-amber-900">📍 Está numa loja agora?</p>
+                    <p class="text-[10.5px] font-bold text-amber-800/80">Toque em "Estou aqui" na loja abaixo. Os preços que você cadastrar já vêm com ela, e o leitor de código de barras compara na hora.</p>
+                </div>`);
             renderizarListaLojas();
-            document.getElementById('modalListaLojas').classList.remove('hidden');
-        }
-        function fecharListaLojas() {
-            document.getElementById('modalListaLojas').classList.add('hidden');
         }
 
         function renderizarListaLojas() {
@@ -6092,7 +6126,10 @@
                             <p class="text-xs font-black text-stone-900 truncate">${l.perfil.seguindo ? '⭐ ' : ''}${escaparHtml(l.nome)}</p>
                             <p class="text-[10px] font-bold text-stone-400 truncate">${det ? escaparHtml(det) + ' • ' : ''}${l.produtos} ${l.produtos === 1 ? 'produto' : 'produtos'} • mais barato em ${l.primeiro}</p>
                         </div>
-                        <span class="text-stone-300 font-black shrink-0">›</span>
+                        <span class="flex items-center gap-1.5 shrink-0">
+                            ${!dadosApp.modoFacil && normalizarTextoBusca(dadosApp.lojaAtualCompra || '') !== normalizarTextoBusca(l.nome) ? `<span role="button" onclick="event.stopPropagation(); definirLojaAtual('${escaparAtributoJs(l.nome)}'); renderizarAbaLojas()" class="px-2 py-1 rounded-lg bg-amber-100 border border-amber-300 text-[10.5px] font-black text-amber-900">📍 Estou aqui</span>` : ''}
+                            <span class="text-stone-300 font-black">›</span>
+                        </span>
                     </button>`;
             }).join('');
         }
@@ -6167,7 +6204,7 @@
             });
             salvarDadosLocais();
             fecharPerfilLoja();
-            if (!document.getElementById('modalListaLojas').classList.contains('hidden')) renderizarListaLojas();
+            if (abaAtual === 'lojas') renderizarListaLojas();
             if (abaAtual === 'compras') renderizarAbaListaCompras();
             mostrarToast('Loja salva!');
         }
@@ -6584,7 +6621,6 @@
                 ['modalCategorizarMassa', () => fecharCategorizarMassa()],
                 ['modalSalvarCalc', () => fecharSalvarCalculadora()],
                 ['modalPerfilLoja', () => fecharPerfilLoja()],
-                ['modalListaLojas', () => fecharListaLojas()],
                 ['modalFinalizarCompra', () => fecharFinalizarCompra()],
                 ['modalPrecoRapido', () => fecharModalPrecoRapido()],
                 ['modalCadastrar', () => fecharSheetCadastrar()],
@@ -7047,7 +7083,10 @@
             const pro = cobrancaAtiva() ? secaoConfig('Price Tag Pro', linhaConfig('⭐', escaparHtml(document.getElementById('rotuloMenuPro')?.innerText || 'Price Tag Pro'), 'Recursos avançados e apoio ao app', 'abrirTelaPro()')) : '';
             const nomeMoeda = (MOEDAS.find(m => m[0] === moedaAtual()) || [null, moedaAtual()])[1];
             const nGrupos = Object.keys(dadosApp.grupos || {}).length;
-            box.innerHTML = linhaContaConfig()
+            box.innerHTML = secaoConfig('Modo do app', linhaConfig(dadosApp.modoFacil ? '🟣' : '🟢', dadosApp.modoFacil ? 'Modo Fácil' : 'Modo Completo',
+                    dadosApp.modoFacil ? 'Tela simples, com ícones grandes. Toque para usar o Modo Completo.' : 'Todos os recursos. Toque para usar o Modo Fácil, mais simples.',
+                    'alternarModoFacil(); renderizarConfig()', chaveConfig(!!dadosApp.modoFacil)))
+                + linhaContaConfig()
                 + secaoConfig('Família e amigos', linhaConfig('👥', 'Meus grupos', nGrupos ? `${nGrupos} ${nGrupos === 1 ? 'grupo' : 'grupos'} • lista e preços compartilhados` : 'Compartilhe listas e preços com quem mora com você', "irConfig('grupos')"))
                 + secaoConfig('Comunidade', linhaConfig('🤝', 'Ajudar a comunidade', 'Envia seus preços sem seu nome, para todos verem onde está mais barato. Dá para desligar em cada produto.', 'alternarComunidade()', chaveConfig(comunidadeLigada())))
                 + pro
@@ -7210,7 +7249,7 @@
             const juntar = () => {
                 renomearLojaEmTudo(antigo, nomeFinal);
                 abrirPerfilLoja(nomeFinal);
-                if (!document.getElementById('modalListaLojas').classList.contains('hidden')) renderizarListaLojas();
+                if (abaAtual === 'lojas') renderizarListaLojas();
                 mostrarToast(existente ? `Lojas juntadas em "${nomeFinal}".` : `Loja renomeada para "${nomeFinal}".`);
             };
             if (existente) abrirModalConfirmacao(`Juntar com "${nomeFinal}"?`, `Os preços de "${antigo}" passam para "${nomeFinal}". Onde as duas tinham a mesma embalagem, fica o preço mais recente.`, juntar, 'Sim, juntar');
