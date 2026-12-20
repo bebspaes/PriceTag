@@ -82,6 +82,7 @@
         /* ----- Modo noturno: neutros ----- */
         html.tema-escuro body { background-color: var(--fundo); }
         .fab-cadastrar { bottom: calc(5.1rem + env(safe-area-inset-bottom)); box-shadow: 0 10px 24px rgba(77,124,15,.45), 0 2px 6px rgba(0,0,0,.2); }
+        main { padding-bottom: calc(9rem + env(safe-area-inset-bottom)); }
         body.com-rodape .fab-cadastrar { bottom: calc(5.1rem + env(safe-area-inset-bottom)); }
         .chave-promo { position: relative; width: 44px; height: 24px; border-radius: 999px; background: #d6d3d1; transition: background .15s; flex-shrink: 0; }
         .chave-promo::after { content: ''; position: absolute; left: 2px; top: 2px; width: 20px; height: 20px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.25); transition: transform .15s; }
@@ -275,7 +276,7 @@
                     <!-- Categorias (Múltipla Seleção) -->
                     <div class="relative min-w-0" id="wrapperFiltroCategoria">
                         <button type="button" onclick="toggleDropdownFiltro(event, 'categoria')" class="w-full h-9 bg-white border border-stone-200 rounded-xl px-2.5 text-xs font-bold text-stone-700 shadow-xs flex items-center justify-between gap-1 hover:border-[#556B2F] transition">
-                            <span id="textoBtnFiltroCategoria" class="truncate">Categorias</span>
+                            <span id="textoBtnFiltroCategoria" class="truncate">Todas as categorias</span>
                             <i class="fa-solid fa-chevron-down text-[10px] text-stone-400 shrink-0"></i>
                         </button>
                         <div id="dropdownFiltroCategoria" onclick="event.stopPropagation()" class="hidden absolute left-0 mt-1.5 w-60 max-w-[85vw] bg-white border border-stone-200 rounded-2xl shadow-xl z-40 p-2 space-y-1.5">
@@ -287,11 +288,11 @@
                         </div>
                     </div>
 
-                    <p class="text-[10px] font-black uppercase text-stone-400 px-0.5">Loja mais barata</p>
+                    <p class="text-[10px] font-black uppercase text-stone-400 px-0.5">Mais barato em</p>
                     <!-- Lojas 1º Lugar (Múltipla Seleção) -->
                     <div class="relative min-w-0" id="wrapperFiltroLoja1">
                         <button type="button" onclick="toggleDropdownFiltro(event, 'loja')" class="w-full h-9 bg-white border border-stone-200 rounded-xl px-2.5 text-xs font-bold text-stone-700 shadow-xs flex items-center justify-between gap-1 hover:border-[#556B2F] transition">
-                            <span id="textoBtnFiltroLoja1" class="truncate">Lojas (1º Lugar)</span>
+                            <span id="textoBtnFiltroLoja1" class="truncate">Todas as lojas</span>
                             <i class="fa-solid fa-chevron-down text-[10px] text-stone-400 shrink-0"></i>
                         </button>
                         <div id="dropdownFiltroLoja1" onclick="event.stopPropagation()" class="hidden absolute left-0 mt-1.5 w-60 max-w-[85vw] bg-white border border-stone-200 rounded-2xl shadow-xl z-40 p-2 space-y-1.5">
@@ -305,6 +306,10 @@
 
                     <p class="text-[10px] font-black uppercase text-stone-400 px-0.5">Lista de compras (onde entram os itens)</p>
                     <select id="filtroListaAtiva" onchange="selecionarListaAtiva(this.value)" title="Lista de compras onde os itens salvos entram" class="w-full h-9 min-w-0 truncate bg-white border border-stone-200 rounded-xl px-2.5 text-xs font-bold text-stone-700 shadow-xs focus:outline-none focus:border-[#556B2F]"></select>
+                    <div class="flex items-center gap-2 pt-1">
+                        <button type="button" onclick="limparFiltroCategorias(); limparFiltroLojas1()" class="flex-1 h-9 rounded-xl bg-stone-100 text-stone-700 text-xs font-black">Limpar filtros</button>
+                        <button type="button" onclick="fecharTodosDropdownsFiltro(); alternarPainelFiltros(false)" class="flex-1 h-9 rounded-xl bg-[#556B2F] text-white text-xs font-black">Pronto</button>
+                    </div>
                 </div>
                 </div>
             </div>
@@ -323,10 +328,16 @@
                         <span aria-hidden="true">→</span>
                     </span>
                     <span class="flex items-center justify-center gap-1 rounded-lg bg-stone-100 border border-stone-200 px-1.5 py-1 text-stone-600">
-                        <span aria-hidden="true">👆</span><span class="truncate" data-i18n="gestos.segure">Segure: selecionar</span>
+                        <span aria-hidden="true">👆</span><span class="truncate" data-i18n="gestos.segure">Segurar</span>
                     </span>
                 </div>
                 <button type="button" onclick="ocultarDicaGestos()" class="text-stone-400 hover:text-stone-700 shrink-0 px-1"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+
+            <!-- Aviso de itens de exemplo -->
+            <div id="bannerExemplos" class="hidden bg-sky-50 border border-sky-200 rounded-2xl px-3 py-2 flex items-center justify-between gap-2">
+                <p class="text-[11.5px] font-bold text-sky-900 leading-snug min-w-0">🧪 Itens marcados com <b>exemplo</b> têm preços fictícios, só para você conhecer o app.</p>
+                <button type="button" onclick="apagarExemplos()" class="shrink-0 px-2.5 py-1.5 rounded-xl bg-white border border-sky-300 text-[11px] font-black text-sky-900">Apagar exemplos</button>
             </div>
 
             <!-- Banner Modo Fácil -->
@@ -802,7 +813,7 @@
             <div id="rodapeBuscaPrincipal" class="hidden flex items-center gap-2 w-full">
                 <div class="relative flex-1 min-w-0">
                     <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-stone-400 text-xs pointer-events-none"></i>
-                    <input type="text" id="inputBusca" oninput="filtrarItens()" data-i18n-ph="busca.principal" placeholder="Buscar item, marca ou loja..." class="w-full h-11 bg-stone-50 border border-stone-200 rounded-2xl pl-9 pr-[6.6rem] text-sm font-medium text-stone-800 placeholder:text-stone-400 focus:outline-none focus:border-[#556B2F] transition">
+                    <input type="text" id="inputBusca" oninput="filtrarItens()" data-i18n-ph="busca.principal" placeholder="Buscar item..." class="w-full h-11 bg-stone-50 border border-stone-200 rounded-2xl pl-9 pr-[6.6rem] text-sm font-medium text-stone-800 placeholder:text-stone-400 focus:outline-none focus:border-[#556B2F] transition">
                     <div class="absolute right-1 top-1/2 -translate-y-1/2 flex items-center gap-1">
                         <button type="button" id="btnLimparBusca" onclick="limparBusca()" class="hidden w-5 mr-0.5 h-5 rounded-full bg-stone-200 text-stone-600 text-[10px] flex items-center justify-center">
                         <i class="fa-solid fa-xmark"></i>
@@ -1901,7 +1912,7 @@
                 criarItemPadrao('18', 'Arroz Branco 5kg', ['Supermercado'], 'kg', 1, '🍚', [
                     { local: 'Supermercados BH', preco: 28.90, quantidade: 5, unidade: 'kg', marca: 'Prato Fino 5kg' },
                     { local: 'Supernosso', preco: 31.50, quantidade: 5, unidade: 'kg', marca: 'Camil 5kg' },
-                    { local: 'Atacadão', preco: 16.00, quantidade: 2, unidade: 'kg', promocao: true, marca: 'Prato Fino 2kg' }
+                    { local: 'Atacadão', preco: 16.00, quantidade: 2, unidade: 'kg', marca: 'Prato Fino 2kg' }
                 ]),
                 criarItemPadrao('19', 'Feijão Carioca 1kg', ['Supermercado'], 'kg', 1, '🫘', [
                     { local: 'Atacadão', preco: 6.49, marca: 'Kicaldo Tipo 1' },
@@ -2065,8 +2076,8 @@
                 'menu.grupo': 'Grupo familiar', 'menu.backup': 'Backup e Excel', 'menu.instalar': 'Instalar no celular', 'menu.idioma': 'Idioma',
                 'tema.titulo': 'Tema', 'tema.auto': 'automático', 'tema.claro': 'claro', 'tema.escuro': 'noturno',
                 'nav.principal': 'Principal', 'nav.lojas': 'Lojas', 'nav.cadastro': 'Cadastro', 'nav.lista': 'Lista de Compras', 'nav.beneficio': 'Benefício', 'nav.nota': 'Ler NF',
-                'gestos.preco': 'Preço', 'gestos.lista': 'Lista', 'gestos.segure': 'Segure: selecionar',
-                'busca.principal': 'Buscar item, marca ou loja...',
+                'gestos.preco': 'Preço', 'gestos.lista': 'Lista', 'gestos.segure': 'Segurar',
+                'busca.principal': 'Buscar item...',
                 'vazio.titulo': 'Bem-vindo ao Price Tag!',
                 'vazio.texto': 'Sua lista está vazia. Cadastre os produtos que você compra e anote os preços de cada loja: o app mostra onde sai mais barato.',
                 'vazio.botao': '＋ Cadastrar meu primeiro item', 'vazio.exemplos': 'Ver como funciona com exemplos',
@@ -2086,8 +2097,8 @@
                 'menu.grupo': 'Grupo familiar', 'menu.backup': 'Copia y Excel', 'menu.instalar': 'Instalar en el celular', 'menu.idioma': 'Idioma',
                 'tema.titulo': 'Tema', 'tema.auto': 'automático', 'tema.claro': 'claro', 'tema.escuro': 'oscuro',
                 'nav.principal': 'Inicio', 'nav.lojas': 'Tiendas', 'nav.cadastro': 'Agregar', 'nav.lista': 'Lista de Compras', 'nav.beneficio': 'Costo-beneficio', 'nav.nota': 'Leer ticket',
-                'gestos.preco': 'Precio', 'gestos.lista': 'Lista', 'gestos.segure': 'Mantén: seleccionar',
-                'busca.principal': 'Buscar producto, marca o tienda...',
+                'gestos.preco': 'Precio', 'gestos.lista': 'Lista', 'gestos.segure': 'Mantener',
+                'busca.principal': 'Buscar...',
                 'vazio.titulo': '¡Bienvenido a Price Tag!',
                 'vazio.texto': 'Tu lista está vacía. Agrega los productos que compras y anota los precios de cada tienda: la app te muestra dónde sale más barato.',
                 'vazio.botao': '＋ Agregar mi primer producto', 'vazio.exemplos': 'Ver cómo funciona con ejemplos',
@@ -2107,8 +2118,8 @@
                 'menu.grupo': 'Family group', 'menu.backup': 'Backup & Excel', 'menu.instalar': 'Install on phone', 'menu.idioma': 'Language',
                 'tema.titulo': 'Theme', 'tema.auto': 'automatic', 'tema.claro': 'light', 'tema.escuro': 'dark',
                 'nav.principal': 'Home', 'nav.lojas': 'Stores', 'nav.cadastro': 'Add', 'nav.lista': 'Shopping List', 'nav.beneficio': 'Best value', 'nav.nota': 'Receipt',
-                'gestos.preco': 'Price', 'gestos.lista': 'List', 'gestos.segure': 'Hold: select',
-                'busca.principal': 'Search item, brand or store...',
+                'gestos.preco': 'Price', 'gestos.lista': 'List', 'gestos.segure': 'Hold',
+                'busca.principal': 'Search...',
                 'vazio.titulo': 'Welcome to Price Tag!',
                 'vazio.texto': 'Your list is empty. Add the products you buy and write down each store\'s prices: the app shows where it\'s cheapest.',
                 'vazio.botao': '＋ Add my first item', 'vazio.exemplos': 'See how it works with examples',
@@ -2277,6 +2288,22 @@
             return (b.familia === 'massa' || b.familia === 'volume') ? Math.abs(b.valorBase - 1000) < 0.001 : Math.abs(b.valorBase - 1) < 0.001;
         }
 
+        // Como mostrar um preço numa lista: o que a pessoa pagou pelo pacote, com a medida e o R$/kg pequeno ao lado
+        function partesPrecoPacote(e) {
+            const b = converterParaBase(e.quantidade, e.unidade);
+            const unitario = (b.familia === 'massa' || b.familia === 'volume') ? Math.abs(b.valorBase - 1000) < 0.001 : Math.abs(b.valorBase - 1) < 0.001;
+            const umaUnidade = b.familia !== 'massa' && b.familia !== 'volume' && Math.abs(b.valorBase - 1) < 0.001;
+            return {
+                pacote: formatarMoeda(e.preco),
+                medida: umaUnidade ? '' : formatarMedida(e.quantidade, e.unidade),
+                unit: unitario ? '' : textoUnitarioCurto(e.preco, e.quantidade, e.unidade)
+            };
+        }
+        function textoPrecoPacote(e) {
+            const x = partesPrecoPacote(e);
+            return x.pacote + (x.medida ? ` (${x.medida})` : '') + (x.unit ? ` • ${x.unit}` : '');
+        }
+
         function textoUnitarioCurto(preco, qtd, unidade) {
             const pu = precoPorUnidade(preco, qtd, unidade);
             return pu ? `${formatarMoeda(pu.valor)}/${pu.curto}` : '';
@@ -2349,6 +2376,13 @@
                 linha2.className = 'mt-1 text-[11px] font-black text-amber-300';
                 linha2.innerText = rotuloAcao || '👆 Toque aqui para cadastrar o preço';
                 el.appendChild(linha2);
+                const x = document.createElement('button');
+                x.type = 'button';
+                x.setAttribute('aria-label', 'Fechar');
+                x.className = 'absolute -top-2 -right-2 w-6 h-6 rounded-full bg-white text-stone-700 text-[11px] font-black shadow flex items-center justify-center';
+                x.textContent = '✕';
+                x.onclick = (ev) => { ev.stopPropagation(); el.classList.add('hidden'); toastAcao = null; };
+                el.appendChild(x);
             }
             el.classList.toggle('cursor-pointer', !!toastAcao);
             el.classList.remove('hidden');
@@ -2992,7 +3026,7 @@
             }
             const textoCat = document.getElementById('textoBtnFiltroCategoria');
             if (textoCat) {
-                if (filtrosCategoriasSelecionadas.length === 0) textoCat.innerText = 'Categorias';
+                if (filtrosCategoriasSelecionadas.length === 0) textoCat.innerText = 'Todas as categorias';
                 else if (filtrosCategoriasSelecionadas.length === 1) textoCat.innerText = filtrosCategoriasSelecionadas[0];
                 else textoCat.innerText = `Categorias (${filtrosCategoriasSelecionadas.length})`;
             }
@@ -3019,7 +3053,7 @@
             }
             const textoLoja = document.getElementById('textoBtnFiltroLoja1');
             if (textoLoja) {
-                if (filtrosLojas1Selecionadas.length === 0) textoLoja.innerText = 'Lojas (1º Lugar)';
+                if (filtrosLojas1Selecionadas.length === 0) textoLoja.innerText = 'Todas as lojas';
                 else if (filtrosLojas1Selecionadas.length === 1) textoLoja.innerText = filtrosLojas1Selecionadas[0];
                 else textoLoja.innerText = `Lojas (${filtrosLojas1Selecionadas.length})`;
             }
@@ -3152,6 +3186,7 @@
             if (!container) return;
 
             const filtrados = obterItensFiltrados();
+            renderizarBannerExemplos();
 
             if (filtrados.length === 0) {
                 container.innerHTML = '';
@@ -3266,16 +3301,18 @@
                         <div class="min-w-0 flex-1">
                             <div class="flex items-center gap-1 min-w-0">
                                 <h3 class="text-sm font-black text-stone-900 leading-tight truncate">${escaparHtml(item.nome)}</h3>
-                                
+                                ${item.exemplo ? '<span class="shrink-0 px-1.5 py-0.5 rounded-md bg-sky-100 text-sky-800 text-[9px] font-black uppercase">exemplo</span>' : ''}
                             </div>
                             ${melhor ? `
                                 <p class="text-xs font-extrabold text-[#556B2F] truncate mt-0.5">
                                     <i class="fa-solid fa-store text-[10px] mr-1 opacity-80"></i>1º ${escaparHtml(melhor.local)}
                                 </p>
-                                <div class="flex items-center gap-1.5 mt-0.5 min-w-0">
-                                    <span class="text-xs font-black text-stone-800 shrink-0">${formatarMoeda(melhor.precoRef)}</span>
-                                    <span class="text-[10px] font-semibold text-stone-400 truncate">• ${!referenciaEhUnitaria(item) && textoUnitarioCurto(melhor.preco, melhor.quantidade, melhor.unidade) ? textoUnitarioCurto(melhor.preco, melhor.quantidade, melhor.unidade) : escaparHtml(catTexto)}</span>
-                                </div>
+                                ${(() => { const pp = partesPrecoPacote(melhor); return `
+                                <div class="flex items-baseline gap-1 mt-0.5 min-w-0">
+                                    <span class="text-xs font-black text-stone-800 shrink-0">${pp.pacote}</span>
+                                    ${pp.medida ? `<span class="text-[10px] font-bold text-stone-500 shrink-0">${escaparHtml(pp.medida)}</span>` : ''}
+                                    <span class="text-[10px] font-semibold text-stone-400 truncate">• ${pp.unit ? pp.unit : escaparHtml(catTexto)}</span>
+                                </div>`; })()}
                             ` : `
                                 <p class="text-[11px] font-semibold text-stone-400 truncate mt-0.5">${escaparHtml(catTexto)} • Sem preço cadastrado</p>
                             `}
@@ -3301,11 +3338,11 @@
                         <div class="min-w-0 flex-1">
                             <div class="flex items-center gap-1.5 min-w-0">
                                 <h3 class="text-sm font-black text-stone-900 truncate">${escaparHtml(item.nome)}</h3>
-                                
+                                ${item.exemplo ? '<span class="shrink-0 px-1.5 py-0.5 rounded-md bg-sky-100 text-sky-800 text-[9px] font-black uppercase">exemplo</span>' : ''}
                                 ${naLista && !modoSelecaoAtivo ? '<span title="Na lista de compras" class="w-2 h-2 rounded-full bg-[#556B2F] shrink-0"></span>' : ''}
                             </div>
                         </div>
-                        ${melhor && !modoSelecaoAtivo ? `<span class="text-xs font-black text-[#556B2F] shrink-0">${formatarMoeda(melhor.precoRef)}</span>` : ''}
+                        ${melhor && !modoSelecaoAtivo ? (() => { const pp = partesPrecoPacote(melhor); return `<span class="text-right shrink-0 leading-tight"><span class="block text-xs font-black text-[#556B2F]">${pp.pacote}</span>${pp.unit || pp.medida ? `<span class="block text-[9.5px] font-bold text-stone-400">${pp.unit || pp.medida}</span>` : ''}</span>`; })() : ''}
                         ${renderEstrelaFavorito(item)}
                     </div>
                 </div>
@@ -3715,6 +3752,7 @@
         // Função centralizada com a regra: mesma quantidade atualiza preço + histórico; quantidade diferente cria novo item no ranking
         function registrarPrecoNoItem(item, local, preco, qtd, unidade, marca, promocao) {
             item.somenteLista = false;
+            if (item.exemplo && !aplicandoNuvem) delete item.exemplo; // a pessoa anotou um preço real: deixa de ser exemplo
             // 1º preço de um item contado por unidade (ref = 1 un / 1 cáps) vindo em pacote (ex.: rolo com 100 sacos):
             // a referência passa a ser o pacote; o preço de cada unidade aparece embaixo.
             if (!Object.keys(item.precos || {}).length && referenciaEhUnitaria(item)) {
@@ -4721,7 +4759,7 @@
             let html = '';
             if (meus.length) html += titulo('Já cadastrados') + meus.map(i => {
                 const m = obterRankingItem(i)[0];
-                return linha(i.icone, i.nome, m ? `1º ${escaparHtml(m.local)} • ${formatarMoeda(m.precoRef)}` : 'Sem preço ainda', `precoPeloSheet('${i.id}')`, precoBtn);
+                return linha(i.icone, i.nome, m ? `1º ${escaparHtml(m.local)} • ${textoPrecoPacote(m)}` : 'Sem preço ainda', `precoPeloSheet('${i.id}')`, precoBtn);
             }).join('');
             if (cat.length) html += titulo('Do catálogo pronto') + cat.map(c => linha(c.icone, c.nome, escaparHtml(c.categorias.join(' • ')), `cadastrarDoCatalogoPeloSheet(${c.idx})`, maisBtn)).join('');
             if (!html) html = `<p class="text-xs font-semibold text-stone-500 px-1 py-2">Nada com "${escaparHtml(bruto)}" no catálogo. Crie como item novo abaixo.</p>`;
@@ -6392,13 +6430,32 @@
         // App zerado: carrega itens de exemplo só se a pessoa pedir
         function carregarExemplosApp() {
             const existentes = new Set(dadosApp.itens.map(i => normalizarTextoBusca(i.nome)));
-            obterCatalogoPadrao().forEach(ex => { if (!existentes.has(normalizarTextoBusca(ex.nome))) dadosApp.itens.push(ex); });
+            obterCatalogoPadrao().forEach(ex => { if (!existentes.has(normalizarTextoBusca(ex.nome))) { ex.exemplo = true; dadosApp.itens.push(ex); } });
             garantirListasCompras();
             salvarDadosLocais();
             atualizarDropdownsFiltro();
             atualizarBadgeCompras();
             renderizarProdutos();
-            mostrarToast('Exemplos carregados! Depois é só excluir os que não quiser.');
+            mostrarToast('Exemplos carregados! Quando quiser, toque em "Apagar exemplos" no topo da lista.');
+        }
+
+        function temExemplos() { return dadosApp.itens.some(i => i.exemplo); }
+        function apagarExemplos() {
+            const n = dadosApp.itens.filter(i => i.exemplo).length;
+            if (!n) return;
+            if (!confirm(`Apagar os ${n} itens de exemplo? Os itens que você cadastrou ficam.`)) return;
+            const ids = new Set(dadosApp.itens.filter(i => i.exemplo).map(i => i.id));
+            dadosApp.itens = dadosApp.itens.filter(i => !i.exemplo);
+            (dadosApp.listasCompras || []).forEach(l => { if (Array.isArray(l.itensIds)) l.itensIds = l.itensIds.filter(id => !ids.has(id)); });
+            salvarDadosLocais();
+            atualizarDropdownsFiltro();
+            atualizarBadgeCompras();
+            renderizarProdutos();
+            mostrarToast('🧹 Exemplos apagados.');
+        }
+        function renderizarBannerExemplos() {
+            const el = document.getElementById('bannerExemplos');
+            if (el) el.classList.toggle('hidden', !temExemplos());
         }
 
 
@@ -7424,6 +7481,7 @@
 
         // Quanto se economizou nesta compra, comparado à média das outras lojas que você já anotou
         function calcularEconomiaCompra(item, local, preco, qtd, unidade, qtdCompra) {
+            if (item.exemplo) return 0;
             const outras = obterRankingItem(item).filter(e => normalizarTextoBusca(e.local) !== normalizarTextoBusca(local));
             if (!outras.length || !(preco > 0)) return 0;
             const pagoRef = calcularPrecoNaReferencia(preco, qtd, unidade, item.quantidade, item.unidade);
@@ -7452,7 +7510,7 @@
         // Quanto as lojas variam nos seus itens (mostrado quando ainda não há compra finalizada)
         function diferencaDescoberta() {
             return dadosApp.itens.reduce((s, i) => {
-                if (i.somenteLista) return s;
+                if (i.somenteLista || i.exemplo) return s;
                 const r = obterRankingItem(i);
                 return r.length > 1 ? s + (r[r.length - 1].precoRef - r[0].precoRef) : s;
             }, 0);
@@ -8600,9 +8658,18 @@
 
         function perguntarComunidadeUmaVez() {
             if (dadosApp.avisoComunidade || !comunidadeLigada() || !sessaoNuvem()) return;
+            const modal = document.getElementById('modalConta');
+            if (!modal.classList.contains('hidden')) { setTimeout(perguntarComunidadeUmaVez, 1500); return; }
             dadosApp.avisoComunidade = true;
             salvarDadosLocais();
-            mostrarToast('🤝 Seus preços ajudam a comunidade, sem seu nome. Dá para desligar em Configurações ou em cada produto.', () => { abrirConfig(); }, 'Ajustes');
+            document.getElementById('corpoConta').innerHTML = `
+                <p class="text-3xl">🤝</p>
+                <p class="text-lg font-black text-stone-900 mt-1">Seus preços ajudam outras pessoas</p>
+                <p class="text-[12.5px] font-bold text-stone-500 mt-1 leading-snug">Os preços que você anota vão para o banco da comunidade <b>sem seu nome nem seu e-mail</b>, só produto, preço, loja e data. Assim todo mundo vê onde está mais barato.</p>
+                <p class="text-[11.5px] font-bold text-stone-400 mt-2 leading-snug">Dá para desligar quando quiser, em Configurações ou em cada produto.</p>
+                <button type="button" onclick="fecharModalConta()" class="mt-4 w-full h-12 rounded-2xl bg-[#556B2F] text-white text-sm font-black">Entendi, pode ajudar</button>
+                <button type="button" onclick="dadosApp.comunidade = false; salvarDadosLocais(); fecharModalConta(); mostrarToast('Comunidade desligada. Seus preços ficam só com você.')" class="mt-2 w-full h-12 rounded-2xl bg-stone-100 text-stone-800 text-sm font-black">Não compartilhar</button>`;
+            modal.classList.remove('hidden');
         }
 
         // ================= CÓDIGO DE BARRAS (EAN) =================
@@ -9098,7 +9165,7 @@
             let html = '';
             if (meus.length) html += titulo(termo ? 'Seus itens' : 'Seus itens (ou busque acima)') + meus.map(i => {
                 const m = obterRankingItem(i)[0];
-                return linha(i.icone, i.nome, m ? `1º ${escaparHtml(m.local)} • ${formatarMoeda(m.precoRef)}` : 'Sem preço ainda', `escolherItemScan('meu','${i.id}')`);
+                return linha(i.icone, i.nome, m ? `1º ${escaparHtml(m.local)} • ${textoPrecoPacote(m)}` : 'Sem preço ainda', `escolherItemScan('meu','${i.id}')`);
             }).join('');
             if (cat.length) html += titulo('Do catálogo pronto') + cat.map(c => linha(c.icone, c.nome, escaparHtml(c.categorias.join(' • ')), `escolherItemScan('cat',${c.idx})`)).join('');
             if (bruto) html += `<button type="button" onclick="escolherItemScan('novo')" class="w-full h-11 rounded-2xl bg-[#EEF2E6] border border-[#556B2F]/25 text-[#3F5122] text-sm font-black mt-1">＋ Criar "${escaparHtml(bruto)}"</button>`;
